@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "boatrace-ex-derived-manifest",
-  "generatedAt": "2026-11-28T17:53:38.516Z",
+  "generatedAt": "2026-11-28T22:12:23.553Z",
   "sourceFiles": [
     {
       "sourceName": "boatrace-ex-history-races",
@@ -23,7 +23,7 @@
       "sourceName": "boatrace-ex-venue-evidence",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/derived/venue-evidence/2026-11-29.json",
-      "generatedAt": "2026-11-28T17:51:00.716Z",
+      "generatedAt": "2026-11-28T22:10:06.738Z",
       "sourceStatus": "available",
       "coverageStatus": "partial",
       "note": "Optional venue context source for racer evidence v0."
@@ -32,7 +32,7 @@
       "sourceName": "registered-racers.generated.json",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/identity/registered-racers.generated.json",
-      "generatedAt": "2026-11-28T17:51:25.585Z",
+      "generatedAt": "2026-11-28T22:10:36.105Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     }
@@ -1659,6 +1659,33 @@
       "recordCount": 4261
     },
     {
+      "path": "public/data/boatrace-ex/derived/decision-method-history/latest.json",
+      "kind": "boat-ex-decision-method-history-v1",
+      "date": "2026-11-29",
+      "generatedAt": "2026-11-28T17:53:05.426Z",
+      "sourceStatus": "available",
+      "coverageStatus": "ready",
+      "recordCount": 19535
+    },
+    {
+      "path": "public/data/boatrace-ex/derived/entry-shift-history/latest.json",
+      "kind": "boat-ex-entry-shift-history-v1",
+      "date": "2026-11-29",
+      "generatedAt": "2026-11-28T17:53:00.914Z",
+      "sourceStatus": "available",
+      "coverageStatus": "available",
+      "recordCount": 14078
+    },
+    {
+      "path": "public/data/boatrace-ex/derived/motor-boat-history/latest.json",
+      "kind": "boat-ex-motor-boat-history-v1",
+      "date": "2026-11-29",
+      "generatedAt": "2026-11-28T17:52:56.350Z",
+      "sourceStatus": "available",
+      "coverageStatus": "partial",
+      "recordCount": 27072
+    },
+    {
       "path": "public/data/boatrace-ex/derived/race-analysis/dates/2026-08-31.json",
       "kind": "boatrace-ex-historical-race-analysis-date",
       "date": "2026-08-31",
@@ -2467,6 +2494,22 @@
       "coverageStatus": "available",
       "recordCount": 168,
       "racerCount": 1008
+    },
+    {
+      "path": "public/data/boatrace-ex/derived/race-analysis/history-index.json",
+      "kind": "boatrace-ex-historical-race-analysis-index",
+      "date": "2026-11-29",
+      "sourceStatus": "available",
+      "coverageStatus": "ready",
+      "recordCount": 184
+    },
+    {
+      "path": "public/data/boatrace-ex/derived/race-analysis/history-summary.json",
+      "kind": "boatrace-ex-historical-race-analysis-summary",
+      "date": "2026-11-29",
+      "sourceStatus": "available",
+      "coverageStatus": "ready",
+      "recordCount": 27072
     },
     {
       "path": "public/data/boatrace-ex/derived/racer-evidence/2026-05-24.json",
@@ -4304,7 +4347,7 @@
       "date": "2026-11-29",
       "recordCount": 192,
       "racerCount": 716,
-      "generatedAt": "2026-11-28T17:51:26.057Z",
+      "generatedAt": "2026-11-28T22:10:36.583Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -4315,7 +4358,7 @@
       "recordCount": 27072,
       "venueCount": 24,
       "payoutAvailableRaceCount": 19554,
-      "generatedAt": "2026-11-28T17:52:09.615Z",
+      "generatedAt": "2026-11-28T22:11:29.267Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -4327,7 +4370,7 @@
       "venueCount": 16,
       "resultAvailableRaceCount": 0,
       "payoutAvailableRaceCount": 0,
-      "generatedAt": "2026-11-28T17:52:17.302Z",
+      "generatedAt": "2026-11-28T22:11:38.614Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -4337,7 +4380,7 @@
       "date": "2026-11-29",
       "recordCount": 27072,
       "venueCount": 24,
-      "generatedAt": "2026-11-28T17:51:59.788Z",
+      "generatedAt": "2026-11-28T22:11:17.492Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -5809,15 +5852,42 @@
       "path": "public/data/boatrace-ex/derived/venue-evidence/2026-11-29.json",
       "kind": "derived",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:51:00.716Z",
+      "generatedAt": "2026-11-28T22:10:06.738Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
+    },
+    {
+      "path": "public/data/boatrace-ex/derived/venue-race-band-history/latest.json",
+      "kind": "boat-ex-venue-race-band-history-v1",
+      "date": "2026-11-29",
+      "generatedAt": "2026-11-28T17:52:51.673Z",
+      "sourceStatus": "available",
+      "coverageStatus": "ready",
+      "recordCount": 27072
+    },
+    {
+      "path": "public/data/boatrace-ex/derived/weather-water-history/history-summary.json",
+      "kind": "boat-ex-weather-water-history-summary-v1",
+      "date": "2026-11-29",
+      "generatedAt": "2026-11-28T17:52:47.173Z",
+      "sourceStatus": "available",
+      "coverageStatus": "ready",
+      "recordCount": 27072
+    },
+    {
+      "path": "public/data/boatrace-ex/derived/weather-water-history/latest.json",
+      "kind": "boat-ex-weather-water-history-v1",
+      "date": "2026-11-29",
+      "generatedAt": "2026-11-28T17:52:47.173Z",
+      "sourceStatus": "available",
+      "coverageStatus": "ready",
+      "recordCount": 27072
     },
     {
       "path": "public/data/boatrace-ex/derived/prediction-structure/history-summary.json",
       "kind": "boatrace-ex-structured-tickets-history-summary",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:17.441Z",
+      "generatedAt": "2026-11-28T22:11:38.782Z",
       "sourceStatus": "available",
       "coverageStatus": "ready",
       "recordCount": 27072
@@ -5826,7 +5896,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-structure/history-index.json",
       "kind": "boatrace-ex-structured-tickets-history-index",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:17.441Z",
+      "generatedAt": "2026-11-28T22:11:38.782Z",
       "sourceStatus": "available",
       "coverageStatus": "ready",
       "recordCount": 184
@@ -5835,7 +5905,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-structure-analysis/history-summary.json",
       "kind": "boatrace-ex-prediction-structure-analysis-history-summary",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:22.032Z",
+      "generatedAt": "2026-11-28T22:11:44.361Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 4261
@@ -5844,7 +5914,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-structure-analysis/latest.json",
       "kind": "boatrace-ex-prediction-structure-analysis-latest",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:22.032Z",
+      "generatedAt": "2026-11-28T22:11:44.361Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 4261
@@ -5853,7 +5923,7 @@
       "path": "public/data/boatrace-ex/audit/prediction-structure-analysis-2026-11-29.generated.json",
       "kind": "boatrace-ex-prediction-structure-analysis-audit",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:22.032Z",
+      "generatedAt": "2026-11-28T22:11:44.361Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 4261
@@ -5862,7 +5932,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-accuracy-analysis/history-summary.json",
       "kind": "boatrace-ex-prediction-accuracy-analysis-history-summary",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:30.705Z",
+      "generatedAt": "2026-11-28T22:11:54.549Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 4261
@@ -5871,7 +5941,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-accuracy-analysis/latest.json",
       "kind": "boatrace-ex-prediction-accuracy-analysis-latest",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:30.705Z",
+      "generatedAt": "2026-11-28T22:11:54.549Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 4261
@@ -5880,7 +5950,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-accuracy-analysis/race-details.json",
       "kind": "boatrace-ex-prediction-accuracy-analysis-race-details",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:30.705Z",
+      "generatedAt": "2026-11-28T22:11:54.549Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 4261
@@ -5889,7 +5959,7 @@
       "path": "public/data/boatrace-ex/audit/prediction-accuracy-analysis-2026-11-29.generated.json",
       "kind": "boatrace-ex-prediction-accuracy-analysis-audit",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:30.705Z",
+      "generatedAt": "2026-11-28T22:11:54.549Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 4261
@@ -5898,7 +5968,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-strategy-analysis/history-summary.json",
       "kind": "boatrace-ex-prediction-strategy-analysis-history-summary",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:38.114Z",
+      "generatedAt": "2026-11-28T22:12:03.596Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 3737
@@ -5907,7 +5977,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-strategy-analysis/latest.json",
       "kind": "boatrace-ex-prediction-strategy-analysis-latest",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:38.114Z",
+      "generatedAt": "2026-11-28T22:12:03.596Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 3737
@@ -5916,7 +5986,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-strategy-analysis/race-details.json",
       "kind": "boatrace-ex-prediction-strategy-analysis-race-details",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:38.114Z",
+      "generatedAt": "2026-11-28T22:12:03.596Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 5539
@@ -5925,7 +5995,7 @@
       "path": "public/data/boatrace-ex/audit/prediction-strategy-analysis-2026-11-29.generated.json",
       "kind": "boatrace-ex-prediction-strategy-analysis-audit",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:38.114Z",
+      "generatedAt": "2026-11-28T22:12:03.596Z",
       "sourceStatus": "available",
       "coverageStatus": "available",
       "recordCount": 5539
@@ -5934,7 +6004,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-structure/latest.json",
       "kind": "boat-ex-prediction-structure-v1",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:42.630Z",
+      "generatedAt": "2026-11-28T22:12:09.540Z",
       "sourceStatus": "available",
       "coverageStatus": "ready",
       "recordCount": 192
@@ -5958,80 +6028,10 @@
       "racerCount": 1152
     },
     {
-      "path": "public/data/boatrace-ex/derived/weather-water-history/history-summary.json",
-      "kind": "boat-ex-weather-water-history-summary-v1",
-      "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:47.173Z",
-      "sourceStatus": "available",
-      "coverageStatus": "ready",
-      "recordCount": 27072
-    },
-    {
-      "path": "public/data/boatrace-ex/derived/weather-water-history/latest.json",
-      "kind": "boat-ex-weather-water-history-v1",
-      "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:47.173Z",
-      "sourceStatus": "available",
-      "coverageStatus": "ready",
-      "recordCount": 27072
-    },
-    {
-      "path": "public/data/boatrace-ex/derived/venue-race-band-history/latest.json",
-      "kind": "boat-ex-venue-race-band-history-v1",
-      "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:51.673Z",
-      "sourceStatus": "available",
-      "coverageStatus": "ready",
-      "recordCount": 27072
-    },
-    {
-      "path": "public/data/boatrace-ex/derived/motor-boat-history/latest.json",
-      "kind": "boat-ex-motor-boat-history-v1",
-      "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:52:56.350Z",
-      "sourceStatus": "available",
-      "coverageStatus": "partial",
-      "recordCount": 27072
-    },
-    {
-      "path": "public/data/boatrace-ex/derived/entry-shift-history/latest.json",
-      "kind": "boat-ex-entry-shift-history-v1",
-      "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:53:00.914Z",
-      "sourceStatus": "available",
-      "coverageStatus": "available",
-      "recordCount": 14078
-    },
-    {
-      "path": "public/data/boatrace-ex/derived/decision-method-history/latest.json",
-      "kind": "boat-ex-decision-method-history-v1",
-      "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:53:05.426Z",
-      "sourceStatus": "available",
-      "coverageStatus": "ready",
-      "recordCount": 19535
-    },
-    {
-      "path": "public/data/boatrace-ex/derived/race-analysis/history-summary.json",
-      "kind": "boatrace-ex-historical-race-analysis-summary",
-      "date": "2026-11-29",
-      "sourceStatus": "available",
-      "coverageStatus": "ready",
-      "recordCount": 27072
-    },
-    {
-      "path": "public/data/boatrace-ex/derived/race-analysis/history-index.json",
-      "kind": "boatrace-ex-historical-race-analysis-index",
-      "date": "2026-11-29",
-      "sourceStatus": "available",
-      "coverageStatus": "ready",
-      "recordCount": 184
-    },
-    {
       "path": "public/data/boatrace-ex/derived/prediction-shadow-validation/records.generated.json",
       "kind": "boatrace-ex-prediction-shadow-validation-records",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:53:38.516Z",
+      "generatedAt": "2026-11-28T22:12:23.553Z",
       "sourceStatus": "available",
       "coverageStatus": "partial",
       "recordCount": 734
@@ -6040,7 +6040,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-shadow-validation/history-summary.json",
       "kind": "boatrace-ex-prediction-shadow-validation-summary",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:53:38.516Z",
+      "generatedAt": "2026-11-28T22:12:23.553Z",
       "sourceStatus": "available",
       "coverageStatus": "partial",
       "recordCount": 82
@@ -6049,7 +6049,7 @@
       "path": "public/data/boatrace-ex/derived/prediction-shadow-validation/latest.json",
       "kind": "boatrace-ex-prediction-shadow-validation-latest",
       "date": "2026-11-29",
-      "generatedAt": "2026-11-28T17:53:38.516Z",
+      "generatedAt": "2026-11-28T22:12:23.553Z",
       "sourceStatus": "available",
       "coverageStatus": "partial",
       "recordCount": 82
