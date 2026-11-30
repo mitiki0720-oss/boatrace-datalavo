@@ -13,8 +13,9 @@ on:
     - cron: "5,20,35,50 8-14 * * *"
 
 concurrency:
-  group: boat-midnight-update-${{ github.ref }}
-  cancel-in-progress: true
+  group: boat-race-generated-data-main
+  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
@@ -40,12 +41,20 @@ jobs:
         run: npm ci
 
       - name: Update detected midnight venues
+        id: midnight_update
+        env:
+          BOAT_MIDNIGHT_SCHEDULED: ${{ github.event_name == 'schedule' }}
         run: node scripts/updateBoatMidnightVenues.mjs --target-date "${{ inputs.target_date || 'auto' }}"
 
       - name: Check midnight venue update audit
-        run: node scripts/checkBoatMidnightVenueUpdate.mjs
+        if: ${{ steps.midnight_update.outputs.status != 'SKIPPED_DELAYED' }}
+        env:
+          BOAT_MIDNIGHT_REQUIRE_AUDIT: "true"
+          BOAT_MIDNIGHT_EXPECTED_STATUS: ${{ steps.midnight_update.outputs.status }}
+        run: node scripts/checkBoatMidnightVenueUpdate.mjs "${{ inputs.target_date || 'auto' }}"
 
       - name: Commit generated midnight venue data
+        if: ${{ steps.midnight_update.outputs.status != 'SKIPPED_DELAYED' }}
         timeout-minutes: 5
         run: |
           git config user.name "github-actions[bot]"

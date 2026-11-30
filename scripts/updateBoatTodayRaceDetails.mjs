@@ -659,8 +659,31 @@ export function buildCompletedRaceKey(venueName, raceNo) {
 	return `${compactInlineValue(venueName) || "unknown"}#${normalizeRaceNo(raceNo) ?? "?"}`;
 }
 
+function hasVerifiedSixBoatStartInfo(result) {
+	const starts = getResultStartInfos(result);
+	if (starts.length !== 6 || result?.startInfo?.length && result?.startInfos?.length &&
+		!isDeepStrictEqual(result.startInfo, result.startInfos)) return false;
+	const boats = new Set();
+	const courses = new Set();
+	for (const [index, item] of starts.entries()) {
+		const boat = Number(item.frameNo);
+		const course = Number(item.course);
+		if (item.courseEvidence !== "OFFICIAL_DOM_VERIFIED_6_BOATS" ||
+			!Number.isInteger(boat) || boat < 1 || boat > 6 || boats.has(boat) ||
+			!Number.isInteger(course) || course !== index + 1 || courses.has(course) ||
+			!normalizeStartTiming(item.startTiming ?? item.stDisplay ?? item.st)) return false;
+		boats.add(boat);
+		courses.add(course);
+	}
+	return (result?.finishers ?? []).every((finisher) => {
+		const start = starts.find((item) => Number(item.frameNo) === Number(finisher.frameNo));
+		return start && finisher.st === start.st && Number(finisher.course) === Number(start.course);
+	});
+}
+
 export function shouldSkipRaceUpdate(existingRaceDetail, mode) {
-	return (mode === "active" || mode === "results" || mode === "final") && isRaceResultComplete(existingRaceDetail);
+	return (mode === "active" || mode === "results" || mode === "final") &&
+		isRaceResultComplete(existingRaceDetail) && hasVerifiedSixBoatStartInfo(getDetailResult(existingRaceDetail));
 }
 
 function selectResultsRaceNumbers({ raceTitles, resultListRaces, fallbackVenue, timestamps, mode }) {
@@ -681,7 +704,8 @@ function selectResultsRaceNumbers({ raceTitles, resultListRaces, fallbackVenue, 
 		const deadlineTime = titleMap.get(raceNo)?.deadlineTime ?? fallbackRace?.deadlineTime ?? resultListRace?.deadlineTime ?? "";
 		const deadlineMinutes = timeToMinutes(deadlineTime);
 		const mergedResult = mergeRaceResult(fallbackRace?.result, resultListRace?.result);
-		const needsCompletion = resultNeedsCompletion(mergedResult);
+		const needsCompletion = resultNeedsCompletion(mergedResult) ||
+			(isFinalizedResultStatus(mergedResult?.status) && !hasVerifiedSixBoatStartInfo(mergedResult));
 		const finalized = isFinalizedResultStatus(resultListRace?.result?.status ?? mergedResult?.status);
 		const recentClosed = Number.isInteger(deadlineMinutes) && deadlineMinutes <= nowMinutes && deadlineMinutes >= nowMinutes - 60;
 		const pastDue = Number.isInteger(deadlineMinutes) && deadlineMinutes <= nowMinutes;
@@ -1649,7 +1673,7 @@ function parseRaceListPage(html, currentRaceNo) {
 	};
 }
 
-function parseResultListPage(html, { sourceUrl = "", fetchedAt = "" } = {}) {
+export function parseResultListPage(html, { sourceUrl = "", fetchedAt = "" } = {}) {
 	const $ = load(html);
 	const raceMap = new Map();
 
@@ -1811,79 +1835,36 @@ function parseFinishersFromDetailedResult($) {
 }
 
 function parseStartInfoFromDetailedResult($) {
+	const startTable = $("table").toArray().find((table) =>
+		compactText($(table).text()).includes("スタート情報") && $(table).find(".table1_boatImage1").length > 0);
+	if (!startTable) return [];
+
+	const rows = $(startTable).find(".table1_boatImage1").toArray();
+	if (rows.length !== 6) return [];
+	const seen = new Set();
 	const startInfo = [];
-	const lines = readCleanLines($("body"));
-	const startIndex = lines.findIndex((line) => compactText(line).includes("スタート情報"));
-
-	if (startIndex < 0) {
-		return startInfo;
-	}
-
-	const endIndex = lines.findIndex((line, index) => {
-		if (index <= startIndex) {
-			return false;
-		}
-
-		const text = compactText(line);
-		return text.includes("勝式") || text.includes("払戻金") || text.includes("水面気象情報");
-	});
-
-	const scopedLines = lines.slice(startIndex + 1, endIndex > startIndex ? endIndex : undefined);
-
-	for (let index = 0; index < scopedLines.length; index += 1) {
-		const frameNo = parseFrameLine(scopedLines[index]);
-
-		if (!frameNo) {
-			continue;
-		}
-
-		let startTiming = "";
-		let note = "";
-
-		for (let lookAhead = index + 1; lookAhead < Math.min(index + 5, scopedLines.length); lookAhead += 1) {
-			const candidate = compactText(scopedLines[lookAhead]);
-			const timing = normalizeStartTiming(candidate);
-
-			if (timing) {
-				startTiming = timing;
-				continue;
-			}
-
-			if (
-				startTiming &&
-				candidate &&
-				!parseFrameLine(candidate) &&
-				!candidate.includes("勝式") &&
-				!candidate.includes("払戻金")
-			) {
-				note = candidate;
-				break;
-			}
-		}
-
-		if (!startTiming) {
-			continue;
-		}
-
+	for (const [index, row] of rows.entries()) {
+		const boatElement = $(row).find(".table1_boatImage1Number").first();
+		const frameNo = Number(compactText(boatElement.text()));
+		const colorNo = Number(boatElement.attr("class")?.match(/(?:^|\s)is-type([1-6])(?:\s|$)/)?.[1]);
+		const imageNo = Number($(row).find("img").first().attr("src")?.match(/img_boat2_([1-6])\.png(?:\?|$)/)?.[1]);
+		const timingText = compactText($(row).find(".table1_boatImage1TimeInner").first().text());
+		const timingMatch = timingText.match(/^([FL]?\.\d{2})(?:\s+(.+))?$/);
+		if (!Number.isInteger(frameNo) || frameNo < 1 || frameNo > 6 ||
+			seen.has(frameNo) || colorNo !== frameNo || imageNo !== frameNo || !timingMatch) return [];
+		seen.add(frameNo);
+		const startTiming = normalizeStartTiming(timingMatch[1]);
+		if (!startTiming) return [];
 		const flag = startTiming.startsWith("F") ? "F" : startTiming.startsWith("L") ? "L" : "";
-		const st = startTiming.replace(/^[FL]/, "");
-
+		const course = String(index + 1);
 		startInfo.push({
-			frameNo,
-			frame: frameNo,
-			lane: frameNo,
-			boatNumber: frameNo,
-			course: String(frameNo),
-			entryCourse: String(frameNo),
-			approachCourse: String(frameNo),
-			st,
-			flag,
-			stDisplay: startTiming,
-			startTiming,
-			note,
+			frameNo, frame: frameNo, lane: frameNo, boatNumber: frameNo,
+			course, entryCourse: course, approachCourse: course,
+			courseEvidence: "OFFICIAL_DOM_VERIFIED_6_BOATS",
+			st: startTiming.replace(/^[FL]/, ""), flag,
+			stDisplay: startTiming, startTiming, note: timingMatch[2] ?? "",
 		});
 	}
-
 	return startInfo;
 }
 
@@ -1967,7 +1948,7 @@ function normalizeResultCombinationText($scope) {
 	return combination ? combination.replace(/\s+/g, "") : "";
 }
 
-function parseDetailedResultPage(html) {
+export function parseDetailedResultPage(html) {
 	const $ = load(html);
 	const detailedResult = {};
 	const finishers = parseFinishersFromDetailedResult($);
@@ -1985,7 +1966,7 @@ function parseDetailedResultPage(html) {
 			const decision = item.decision ?? (/^[1-6]$/.test(String(item.rank)) ? "" : String(item.rank));
 			return {
 				...item,
-				course: relatedStartInfo?.course ? Number(relatedStartInfo.course) : item.course ?? item.frameNo,
+				...(relatedStartInfo?.course ? { course: Number(relatedStartInfo.course), courseEvidence: relatedStartInfo.courseEvidence } : {}),
 				st: relatedStartInfo?.st ?? item.st ?? "",
 				startTiming: relatedStartInfo?.startTiming ?? item.startTiming ?? "",
 				decision,
@@ -2828,7 +2809,34 @@ function mergeOddsPreview(baseOddsPreview, officialOddsPreview) {
 	};
 }
 
-export function mergeRaceResult(baseResult, officialResult) {
+function resultNotesAfterMerge(baseResult, officialResult, expectedRaceNo) {
+	const notes = officialResult.notes ?? officialResult.remarks ?? baseResult?.notes;
+	if (baseResult?.notes !== "締切前のため結果未確定" || notes !== baseResult.notes ||
+		!["confirmed", "finished"].includes(officialResult.status) ||
+		!Array.isArray(officialResult.finishOrder) || officialResult.finishOrder.length !== 3 ||
+		new Set(officialResult.finishOrder.map(String)).size !== 3 ||
+		!officialResult.finishOrder.every((boat) => /^[1-6]$/.test(String(boat)))) return notes;
+	try {
+		const previousUrl = new URL(String(baseResult.sourceUrl ?? ""));
+		const dateKey = previousUrl.searchParams.get("hd");
+		const venue = previousUrl.searchParams.get("jcd");
+		const raceNo = previousUrl.pathname === "/owpc/pc/race/resultlist"
+			? expectedRaceNo : Number(previousUrl.searchParams.get("rno"));
+		const previousAt = Math.max(Date.parse(baseResult.fetchedAt) || 0, Date.parse(baseResult.finalizedAt) || 0);
+		if (previousUrl.protocol !== "https:" || previousUrl.hostname !== "www.boatrace.jp" ||
+			!["/owpc/pc/race/raceresult", "/owpc/pc/race/resultlist"].includes(previousUrl.pathname) ||
+			!/^\d{8}$/.test(dateKey ?? "") || !/^(0[1-9]|1[0-9]|2[0-4])$/.test(venue ?? "") ||
+			!Number.isInteger(raceNo) || raceNo < 1 || raceNo > 12 ||
+			(expectedRaceNo !== null && raceNo !== expectedRaceNo) ||
+			Date.parse(officialResult.fetchedAt) < previousAt) return notes;
+		const date = `${dateKey.slice(0, 4)}-${dateKey.slice(4, 6)}-${dateKey.slice(6, 8)}`;
+		// Reuse the official identity gate; equal timestamps permit idempotent replay.
+		return hasOfficialResultIdentity({ raceNo, result: officialResult }, date, venue)
+			? undefined : notes;
+	} catch { return notes; }
+}
+
+export function mergeRaceResult(baseResult, officialResult, { expectedRaceNo = null } = {}) {
 	if (!officialResult) {
 		return baseResult ?? null;
 	}
@@ -2848,7 +2856,9 @@ export function mergeRaceResult(baseResult, officialResult) {
 		officialOrder.length < 3 &&
 		!["cancelled", "canceled", "no-race", "invalid"].includes(String(officialResult.status));
 	if (transientAfterConfirmed) {
-		return mergeRaceResult(baseResult, {
+		const preservedNotes = /未取得|未公開|確認中/.test(String(officialResult.notes ?? ""))
+			? baseResult.notes : officialResult.notes ?? baseResult.notes;
+		return { ...mergeRaceResult(baseResult, {
 			...officialResult,
 			status: baseResult.status,
 			finishOrder: baseResult.finishOrder,
@@ -2859,7 +2869,7 @@ export function mergeRaceResult(baseResult, officialResult) {
 			startInfos: baseResult.startInfos,
 			notes: /未取得|未公開|確認中/.test(String(officialResult.notes ?? ""))
 				? baseResult.notes : officialResult.notes ?? baseResult.notes,
-		});
+		}), notes: preservedNotes };
 	}
 
 	const baseStartInfos = baseResult?.startInfos?.length ? baseResult.startInfos : baseResult?.startInfo ?? [];
@@ -2880,12 +2890,38 @@ export function mergeRaceResult(baseResult, officialResult) {
 				/^\d{8}$/.test(date ?? "") && Boolean(venueCode) &&
 				hasOfficialResultIdentity({ raceNo, result: officialResult },
 					`${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`, venueCode, baseResult);
+			// The result-list and detail pages can share one fetch timestamp. A fully
+			// verified detail DOM may supply ST even when the list already says confirmed.
+		if (!trustworthyStartCorrection && baseUrl.pathname === "/owpc/pc/race/resultlist" &&
+			Number.isInteger(expectedRaceNo) && expectedRaceNo >= 1 && expectedRaceNo <= 12 &&
+				hasVerifiedSixBoatStartInfo(officialResult) && baseOrder.join("-") === officialOrder.join("-")) {
+				const detailUrl = new URL(String(officialResult.sourceUrl ?? ""));
+				const detailAt = Date.parse(String(officialResult.fetchedAt ?? ""));
+				const listAt = Date.parse(String(baseResult.fetchedAt ?? ""));
+				trustworthyStartCorrection = detailUrl.protocol === "https:" &&
+					detailUrl.hostname === "www.boatrace.jp" && detailUrl.pathname === "/owpc/pc/race/raceresult" &&
+					detailUrl.searchParams.get("hd") === baseUrl.searchParams.get("hd") &&
+					detailUrl.searchParams.get("jcd") === baseUrl.searchParams.get("jcd") &&
+					Number(detailUrl.searchParams.get("rno")) === expectedRaceNo &&
+					Number.isFinite(detailAt) && Number.isFinite(listAt) && detailAt >= listAt &&
+					String(officialResult.source ?? "").startsWith("official:owpc-html+raceresult");
+			}
 		} catch { /* A missing or malformed race identity cannot authorize an ST change. */ }
 	}
 	const baseConfirmed = baseOrder.length === 3 && ["confirmed", "finished"].includes(String(baseResult?.status));
 	const startInfos = baseConfirmed
 		? trustworthyStartCorrection ? candidateStartInfos : baseStartInfos
 		: startFieldsAgree && candidateStartInfos.length ? candidateStartInfos : baseStartInfos;
+	const finishers = officialResult.finishers?.length ? officialResult.finishers.map((item) => {
+		if (!baseConfirmed || trustworthyStartCorrection) return item;
+		const verifiedBase = hasVerifiedSixBoatStartInfo(baseResult) && sameOrder
+			? baseResult.finishers?.find((previous) => Number(previous.frameNo) === Number(item.frameNo)) : null;
+		const { course, courseEvidence, st, startTiming, ...withoutUnverifiedStart } = item;
+		return verifiedBase
+			? { ...withoutUnverifiedStart, course: verifiedBase.course, courseEvidence: verifiedBase.courseEvidence,
+				st: verifiedBase.st, startTiming: verifiedBase.startTiming }
+			: { ...withoutUnverifiedStart, st: "", startTiming: "" };
+	}) : baseResult?.finishers ?? [];
 	const payouts = officialResult.payouts?.length
 		? officialResult.payouts
 		: officialResult.payoutsFull?.length
@@ -2898,7 +2934,7 @@ export function mergeRaceResult(baseResult, officialResult) {
 		...(baseResult ?? {}),
 		...officialResult,
 		finishOrder: officialResult.finishOrder?.length ? officialResult.finishOrder : baseResult?.finishOrder ?? [],
-		finishers: officialResult.finishers?.length ? officialResult.finishers : baseResult?.finishers ?? [],
+		finishers,
 		startInfo: startInfos,
 		startInfos,
 		payout3tan: officialResult.payout3tan ?? basePayoutResult?.payout3tan ?? null,
@@ -2913,7 +2949,7 @@ export function mergeRaceResult(baseResult, officialResult) {
 		refunds: officialResult.refunds?.length ? officialResult.refunds : basePayoutResult?.refunds ?? [],
 		refundText: officialResult.refundText ?? basePayoutResult?.refundText,
 		remarks: officialResult.remarks ?? baseResult?.remarks,
-		notes: officialResult.notes ?? officialResult.remarks ?? baseResult?.notes,
+		notes: resultNotesAfterMerge(baseResult, officialResult, expectedRaceNo),
 		winningMove: officialResult.winningMove ?? officialResult.winningMethod ?? officialResult.kimarite ?? baseResult?.winningMove ?? baseResult?.winningMethod ?? baseResult?.kimarite,
 		weatherActual: officialResult.weatherActual ?? baseResult?.weatherActual,
 		finalizedAt: officialResult.finalizedAt ?? baseResult?.finalizedAt,
@@ -3154,7 +3190,7 @@ function chooseDetailedRaceTargets(races) {
 
 function mergeDetailedResults(resultListRaces, detailedRaceResults) {
 	const detailedMap = new Map(detailedRaceResults.map((item) => [item.raceNo, item.result]));
-	return (resultListRaces ?? []).map((race) => ({ ...race, result: mergeRaceResult(race.result, detailedMap.get(race.raceNo)) }));
+	return (resultListRaces ?? []).map((race) => ({ ...race, result: mergeRaceResult(race.result, detailedMap.get(race.raceNo), { expectedRaceNo: race.raceNo }) }));
 }
 
 export async function fetchTodayRaceIndex({ existingFeed, timestamps }) {

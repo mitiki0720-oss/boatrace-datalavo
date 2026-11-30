@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { getJstTimestamp, getJstTimestampParts, normalizeTargetDate } from "./boatRaceDate.mjs";
+import { getJstTimestamp, getJstTimestampParts, normalizeTargetDate, resolveJstTargetDate } from "./boatRaceDate.mjs";
 import { main as updateTodayRaceDetails } from "./updateBoatTodayRaceDetails.mjs";
 import { main as updateBoatVenueExtras } from "./updateBoatVenueExtras.mjs";
 
@@ -15,7 +16,7 @@ const MIDNIGHT_LABEL_PATTERN = /ミッドナイト|midnight/i;
 const MIDNIGHT_CLOSING_MINUTES = 21 * 60;
 
 function parseCliArgs(argv = process.argv.slice(2)) {
-	const parsed = { dryRun: false };
+	const parsed = { dryRun: false, scheduledRun: process.env.BOAT_MIDNIGHT_SCHEDULED === "true" };
 
 	for (let index = 0; index < argv.length; index += 1) {
 		const token = argv[index];
@@ -158,7 +159,72 @@ function countVenueCoverage(feed, targetVenueCodes) {
 	};
 }
 
-function buildAudit({ targetDate, inputPath, detection, dryRun, beforeCoverage, afterCoverage }) {
+function calendarDayDifference(later, earlier) {
+	const parseDay = (value) => {
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return null;
+		const date = new Date(`${value}T00:00:00.000Z`);
+		return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date.getTime();
+	};
+	const laterTime = parseDay(later);
+	const earlierTime = parseDay(earlier);
+	return laterTime === null || earlierTime === null ? null : (laterTime - earlierTime) / 86_400_000;
+}
+
+export function classifyMidnightRunDate({ sourceDate, targetDate, scheduledRun = false, autoTargetDate = false, now = new Date() }) {
+	const jst = getJstTimestampParts(undefined, now);
+	// There are no scheduled midnight-venue slots between 00:00 and 16:59 JST.
+	// A run in this window belongs to an earlier evening and must not update the new day.
+	if (scheduledRun && autoTargetDate && jst.hour < 17) {
+		const ageDays = calendarDayDifference(targetDate, sourceDate);
+		if (ageDays === 0 || ageDays === 1) {
+			return {
+				status: "SKIPPED_DELAYED",
+				reason: `schedule ran outside 17:00-23:59 JST; input date=${sourceDate}, current JST date=${targetDate}`,
+			};
+		}
+	}
+	if (sourceDate !== targetDate) {
+		throw new Error(`today feed date ${sourceDate ?? "missing"} does not match target date ${targetDate}`);
+	}
+	return { status: "RUN" };
+}
+
+async function fileSha256(filePath) {
+	try {
+		return createHash("sha256").update(await readFile(filePath)).digest("hex");
+	} catch (error) {
+		if (error?.code === "ENOENT") return null;
+		throw error;
+	}
+}
+
+function generatedDataPaths(inputPath) {
+	const directory = path.dirname(inputPath);
+	return [
+		inputPath,
+		path.join(directory, "today-race-details.generated.json"),
+		path.join(directory, "venue-extras.generated.json"),
+	];
+}
+
+async function reportActionsStatus({ status, targetDate, sourceDate, reason, updatedDataFiles }, rawOptions) {
+	const outputPath = rawOptions.githubOutputPath ?? process.env.GITHUB_OUTPUT;
+	const summaryPath = rawOptions.githubSummaryPath ?? process.env.GITHUB_STEP_SUMMARY;
+	if (outputPath) await appendFile(outputPath, `status=${status}\n`, "utf8");
+	if (summaryPath) {
+		await appendFile(summaryPath, [
+			"## Midnight venue update",
+			`- Status: ${status}`,
+			`- Current JST date: ${targetDate}`,
+			`- Input feed date: ${sourceDate ?? "missing"}`,
+			`- Reason: ${reason}`,
+			`- Changed data files: ${updatedDataFiles.length ? updatedDataFiles.join(", ") : "none"}`,
+			"",
+		].join("\n"), "utf8");
+	}
+}
+
+function buildAudit({ targetDate, inputPath, detection, dryRun, beforeCoverage, afterCoverage, changedDataFiles }) {
 	return {
 		version: 1,
 		generatedAt: getJstTimestamp(),
@@ -174,13 +240,7 @@ function buildAudit({ targetDate, inputPath, detection, dryRun, beforeCoverage, 
 			path: path.relative(projectRoot, inputPath).replaceAll("\\", "/"),
 			sourceUrl: OFFICIAL_RACE_INDEX_URL,
 		},
-		updatedDataFiles: dryRun || detection.detectedVenues.length === 0
-			? []
-			: [
-				"public/data/boatrace/today.generated.json",
-				"public/data/boatrace/today-race-details.generated.json",
-				"public/data/boatrace/venue-extras.generated.json",
-			],
+		updatedDataFiles: changedDataFiles,
 		coverage: {
 			before: beforeCoverage,
 			after: afterCoverage,
@@ -189,32 +249,66 @@ function buildAudit({ targetDate, inputPath, detection, dryRun, beforeCoverage, 
 			? { status: "no-midnight-venues", message: "No midnight venues detected; no race data was updated." }
 			: dryRun
 				? { status: "dry-run", message: "Midnight venues detected; no files were updated." }
-				: { status: "updated", message: "Updated only detected midnight venues using official sources." },
+				: changedDataFiles.length
+					? { status: "updated", message: "Detected midnight venue data files changed using official sources." }
+					: { status: "unchanged", message: "Midnight venues were checked; generated data files did not change." },
 	};
 }
 
-export async function main(rawOptions = parseCliArgs()) {
+export async function main(rawOptions = parseCliArgs(), dependencies = {}) {
 	const inputPath = path.resolve(projectRoot, rawOptions.inputPath ?? DEFAULT_INPUT_PATH);
 	const sourceFeed = await readJson(inputPath);
-	const targetDate = normalizeTargetDate(rawOptions.targetDate ?? sourceFeed?.date, getJstTimestampParts().date);
-	if (sourceFeed?.date !== targetDate) {
-		throw new Error(`today feed date ${sourceFeed?.date ?? "missing"} does not match target date ${targetDate}`);
+	const now = rawOptions.now ?? new Date();
+	const jstNow = getJstTimestampParts(undefined, now);
+	const requestedDate = String(rawOptions.targetDate ?? "").trim();
+	const autoTargetDate = requestedDate === "auto";
+	const targetDate = autoTargetDate
+		? jstNow.date
+		: requestedDate
+			? resolveJstTargetDate(requestedDate, now)
+			: normalizeTargetDate(sourceFeed?.date, jstNow.date);
+	const dateDecision = classifyMidnightRunDate({
+		sourceDate: sourceFeed?.date,
+		targetDate,
+		scheduledRun: rawOptions.scheduledRun === true,
+		autoTargetDate,
+		now,
+	});
+	if (dateDecision.status === "SKIPPED_DELAYED") {
+		const audit = {
+			version: 1,
+			generatedAt: getJstTimestamp(now),
+			targetDate,
+			input: { path: path.relative(projectRoot, inputPath).replaceAll("\\", "/"), sourceUrl: OFFICIAL_RACE_INDEX_URL, date: sourceFeed.date },
+			updatedDataFiles: [],
+			result: { status: "skipped-delayed", message: dateDecision.reason },
+		};
+		console.warn(`::warning::[boat-midnight] SKIPPED_DELAYED ${dateDecision.reason}; no data or audit file was written`);
+		await reportActionsStatus({ status: "SKIPPED_DELAYED", targetDate, sourceDate: sourceFeed.date, reason: dateDecision.reason, updatedDataFiles: [] }, rawOptions);
+		return audit;
 	}
 
 	const detection = detectMidnightVenues(sourceFeed);
 	const targetVenueCodes = detection.detectedVenues.map((venue) => venue.venueCode).filter(Boolean);
 	const beforeCoverage = countVenueCoverage(sourceFeed, targetVenueCodes);
 	let afterCoverage = beforeCoverage;
+	let changedDataFiles = [];
 
 	if (!rawOptions.dryRun && targetVenueCodes.length > 0) {
 		const targetVenues = targetVenueCodes.join(",");
 		console.log(`[boat-midnight] updating ${targetVenues} for ${targetDate}`);
-		await updateTodayRaceDetails({ mode: "final", targetSession: "auto", targetDate, targetVenues });
-		await updateBoatVenueExtras({ targetDate, targetVenues });
-		afterCoverage = countVenueCoverage(await readJson(DEFAULT_INPUT_PATH), targetVenueCodes);
+		const dataPaths = generatedDataPaths(inputPath);
+		const beforeHashes = await Promise.all(dataPaths.map(fileSha256));
+		await (dependencies.updateTodayRaceDetails ?? updateTodayRaceDetails)({ mode: "final", targetSession: "auto", targetDate, targetVenues });
+		await (dependencies.updateBoatVenueExtras ?? updateBoatVenueExtras)({ targetDate, targetVenues });
+		const afterHashes = await Promise.all(dataPaths.map(fileSha256));
+		changedDataFiles = dataPaths
+			.filter((_, index) => beforeHashes[index] !== afterHashes[index])
+			.map((filePath) => path.relative(projectRoot, filePath).replaceAll("\\", "/"));
+		afterCoverage = countVenueCoverage(await readJson(inputPath), targetVenueCodes);
 	}
 
-	const audit = buildAudit({ targetDate, inputPath, detection, dryRun: Boolean(rawOptions.dryRun), beforeCoverage, afterCoverage });
+	const audit = buildAudit({ targetDate, inputPath, detection, dryRun: Boolean(rawOptions.dryRun), beforeCoverage, afterCoverage, changedDataFiles });
 	const auditPath = path.resolve(projectRoot, rawOptions.auditPath ?? path.join(dataDirectory, "audit", `midnight-venue-update-${targetDate}.generated.json`));
 	if (!rawOptions.dryRun) {
 		let previousAudit = null;
@@ -233,6 +327,8 @@ export async function main(rawOptions = parseCliArgs()) {
 		}
 	}
 	console.log(JSON.stringify(audit, null, 2));
+	const status = { updated: "UPDATED", unchanged: "UNCHANGED", "no-midnight-venues": "NO_MIDNIGHT_VENUES", "dry-run": "DRY_RUN" }[audit.result.status];
+	await reportActionsStatus({ status, targetDate, sourceDate: sourceFeed.date, reason: audit.result.message, updatedDataFiles: changedDataFiles }, rawOptions);
 	return audit;
 }
 

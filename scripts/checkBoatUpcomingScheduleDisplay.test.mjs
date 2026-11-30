@@ -44,8 +44,8 @@ test("Dashboard accepts only verified current schedule data", async (t) => {
 		}
 	});
 
-	await t.test("the currently published no-schedule zero feed is unverified", () => {
-		const current = JSON.parse(fs.readFileSync(path.join(root, "public/data/boatrace/upcoming-schedule.generated.json"), "utf8"));
+	await t.test("the previously published no-schedule zero feed is unverified", () => {
+		const current = { ...feed([]), sourceStatus: "no-schedule" };
 		assert.equal(current.sourceStatus, "no-schedule");
 		assert.deepEqual(current.items, []);
 		const state = classifyBoatUpcomingSchedule(current, range);

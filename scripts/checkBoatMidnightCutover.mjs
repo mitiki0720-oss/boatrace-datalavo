@@ -54,6 +54,8 @@ const venueExtrasFeed = await importTsModules([
 const pruneModule = await importTsModules([
 	path.join("src", "lib", "boatBetParser.ts"),
 	path.join("src", "lib", "boatPredictionParser.ts"),
+	path.join("src", "lib", "boatMonthlyReview.ts"),
+	path.join("src", "lib", "boatPredictionMonthlyReviewContext.ts"),
 	path.join("src", "lib", "boatReviewArchive.ts"),
 	path.join("src", "lib", "boatOperationDate.ts"),
 	path.join("src", "lib", "boatPredictionStorage.ts"),
@@ -69,6 +71,8 @@ const { pruneBoatRecordMapByOperationalDate } = pruneModule;
 
 assert.equal(getBoatOperationDate(new Date("2026-06-04T14:59:00.000Z")), "2026-06-04", "23:59 JST should keep same-day active races");
 assert.equal(getBoatOperationDate(new Date("2026-06-04T15:00:00.000Z")), "2026-06-05", "00:00 JST should switch active races to the new date");
+assert.equal(getBoatOperationDate(new Date("2026-11-22T14:59:00.000Z")), "2026-11-22", "the November 22 Review remains current until JST midnight");
+assert.equal(getBoatOperationDate(new Date("2026-11-22T15:00:00.000Z")), "2026-11-23", "the November 23 Review begins at JST midnight");
 
 const previousDayFeed = { date: "2026-06-04", generatedAt: "2026-06-04T23:58:00+09:00", venues: [{ id: "old", venueName: "old", date: "2026-06-04", races: [] }] };
 const currentDayFeed = { date: "2026-06-05", generatedAt: "2026-06-05T00:06:00+09:00", venues: [{ id: "new", venueName: "new", date: "2026-06-05", races: [] }] };
@@ -117,6 +121,12 @@ const browserPruned = pruneBoatRecordMapByOperationalDate({
 assert.deepEqual(Object.keys(browserPruned.records).sort(), ["current"], "browser prune should remove previous, old, future, and invalid records");
 assert.equal(browserPruned.removedCount, 3, "browser prune should remove every non-current record");
 assert.equal(browserWarnings.length, 0, "today-only browser prune should not retain archive exceptions");
+const rolloverHookSource = fs.readFileSync(path.join(repoRoot, "src", "hooks", "useBoatOperationalStorageRollover.ts"), "utf8");
+const appSource = fs.readFileSync(path.join(repoRoot, "src", "App.tsx"), "utf8");
+assert.match(appSource, /useBoatOperationalStorageRollover\(\)/, "the app must run the local-storage rollover hook");
+assert.match(rolloverHookSource, /runPrune\("mount"\)/, "local records must be pruned when the app opens");
+assert.match(rolloverHookSource, /addEventListener\("focus"/, "local records must be checked again when the app regains focus");
+assert.match(rolloverHookSource, /addEventListener\("visibilitychange"/, "local records must be checked again when the app becomes visible");
 
 const rolloverSource = fs.readFileSync(path.join(repoRoot, "scripts", "runBoatDailyRollover.mjs"), "utf8");
 assert.match(rolloverSource, /archive verification failed/);
@@ -129,10 +139,27 @@ assert.ok(rolloverSource.indexOf("continue active feed refresh") < rolloverSourc
 assert.ok(rolloverSource.includes("filterJohnsonRecordsForVerifiedArchive"), "Johnson generated records should use archive-verified prune logic");
 
 const reviewSource = fs.readFileSync(path.join(repoRoot, "src", "pages", "ReviewPage.tsx"), "utf8");
-assert.match(reviewSource, /loadBoatReviewArchiveIndex/);
-assert.match(reviewSource, /loadBoatReviewArchiveVenueFiles/);
-assert.match(reviewSource, /selectedDate < operationalToday \? "archive"/);
-assert.match(reviewSource, /new Set\(\[\.{3}liveDateSet, \.{3}archiveDateSet\]\)/);
+assert.match(reviewSource, /useState\(\(\) => getBoatOperationDate\(\)\)/, "Review must initially select the current JST operational date");
+assert.match(reviewSource, /buildLiveBoatReviewVenueGroups/, "today's Review must retain live result display");
+assert.match(reviewSource, /todayFeed\?\.date === operationalToday \? todayFeed : null/, "previous-day official feed must not become today's result");
+assert.match(reviewSource, /getBoatReviewArchiveItemsByDate\(archiveIndex, operationalToday\)/, "only today's stored review files may be loaded");
+assert.ok(reviewSource.includes('file.startsWith(`${operationalToday}/`)'), "today's archive index must not point the copy/TXT path at an older date");
+assert.match(reviewSource, /filter\(\(group\) => group\.date === operationalToday\)/, "displayed groups must be restricted to today");
+assert.match(reviewSource, /pruneBoatOperationalStorageOnce\(/, "Review must prune old browser records on the JST date change");
+assert.ok(reviewSource.includes("T00:00:00+09:00"), "a long-open tab must schedule a check at JST midnight");
+for (const eventName of ["pageshow", "focus", "visibilitychange"]) {
+	assert.ok(reviewSource.includes(`addEventListener("${eventName}"`), `Review must recheck the date on ${eventName}`);
+}
+assert.equal((reviewSource.match(/selectedGroup\?\.date !== operationalToday/g) ?? []).length, 2, "copy and TXT download must reject stale-day content");
+assert.match(reviewSource, /本日のレースデータを取得中です/, "a missing new-day feed must show a waiting state");
+const pastReviewPaths = [
+	["archive dates in the selector", /\.\.\.archiveDates/],
+	["past-date archive mode", /selectedDate < operationalToday \? "archive"/],
+	["past-date selection state", /selectedDate|setSelectedDate|selectableDates/],
+	["yesterday button", /onClick=\{\(\) => selectDate\(operationalYesterday\)\}/],
+	["date selection dropdown", /<select value=\{selectedDate\}/],
+].filter(([, pattern]) => pattern.test(reviewSource)).map(([label]) => label);
+assert.deepEqual(pastReviewPaths, [], "Review must not offer or render previous-day records; server archive files remain separate");
 
 const racesSource = fs.readFileSync(path.join(repoRoot, "src", "pages", "RacesPage.tsx"), "utf8");
 const predictionSource = fs.readFileSync(path.join(repoRoot, "src", "pages", "PredictionPage.tsx"), "utf8");

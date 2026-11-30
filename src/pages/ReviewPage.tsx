@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageShell } from "../components/layout/PageShell";
 import { withBasePath } from "../lib/assetPath";
 import { loadBoatTodayRaceDetailsFeed } from "../lib/boatDataFeed";
-import { getBoatOperationDate, resolveActiveBoatOperationDate, shiftBoatOperationDate } from "../lib/boatOperationDate";
+import { getBoatOperationDate, shiftBoatOperationDate } from "../lib/boatOperationDate";
+import { pruneBoatOperationalStorageOnce } from "../lib/boatOperationalStoragePrune";
 import { loadBoatPredictionRecords } from "../lib/boatPredictionStorage";
 import { loadBoatJohnsonPredictionRecords } from "../lib/boatJohnsonPredictionStorage";
 import { loadBoatPracticeResultRecords } from "../lib/boatPracticeResultStorage";
@@ -23,7 +24,6 @@ import {
 	type BoatVenueExtrasFeed,
 } from "../lib/boatVenueExtrasFeed";
 import {
-	getBoatReviewArchiveDates,
 	getBoatReviewArchiveItemsByDate,
 	loadBoatReviewArchiveIndex,
 	loadBoatReviewArchiveVenueFiles,
@@ -47,8 +47,6 @@ import {
 } from "../lib/boatReviewPerformanceMetrics";
 import { resolveBoatVenueDayLabel } from "../lib/boatVenueDayLabel";
 import type { BoatJohnsonPredictionPayload, BoatJohnsonPredictionRecord, BoatRaceItem, BoatTodayFeed } from "../lib/boatraceTypes";
-
-type ReviewDataMode = "live" | "archive";
 
 const HERO_IMAGE_PATH = "review-page/hero/review-hero-boat-summary-kurari-funako.png";
 const REVIEW_PAGE_BACKGROUND_URL = withBasePath("review-page/backgrounds/review-page-bg-water-archive.png");
@@ -378,9 +376,8 @@ function findReviewVenueExtra(feed: BoatVenueExtrasFeed | null, group: BoatRevie
 }
 
 export function ReviewPage() {
-	const operationalToday = useMemo(() => getBoatOperationDate(), []);
-	const operationalYesterday = useMemo(() => shiftBoatOperationDate(operationalToday, -1), [operationalToday]);
-	const [selectedDate, setSelectedDate] = useState(operationalToday);
+	const [operationalToday, setOperationalToday] = useState(() => getBoatOperationDate());
+	const previousOperationalDate = useRef(operationalToday);
 	const [archiveIndex, setArchiveIndex] = useState<BoatReviewArchiveIndex>({ items: [] });
 	const [todayFeed, setTodayFeed] = useState<BoatTodayFeed | null>(null);
 	const [venueExtrasFeed, setVenueExtrasFeed] = useState<BoatVenueExtrasFeed | null>(null);
@@ -399,6 +396,33 @@ export function ReviewPage() {
 	const selectedVenueDetailRef = useRef<HTMLElement | null>(null);
 	const exportFeedbackTimers = useRef<Partial<Record<ReviewExportAction, number>>>({});
 
+	useEffect(() => {
+		let midnightTimer: number;
+		const checkDate = () => {
+			setOperationalToday(getBoatOperationDate());
+			scheduleNextCheck();
+		};
+		const scheduleNextCheck = () => {
+			window.clearTimeout(midnightTimer);
+			const tomorrow = shiftBoatOperationDate(getBoatOperationDate(), 1);
+			const nextMidnight = new Date(`${tomorrow}T00:00:00+09:00`).getTime();
+			midnightTimer = window.setTimeout(checkDate, Math.max(50, nextMidnight - Date.now() + 50));
+		};
+		const onVisibilityChange = () => {
+			if (document.visibilityState === "visible") checkDate();
+		};
+		scheduleNextCheck();
+		window.addEventListener("pageshow", checkDate);
+		window.addEventListener("focus", checkDate);
+		document.addEventListener("visibilitychange", onVisibilityChange);
+		return () => {
+			window.clearTimeout(midnightTimer);
+			window.removeEventListener("pageshow", checkDate);
+			window.removeEventListener("focus", checkDate);
+			document.removeEventListener("visibilitychange", onVisibilityChange);
+		};
+	}, []);
+
 	useEffect(() => () => {
 		Object.values(exportFeedbackTimers.current).forEach((timer) => window.clearTimeout(timer));
 	}, []);
@@ -411,6 +435,29 @@ export function ReviewPage() {
 
 	useEffect(() => {
 		let active = true;
+		const previousDate = previousOperationalDate.current;
+		previousOperationalDate.current = operationalToday;
+		setTodayFeed(null);
+		setArchiveIndex({ items: [] });
+		setArchiveGroups([]);
+		setSelectedVenueKey("");
+		setStatusMessage(previousDate === operationalToday ? "" : "JST日付が切り替わりました。本日のデータを取得中です。");
+		setPredictionPayload(loadBoatPredictionRecords());
+		setJohnsonPayload(loadBoatJohnsonPredictionRecords());
+		setPracticePayload(loadBoatPracticeResultRecords());
+		if (previousDate !== operationalToday) {
+			void pruneBoatOperationalStorageOnce({
+				activeDate: operationalToday,
+				previousDate,
+				reason: "review-date-change",
+			}).then(() => {
+				if (!active) return;
+				setPredictionPayload(loadBoatPredictionRecords());
+				setJohnsonPayload(loadBoatJohnsonPredictionRecords());
+				setPracticePayload(loadBoatPracticeResultRecords());
+				setStorageUsageBytes(getBoatLocalStorageUsageBytes());
+			}).catch((error) => console.warn("[boat-review] operational storage prune failed", error));
+		}
 		Promise.all([
 			loadBoatTodayRaceDetailsFeed(),
 			loadBoatReviewArchiveIndex(),
@@ -426,22 +473,19 @@ export function ReviewPage() {
 		return () => {
 			active = false;
 		};
-	}, []);
+	}, [operationalToday]);
 
-	const archiveDates = useMemo(() => getBoatReviewArchiveDates(archiveIndex), [archiveIndex]);
-	const archiveItemMap = useMemo(
-		() => new Map<string, BoatReviewArchiveItem>(archiveIndex.items.map((item) => [`${item.date}:${item.venueSlug}`, item])),
-		[archiveIndex],
+	const todayArchiveItems = useMemo(
+		() => getBoatReviewArchiveItemsByDate(archiveIndex, operationalToday).filter((item) =>
+			[item.predictionFile, item.resultFile, item.summaryFile].every((file) =>
+				!file || (typeof file === "string" && file.startsWith(`${operationalToday}/`)))),
+		[archiveIndex, operationalToday],
 	);
-	const activeLiveDate = useMemo(() => resolveActiveBoatOperationDate(todayFeed?.date), [todayFeed?.date]);
-	const liveDateSet = useMemo(() => new Set([activeLiveDate].filter(Boolean) as string[]), [activeLiveDate]);
-	const selectableDates = useMemo(() => Array.from(new Set([
-		operationalToday,
-		operationalYesterday,
-		activeLiveDate,
-		...archiveDates,
-	].filter((date): date is string => Boolean(date) && date <= operationalToday))).sort((left, right) => right.localeCompare(left)), [activeLiveDate, archiveDates, operationalToday, operationalYesterday]);
-	const mode: ReviewDataMode = selectedDate < operationalToday ? "archive" : liveDateSet.has(selectedDate) ? "live" : "archive";
+	const archiveItemMap = useMemo(
+		() => new Map<string, BoatReviewArchiveItem>(todayArchiveItems.map((item) => [`${item.date}:${item.venueSlug}`, item])),
+		[todayArchiveItems],
+	);
+	const currentTodayFeed = todayFeed?.date === operationalToday ? todayFeed : null;
 	const predictionRecords = useMemo(() => normalizeBoatPredictionRecordList([
 		...Object.values(predictionPayload),
 		...Object.values(johnsonPayload),
@@ -450,23 +494,22 @@ export function ReviewPage() {
 	const practiceRecords = useMemo(() => normalizeBoatPracticeResultList(practicePayload), [practicePayload]);
 
 	const liveGroups = useMemo(() => buildLiveBoatReviewVenueGroups({
-		date: selectedDate,
-		feed: todayFeed,
+		date: operationalToday,
+		feed: currentTodayFeed,
 		predictions: predictionRecords,
 		practiceResults: practiceRecords,
-	}), [practiceRecords, predictionRecords, selectedDate, todayFeed]);
+	}), [currentTodayFeed, operationalToday, practiceRecords, predictionRecords]);
 
 	useEffect(() => {
 		let active = true;
 
 		async function loadArchiveGroups() {
-			const items = getBoatReviewArchiveItemsByDate(archiveIndex, selectedDate);
-			if (items.length <= 0) {
+			if (todayArchiveItems.length <= 0) {
 				setArchiveGroups([]);
 				return;
 			}
 
-			const groups = await Promise.all(items.map(async (item: BoatReviewArchiveItem) => {
+			const groups = await Promise.all(todayArchiveItems.map(async (item: BoatReviewArchiveItem) => {
 				const files = await loadBoatReviewArchiveVenueFiles(item);
 				return createArchiveBoatReviewVenueGroup({
 					date: item.date,
@@ -485,7 +528,7 @@ export function ReviewPage() {
 		return () => {
 			active = false;
 		};
-	}, [archiveIndex, selectedDate]);
+	}, [todayArchiveItems]);
 
 	const archiveGroupMap = useMemo(
 		() => new Map<string, BoatReviewVenueGroup>(archiveGroups.map((group) => [group.key, group])),
@@ -493,24 +536,25 @@ export function ReviewPage() {
 	);
 
 	const groups = useMemo(() => {
-		const uniqueArchiveGroups = Array.from(new Map(archiveGroups.map((group) => [group.key, group])).values());
-		if (mode === "archive") {
-			return uniqueArchiveGroups;
-		}
+		const uniqueArchiveGroups = Array.from(new Map(archiveGroups
+			.filter((group) => group.date === operationalToday)
+			.map((group) => [group.key, group])).values());
 
-		const hasArchivePrediction = (group: BoatReviewVenueGroup) =>
-			Boolean(archiveItemMap.get(group.key)?.predictionFile);
+		const hasTodayArchive = (group: BoatReviewVenueGroup) => {
+			const item = archiveItemMap.get(group.key);
+			return Boolean(item?.predictionFile || item?.resultFile || item?.summaryFile);
+		};
 
 		const mergedGroups = [...liveGroups];
 
 		for (const archiveGroup of uniqueArchiveGroups) {
-			if (hasArchivePrediction(archiveGroup) && !mergedGroups.some((group) => group.key === archiveGroup.key)) {
+			if (hasTodayArchive(archiveGroup) && !mergedGroups.some((group) => group.key === archiveGroup.key)) {
 				mergedGroups.push(archiveGroup);
 			}
 		}
 
-		return sortLiveReviewGroups(mergedGroups);
-	}, [archiveGroups, archiveItemMap, liveGroups, mode]);
+		return sortLiveReviewGroups(mergedGroups.filter((group) => group.date === operationalToday));
+	}, [archiveGroups, archiveItemMap, liveGroups, operationalToday]);
 	const selectedGroup = useMemo(() => {
 		if (groups.length === 0) return undefined;
 		return groups.find((group) => group.key === selectedVenueKey) ?? groups[0];
@@ -524,11 +568,11 @@ export function ReviewPage() {
 		[archiveGroupMap, selectedGroup],
 	);
 	const selectedStorageTarget = useMemo<BoatVenueStorageTarget | null>(() => selectedGroup ? ({
-		date: selectedDate,
+		date: operationalToday,
 		venueSlug: selectedGroup.venueSlug,
 		venueName: selectedGroup.venueName,
 		venueCode: selectedGroup.venueCode || selectedGroup.venue?.venueCode,
-	}) : null, [selectedDate, selectedGroup]);
+	}) : null, [operationalToday, selectedGroup]);
 
 	useEffect(() => {
 		setSelectedStorageInspection(
@@ -541,13 +585,13 @@ export function ReviewPage() {
 			setSelectedVenueKey("");
 			return;
 		}
-		if (mode === "live" && !todayFeed && !selectedVenueKey) {
+		if (!currentTodayFeed && !selectedVenueKey) {
 			return;
 		}
 		if (!groups.some((group) => group.key === selectedVenueKey)) {
 			setSelectedVenueKey(selectedGroup.key);
 		}
-	}, [groups, mode, selectedGroup, selectedVenueKey, todayFeed]);
+	}, [currentTodayFeed, groups, selectedGroup, selectedVenueKey]);
 
 	const metrics = useMemo(() => buildBoatReviewPagePerformance(groups), [groups]);
 	const selectedMetrics = useMemo(
@@ -585,10 +629,6 @@ export function ReviewPage() {
 			return "会場を選択してください";
 		}
 
-		if (mode === "archive") {
-			return selectedArchiveGroup ? buildBoatPredictionSummaryText(selectedArchiveGroup) : "予想ファイル未登録";
-		}
-
 		if (selectedLiveGroup) {
 			const hasLivePrediction = selectedLiveGroup.races.some((entry) => Boolean(entry.prediction?.predictionText?.trim()));
 			if (hasLivePrediction || !selectedArchiveGroup?.predictionFileText?.trim()) {
@@ -597,14 +637,10 @@ export function ReviewPage() {
 		}
 
 		return selectedArchiveGroup ? buildBoatPredictionSummaryText(selectedArchiveGroup) : "予想ファイル未登録";
-	}, [mode, selectedArchiveGroup, selectedGroup, selectedLiveGroup]);
+	}, [selectedArchiveGroup, selectedGroup, selectedLiveGroup]);
 	const resultText = useMemo(() => {
 		if (!selectedGroup) {
 			return "会場を選択してください";
-		}
-
-		if (mode === "archive") {
-			return selectedArchiveGroup ? buildBoatResultSummaryText(selectedArchiveGroup) : "結果ファイル未登録";
 		}
 
 		if (selectedLiveGroup) {
@@ -615,30 +651,28 @@ export function ReviewPage() {
 		}
 
 		return selectedArchiveGroup ? buildBoatResultSummaryText(selectedArchiveGroup) : "結果ファイル未登録";
-	}, [mode, selectedArchiveGroup, selectedGroup, selectedLiveGroup, selectedVenueExtra]);
+	}, [selectedArchiveGroup, selectedGroup, selectedLiveGroup, selectedVenueExtra]);
 	const predictionExportAvailable = isReviewExportTextAvailable(predictionText);
 	const resultExportAvailable = isReviewExportTextAvailable(resultText);
-	const modeLabel = mode === "archive" ? "ARCHIVE FILE" : selectedDate === operationalToday ? "TODAY LIVE" : "LIVE";
-	const sourceLabel = mode === "archive"
-		? "archive txt"
-		: "official result + public/local prediction";
-
-	const selectDate = (date: string) => {
-		if (date > operationalToday) return;
-		setSelectedDate(date);
-		setStatusMessage("");
-	};
+	const modeLabel = "TODAY LIVE";
+	const sourceLabel = "official result + public/local prediction + today's archive";
 
 	const refreshLiveData = () => {
+		const currentDate = getBoatOperationDate();
+		if (currentDate !== operationalToday) {
+			setOperationalToday(currentDate);
+			return;
+		}
 		setPredictionPayload(loadBoatPredictionRecords());
 		setJohnsonPayload(loadBoatJohnsonPredictionRecords());
 		setPracticePayload(loadBoatPracticeResultRecords());
 		setStorageUsageBytes(getBoatLocalStorageUsageBytes());
 		setMaintenanceRevision((value) => value + 1);
 		void loadBoatTodayRaceDetailsFeed().then(setTodayFeed);
+		void loadBoatReviewArchiveIndex().then(setArchiveIndex);
 		void loadBoatVenueExtrasFeed().then(setVenueExtrasFeed);
 		void loadPublicJohnsonPredictionRecords().then(setPublicJohnsonRecords);
-		setStatusMessage("今日・昨日のlocalStorageを優先しつつ、必要なら archive も再読み込みしました");
+		setStatusMessage("本日の予想・公式結果・保存済み原票を再読み込みしました");
 	};
 
 	const showExportFeedback = (action: ReviewExportAction, feedback: Exclude<ReviewExportFeedback, "idle">) => {
@@ -660,6 +694,10 @@ export function ReviewPage() {
 	};
 
 	const handleCopy = async (action: ReviewExportAction, text: string, label: string) => {
+		if (getBoatOperationDate() !== operationalToday || selectedGroup?.date !== operationalToday) {
+			setOperationalToday(getBoatOperationDate());
+			return;
+		}
 		if (!isReviewExportTextAvailable(text)) return;
 		const ok = await copyText(text);
 		showExportFeedback(action, ok ? "success" : "error");
@@ -667,6 +705,10 @@ export function ReviewPage() {
 	};
 
 	const handleDownload = (action: ReviewExportAction, filename: string, text: string, label: string) => {
+		if (getBoatOperationDate() !== operationalToday || selectedGroup?.date !== operationalToday) {
+			setOperationalToday(getBoatOperationDate());
+			return;
+		}
 		if (!isReviewExportTextAvailable(text)) return;
 		const ok = downloadText(filename, text);
 		showExportFeedback(action, ok ? "success" : "error");
@@ -674,6 +716,10 @@ export function ReviewPage() {
 	};
 
 	const handleVenueStorageCleanup = (scope: BoatVenueStorageCleanupScope) => {
+		if (getBoatOperationDate() !== operationalToday) {
+			setOperationalToday(getBoatOperationDate());
+			return;
+		}
 		if (!selectedStorageTarget || !selectedGroup) return;
 
 		const inspection = inspectBoatVenueLocalStorage(selectedStorageTarget);
@@ -694,23 +740,22 @@ export function ReviewPage() {
 			`ジョンソン ${scope === "summary-draft" ? 0 : inspection.counts.johnsonPredictions}件`,
 		].join(" / ");
 		const warningReasons = [
-			selectedDate === operationalToday ? "今日のデータ" : "",
-			selectedDate === operationalYesterday ? "昨日のデータ" : "",
+			"今日のデータ",
 			inspection.hasPayoutPending ? "払戻待ちあり" : "",
 			inspection.hasMemo ? "メモあり" : "",
 		].filter(Boolean);
 
 		if (warningReasons.length > 0) {
-			const confirmationText = `${selectedDate} ${selectedGroup.venueName} 整理`;
+			const confirmationText = `${operationalToday} ${selectedGroup.venueName} 整理`;
 			const entered = window.prompt(
-				`要注意: ${warningReasons.join("・")}\n${selectedDate} / ${selectedGroup.venueName} のブラウザ保存だけを整理します。他会場は削除しません。\n削除対象: ${detail}\narchive txtとGitHub上のファイルは変更しません。\n続行するには「${confirmationText}」と入力してください。`,
+				`要注意: ${warningReasons.join("・")}\n${operationalToday} / ${selectedGroup.venueName} のブラウザ保存だけを整理します。他会場は削除しません。\n削除対象: ${detail}\narchive txtとGitHub上のファイルは変更しません。\n続行するには「${confirmationText}」と入力してください。`,
 			);
 			if (entered !== confirmationText) {
 				setStatusMessage("整理を中止しました");
 				return;
 			}
 		} else if (!window.confirm(
-			`${selectedDate} / ${selectedGroup.venueName} のブラウザ保存だけを整理します。他会場は削除しません。\n削除対象: ${detail}\narchive txtとGitHub上のファイルは変更しません。よろしいですか？`,
+			`${operationalToday} / ${selectedGroup.venueName} のブラウザ保存だけを整理します。他会場は削除しません。\n削除対象: ${detail}\narchive txtとGitHub上のファイルは変更しません。よろしいですか？`,
 		)) {
 			setStatusMessage("整理を中止しました");
 			return;
@@ -736,17 +781,17 @@ export function ReviewPage() {
 							<div className="boat-review-hero-copy">
 								<p className="boat-review-eyebrow">REVIEW ARCHIVE LOUNGE</p>
 								<h1>今日の予想と結果を、次の一手につなげる</h1>
-								<p>予想・公式結果・保存済みarchiveを同じレース単位で照合し、結果待ちを実績から分離して振り返ります。</p>
+								<p>本日の予想・公式結果・保存済み原票を同じレース単位で照合し、結果待ちを実績から分離して振り返ります。</p>
 								<div className="boat-review-chip-row">
 									<span>{modeLabel}</span>
-									<span>選択日 {selectedDate}</span>
+									<span>対象日 {operationalToday}</span>
 									<span>{sourceLabel}</span>
 								</div>
 								<div className="boat-review-hero-stats">
-									<ReviewStatCard label="OPERATION DAY" value={selectedDate.replace(/-/g, "/")} sub="JST運用日" />
+									<ReviewStatCard label="OPERATION DAY" value={operationalToday.replace(/-/g, "/")} sub="JST運用日" />
 									<ReviewStatCard label="TARGETS" value={`${metrics.venueCount}会場 / ${metrics.targetRaceCount}R`} sub="実在するレース番号で集計" />
 									<ReviewStatCard label="PERFORMANCE" value={metrics.financialRaceCount > 0 ? formatOptionalSignedYen(metrics.profit, true) : "--"} sub={`${metrics.hitCount}的中 / ${metrics.settledPredictionRaceCount}照合`} />
-									<ReviewStatCard label="MODE" value={mode === "live" ? "MERGED SOURCES" : "FILE ARCHIVE"} sub="公式結果を優先" />
+									<ReviewStatCard label="MODE" value="MERGED SOURCES" sub="公式結果を優先" />
 								</div>
 							</div>
 							<div className="boat-review-hero-image">
@@ -760,7 +805,7 @@ export function ReviewPage() {
 							<p className="boat-review-muted">会場・R番号の差分を先に確認してから、コピー素材を使えます。</p>
 							<div className="boat-review-workbench-grid">
 								{[
-									["対象日", selectedDate], ["読込モード", mode === "live" ? "LIVE" : "ARCHIVE"],
+									["対象日", operationalToday], ["読込モード", "LIVE"],
 									["対象会場", `${metrics.venueCount}会場`], ["対象R", `${metrics.targetRaceCount}R`],
 									["予想R", `${metrics.predictionRaceCount}R`], ["結果R", `${metrics.officialResultCount}R`],
 									["結果待ち", `${metrics.pendingRaceCount}R`], ["R不一致", metrics.raceSetsMatch ? "なし" : `${metrics.missingPredictionRaceCount + metrics.missingResultRaceCount}件`],
@@ -770,11 +815,9 @@ export function ReviewPage() {
 								<article><strong>コピー素材</strong><span>予想・結果まとめコピー / TXT保存 / R対応確認</span></article>
 								<article><strong>保護ルール</strong><span>archive非変更 / production data非変更 / fake補完禁止</span></article>
 							</div>
-							<div className="boat-review-date-selector">
-								<div><button type="button" onClick={() => selectDate(operationalToday)}>今日</button><button type="button" onClick={() => selectDate(operationalYesterday)}>昨日</button></div>
-								<label><span>保存日</span><select value={selectedDate} onChange={(event) => selectDate(event.target.value)}>{selectableDates.map((date) => <option key={date} value={date}>{date}</option>)}</select></label>
-							</div>
+							<div className="boat-review-date-selector"><strong>本日 {operationalToday}（JST）</strong></div>
 							<button type="button" className="boat-review-secondary" onClick={refreshLiveData}>データを再読み込み</button>
+							{!currentTodayFeed ? <p className="boat-review-status">本日のレースデータを取得中です。</p> : null}
 							{statusMessage ? <p className="boat-review-status">{statusMessage}</p> : null}
 						</aside>
 					</section>
@@ -869,7 +912,7 @@ export function ReviewPage() {
 					<details className="boat-review-panel boat-review-maintenance">
 						<summary>Local Storage Maintenance / {formatStorageBytes(storageUsageBytes)}</summary>
 						{selectedGroup && selectedStorageInspection ? <div className="boat-review-maintenance-body">
-							<p>対象: {selectedDate} / {selectedGroup.venueName}。削除対象は選択中の1会場だけです。他会場、archive txt、GitHubファイルは変更しません。</p>
+							<p>対象: {operationalToday} / {selectedGroup.venueName}。削除対象は選択中の1会場だけです。他会場、archive txt、GitHubファイルは変更しません。</p>
 							<div className="boat-review-chip-row"><span>summary {selectedStorageInspection.counts.summaryDrafts}件</span><span>予想 {selectedStorageInspection.counts.predictions}件</span><span>実践結果 {selectedStorageInspection.counts.practiceResults}件</span><span>ジョンソン {selectedStorageInspection.counts.johnsonPredictions}件</span>{selectedStorageInspection.hasPayoutPending ? <span>払戻待ちあり</span> : null}{selectedStorageInspection.hasMemo ? <span>メモあり</span> : null}</div>
 							<div className="boat-review-maintenance-actions">
 								<button type="button" onClick={() => handleVenueStorageCleanup("summary-draft")} disabled={selectedStorageInspection.counts.summaryDrafts <= 0}>summary下書きを整理</button>

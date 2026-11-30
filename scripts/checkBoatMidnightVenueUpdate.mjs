@@ -1,15 +1,18 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { resolveJstTargetDate } from "./boatRaceDate.mjs";
 import { detectMidnightVenues } from "./updateBoatMidnightVenues.mjs";
 
 const repoRoot = process.cwd();
-const targetDate = process.argv[2] ?? new Intl.DateTimeFormat("sv-SE", {
+const todayJst = new Intl.DateTimeFormat("sv-SE", {
 	timeZone: "Asia/Tokyo",
 	year: "numeric",
 	month: "2-digit",
 	day: "2-digit",
 }).format(new Date());
+const requestedDate = process.argv[2] ?? "auto";
+const targetDate = requestedDate === "auto" ? todayJst : resolveJstTargetDate(requestedDate);
 const auditPath = process.env.BOAT_MIDNIGHT_AUDIT_PATH
 	? path.resolve(repoRoot, process.env.BOAT_MIDNIGHT_AUDIT_PATH)
 	: path.join(repoRoot, "public", "data", "boatrace", "audit", `midnight-venue-update-${targetDate}.generated.json`);
@@ -32,6 +35,9 @@ assert.equal(detectMidnightVenues(lateClosingFixture).detectedVenues[0]?.detecti
 assert.equal(detectMidnightVenues(noMidnightFixture).detectedVenues.length, 0, "venues before 21:00 JST must be a no-op");
 
 if (!fs.existsSync(auditPath)) {
+	if (process.env.BOAT_MIDNIGHT_REQUIRE_AUDIT === "true") {
+		throw new Error(`midnight update audit missing: ${auditPath}`);
+	}
 	console.log(`[check:boat-midnight-venue-update] detector fixtures passed; audit not found: ${auditPath}`);
 	process.exit(0);
 }
@@ -52,6 +58,16 @@ for (const venue of audit.detection.venues) {
 if (audit.detection.count === 0) {
 	assert.equal(audit.result?.status, "no-midnight-venues", "no detection must finish as a successful no-op");
 	assert.deepEqual(audit.updatedDataFiles, [], "no-op must not report generated data updates");
+}
+const actionStatus = {
+	updated: "UPDATED",
+	unchanged: "UNCHANGED",
+	"no-midnight-venues": "NO_MIDNIGHT_VENUES",
+}[audit.result?.status];
+assert.ok(actionStatus, "audit must distinguish updated, unchanged, and no midnight venues");
+assert.equal(audit.result.status === "updated", audit.updatedDataFiles.length > 0, "UPDATED requires changed generated data");
+if (process.env.BOAT_MIDNIGHT_EXPECTED_STATUS) {
+	assert.equal(actionStatus, process.env.BOAT_MIDNIGHT_EXPECTED_STATUS, "audit and update step output must agree");
 }
 
 console.log(JSON.stringify({

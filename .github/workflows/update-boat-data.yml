@@ -42,19 +42,20 @@ on:
         required: false
         default: "false"
   schedule:
-    # 00:05, 06:05, 08:00, 09:43-21:43 every 3 hours, and 23:30 JST. Schedules are UTC.
+    # 00:05, 06:05, 08:00, 09:43-21:43 hourly, and 23:30 JST. Schedules are UTC.
     # 06:05 JST refreshes all official pre-race material once after morning publication.
     # 08:00 JST retries initial official data without the legacy EX pipeline.
     # 23:30 JST runs final mode so result-backed BOATRACE EX analysis can settle the current day.
     - cron: "5 15 * * *"
     - cron: "5 21 * * *"
     - cron: "0 23 * * *"
-    - cron: "43 0,3,6,9,12 * * *"
+    - cron: "43 0-12 * * *"
     - cron: "30 14 * * *"
 
 concurrency:
-  group: update-boat-data-main
+  group: boat-race-generated-data-main
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
@@ -65,7 +66,7 @@ jobs:
       group: boatrace-slack-hit-state
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -86,6 +87,7 @@ jobs:
         run: npm ci
 
       - name: Update BOATRACE generated data
+        id: update_official
         shell: bash
         env:
           TARGET_DATE: ${{ inputs.target_date || '' }}
@@ -97,7 +99,7 @@ jobs:
           MODE="$REQUESTED_MODE"
           CURRENT_JST_DATE="$(TZ=Asia/Tokyo date +%F)"
           SCHEDULED_INTENDED_DATE=""
-          if [ "$EVENT_SCHEDULE" = "43 0,3,6,9,12 * * *" ]; then
+          if [ "$EVENT_SCHEDULE" = "43 0-12 * * *" ]; then
             MODE="results"
           fi
           if [ "$EVENT_SCHEDULE" = "0 23 * * *" ]; then
@@ -117,13 +119,15 @@ jobs:
 
           ARGS=(--mode "$MODE" --target-session "${{ inputs.targetSession || 'auto' }}")
           ARGS+=(--target-date "$RESOLVED_TARGET_DATE")
-          if [ "$EVENT_SCHEDULE" = "0 23 * * *" ]; then
-            ARGS+=(--skip-boatrace-ex)
-          fi
+          ARGS+=(--skip-boatrace-ex)
 
           node scripts/updateBoatData.mjs "${ARGS[@]}"
+          echo "target_date=$RESOLVED_TARGET_DATE" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
 
       - name: Notify boat results
+        id: slack_notify
+        continue-on-error: true
         env:
           BOATRACE_SLACK_WEBHOOK_URL: ${{ secrets.BOATRACE_SLACK_WEBHOOK_URL }}
         run: node scripts/notifyBoatSlackHits.mjs --send --write
@@ -139,8 +143,116 @@ jobs:
           echo "=== venue-extras.generated.json ==="
           head -n 20 public/data/boatrace/venue-extras.generated.json
 
-      - name: Run BOATRACE EX daily pipeline
+      - name: Verify official result output
+        shell: bash
+        env:
+          TARGET_DATE: ${{ steps.update_official.outputs.target_date }}
+          UPDATE_MODE: ${{ steps.update_official.outputs.mode }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const base = 'public/data/boatrace/';
+          const detail = JSON.parse(readFileSync(`${base}today-race-details.generated.json`, 'utf8'));
+          const today = JSON.parse(readFileSync(`${base}today.generated.json`, 'utf8'));
+          const targetDate = process.env.TARGET_DATE;
+          if (detail.date !== targetDate || today.date !== targetDate) {
+            throw new Error(`Official feed date mismatch: target=${targetDate} detail=${detail.date} today=${today.date}`);
+          }
+          const summarize = (feed) => {
+            const races = (feed.venues ?? []).flatMap((venue) => (venue.races ?? []).map((race) => ({
+              key: `${venue.venueCode}:${race.raceNo}`,
+              status: race.result?.status ?? 'pending',
+              finishOrder: race.result?.finishOrder ?? [],
+              payout3tan: race.result?.payout3tan ?? null,
+            })));
+            races.sort((a, b) => a.key.localeCompare(b.key));
+            return races;
+          };
+          const detailRaces = summarize(detail);
+          const todayRaces = summarize(today);
+          if (JSON.stringify(detailRaces) !== JSON.stringify(todayRaces)) {
+            throw new Error('Official results differ between today-race-details and today JSON');
+          }
+          const confirmed = detailRaces.filter((race) => race.status === 'confirmed').length;
+          const payouts = detailRaces.filter((race) => race.payout3tan != null).length;
+          const pending = detailRaces.filter((race) => race.status === 'pending').length;
+          const pendingWithPayout = detailRaces.filter((race) => race.status === 'pending' && race.payout3tan != null);
+          console.log(`[official-result-output] date=${targetDate} mode=${process.env.UPDATE_MODE} races=${detailRaces.length} confirmed=${confirmed} payout3tan=${payouts} pending=${pending} pendingWithPayout=${pendingWithPayout.length}`);
+          if (pendingWithPayout.length) {
+            console.warn(`::warning::Payout exists while finish order is pending: ${pendingWithPayout.map((race) => race.key).join(', ')}`);
+          }
+          if (process.env.UPDATE_MODE === 'results' && confirmed === 0) {
+            console.warn('::warning::Results mode completed with zero confirmed races; inspect official availability');
+          }
+          NODE
+
+      - name: Commit official generated data
+        id: publish_official
+        shell: bash
+        run: |
+          timeout 5m bash -euo pipefail <<'BASH'
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git restore package-lock.json || true
+          git restore public/data/boatrace/johnson-predictions.generated.json || true
+          if [[ -n "$(git status --short --untracked-files=all -- public/data/boatrace-ex docs/boat-ex)" ]]; then
+            echo "::error::EX files changed before the official result commit"
+            exit 1
+          fi
+          git add -- public/data/boatrace/today-race-details.generated.json \
+            public/data/boatrace/today.generated.json \
+            public/data/boatrace/upcoming-schedule.generated.json \
+            public/data/boatrace/venue-extras.generated.json
+          if [ -f public/data/boatrace/slack-hit-notified-keys.generated.json ]; then
+            git add -- public/data/boatrace/slack-hit-notified-keys.generated.json
+          fi
+          if git diff --cached --name-only | grep -Eq '^(public/data/reviews/|public/data/boatrace/johnson-predictions\.generated\.json$|public/data/boatrace/reviews/index\.json$|public/dog/|public/data/boatrace-ex/)'; then
+            echo "::error::Protected data was staged by the official result commit"
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "No official generated data changes."
+          else
+            git commit -m "Update boat race generated data"
+            if ! git diff --quiet || ! git diff --cached --quiet; then
+              echo "::error::Uncommitted changes remain before publishing official data"
+              exit 1
+            fi
+            for i in 1 2 3; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then
+                echo "--- official data push done ---"
+                break
+              fi
+              if [ "$i" -eq 3 ]; then exit 1; fi
+              sleep 5
+            done
+          fi
+          BASH
+
+      - name: Run BOATRACE EX prerequisites
+        id: ex_prepare
         if: ${{ (github.event_name == 'schedule' && github.event.schedule != '0 23 * * *') || (github.event_name == 'workflow_dispatch' && inputs.run_boatrace_ex == 'true') }}
+        continue-on-error: true
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/generateBoatExHistoricalSourceIndex.mjs
+          node scripts/checkBoatExHistoricalSourceIndex.mjs
+          node scripts/generateBoatExRegisteredRacerIdentityRegistry.mjs --write
+          node scripts/generateBoatExRacerFeatures.mjs
+          node scripts/checkBoatExRacerIdentityCompleteness.mjs
+          node scripts/checkBoatExRegistryLinkageGap.mjs --write
+          node scripts/checkBoatExRegistryLinkageGap.mjs
+          node scripts/generateBoatExCurrentDayPredictionCoverage.mjs
+          node scripts/checkBoatExCurrentDayPredictionCoverage.mjs
+
+      - name: Run BOATRACE EX daily pipeline
+        id: ex_daily
+        if: ${{ steps.ex_prepare.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 8
         shell: bash
         run: |
           set -euo pipefail
@@ -170,32 +282,14 @@ jobs:
           echo "- status: completed" >> "$GITHUB_STEP_SUMMARY"
           echo "- EX latest date: $EX_LATEST_DATE" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Commit generated data
+      - name: Commit verified BOATRACE EX data
+        if: ${{ steps.ex_prepare.outcome == 'success' && steps.ex_daily.outcome == 'success' }}
         shell: bash
-        env:
-          EVENT_SCHEDULE: ${{ github.event.schedule || '' }}
         run: |
           timeout 5m bash -euo pipefail <<'BASH'
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          echo "=== restore non-generated / protected workflow side-effect changes ==="
-          git restore package-lock.json || true
-          git restore public/data/boatrace/johnson-predictions.generated.json || true
-
-          git add -- \
-            public/data/boatrace/today-race-details.generated.json \
-            public/data/boatrace/today.generated.json \
-            public/data/boatrace/upcoming-schedule.generated.json \
-            public/data/boatrace/venue-extras.generated.json
-
-          if [[ "$EVENT_SCHEDULE" != "0 23 * * *" ]]; then
-            git add -- public/data/boatrace-ex
-          elif [[ -n "$(git status --short --untracked-files=all -- public/data/boatrace-ex docs/boat-ex)" ]]; then
-            echo "::error::Unexpected BOATRACE EX changes during the 08:00 JST update"
-            git status --short --untracked-files=all -- public/data/boatrace-ex docs/boat-ex
-            exit 1
-          fi
+          git add -- public/data/boatrace-ex
 
           shopt -s nullglob
           generated_boat_ex_docs=(
@@ -209,15 +303,11 @@ jobs:
             docs/boat-ex/reviews-dog-history-backfill-*.md
           )
           shopt -u nullglob
-          if [[ "$EVENT_SCHEDULE" != "0 23 * * *" ]] && (( ${#generated_boat_ex_docs[@]} > 0 )); then
+          if (( ${#generated_boat_ex_docs[@]} > 0 )); then
             git add -- "${generated_boat_ex_docs[@]}"
           fi
 
-          if [ -f public/data/boatrace/slack-hit-notified-keys.generated.json ]; then
-            git add -- public/data/boatrace/slack-hit-notified-keys.generated.json
-          fi
-
-          if git diff --cached --name-only | grep -Eq '^(public/data/reviews/|public/data/boatrace/johnson-predictions\.generated\.json$|public/data/boatrace/reviews/index\.json$|public/dog/)'; then
+          if git diff --cached --name-only | grep -Eq '^(public/data/reviews/|public/data/boatrace/|public/dog/)'; then
             echo "::error::Protected files were staged by the generated data commit step"
             git diff --cached --name-only
             exit 1
@@ -229,7 +319,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No generated data changes."
           else
-            git commit -m "Update boat race generated data"
+            git commit -m "Update boat race EX generated data"
 
             echo "=== git status after commit ==="
             git status --short --untracked-files=no
@@ -257,3 +347,21 @@ jobs:
             done
           fi
           BASH
+
+      - name: Report auxiliary update failures
+        if: ${{ always() && steps.publish_official.outcome == 'success' }}
+        shell: bash
+        env:
+          SLACK_OUTCOME: ${{ steps.slack_notify.outcome }}
+          EX_PREP_OUTCOME: ${{ steps.ex_prepare.outcome }}
+          EX_DAILY_OUTCOME: ${{ steps.ex_daily.outcome }}
+        run: |
+          echo "## Boat data update status" >> "$GITHUB_STEP_SUMMARY"
+          echo "- official data: published before auxiliary processing" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Slack: $SLACK_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- EX prerequisites: $EX_PREP_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- EX daily: $EX_DAILY_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$SLACK_OUTCOME" == "failure" || "$EX_PREP_OUTCOME" == "failure" || "$EX_DAILY_OUTCOME" == "failure" ]]; then
+            echo "- auxiliary status: failed (official data publication succeeded)" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Auxiliary update failed after official data publication; inspect outcomes above"
+          fi

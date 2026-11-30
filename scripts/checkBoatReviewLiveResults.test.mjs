@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+import { loadOfficialResultFixture } from "./fixtures/official-results-20261122/load.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+test("historical post-fetch Review keeps 149 results separate from zero predictions", async (t) => {
+	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-after-"));
+	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
+	t.after(async () => { await server.close(); fs.rmSync(cacheDir, { recursive: true, force: true }); });
+	const { buildLiveBoatReviewVenueGroups, buildBoatResultSummaryText } = await server.ssrLoadModule("/src/lib/boatReviewSummaryBuilder.ts");
+	const { buildBoatReviewPagePerformance } = await server.ssrLoadModule("/src/lib/boatReviewPerformanceMetrics.ts");
+	const feed = loadOfficialResultFixture().reviewAfter;
+	const groups = buildLiveBoatReviewVenueGroups({ date: "2026-11-22", feed, predictions: [], practiceResults: [] });
+	const metrics = buildBoatReviewPagePerformance(groups);
+	assert.equal(metrics.officialResultCount, 149);
+	assert.equal(metrics.missingResultRaceCount, 19);
+	assert.equal(metrics.predictionRaceCount, 0);
+	for (const [code, raceNo, order, payout] of [["14", 1, "1-2-4", "930円"], ["12", 3, "1-2-5", "1,090円"], ["24", 3, "4-6-3", "24,570円"]]) {
+		const text = buildBoatResultSummaryText(groups.find((g) => g.venueCode === code));
+		assert.match(text, new RegExp(`${raceNo}R[\\s\\S]*?着順: ${order}`));
+		assert.ok(text.includes(payout));
+	}
+});
+
+test("today's official results and prediction outcomes remain separate in Review", async (t) => {
+	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-results-"));
+	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
+	t.after(async () => { await server.close(); fs.rmSync(cacheDir, { recursive: true, force: true }); });
+	const { buildLiveBoatReviewVenueGroups, buildBoatResultSummaryText, buildBoatPredictionSummaryText } =
+		await server.ssrLoadModule("/src/lib/boatReviewSummaryBuilder.ts");
+	const { buildBoatReviewPagePerformance } = await server.ssrLoadModule("/src/lib/boatReviewPerformanceMetrics.ts");
+	const date = "2026-11-22";
+	const actualFeed = loadOfficialResultFixture().review;
+	assert.equal(actualFeed.date, date);
+	const groups = buildLiveBoatReviewVenueGroups({ date, feed: actualFeed, predictions: [], practiceResults: [] });
+	const metrics = buildBoatReviewPagePerformance(groups);
+	assert.equal(metrics.venueCount, 14);
+	assert.equal(metrics.targetRaceCount, 168);
+	assert.equal(metrics.officialResultCount, 129);
+	assert.equal(metrics.predictionRaceCount, 0);
+	assert.equal(metrics.evaluatedRaceCount, 0);
+	assert.equal(metrics.roi, null);
+	const naruto = groups.find((group) => group.venueCode === "14");
+	assert.ok(naruto);
+	const resultText = buildBoatResultSummaryText(naruto);
+	const predictionText = buildBoatPredictionSummaryText(naruto);
+	assert.match(resultText, /鳴門.*2026.*11.*22.*結果照合用/);
+	assert.match(resultText, /■ 鳴門 1R[\s\S]*?着順: 1-2-4/);
+	assert.match(resultText, /930円/);
+	assert.match(predictionText, /資料日付：2026-11-22/);
+	assert.doesNotMatch(resultText + predictionText, /2026-11-21|2026-11-23/);
+	assert.equal(buildLiveBoatReviewVenueGroups({ date: "2026-11-23", feed: actualFeed, predictions: [], practiceResults: [] }).length, 0);
+});
+
+test("a saved prediction is evaluated against its matching official race, while cancellation and pending stay out of financial metrics", async (t) => {
+	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-fixture-"));
+	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
+	t.after(async () => { await server.close(); fs.rmSync(cacheDir, { recursive: true, force: true }); });
+	const { buildLiveBoatReviewVenueGroups } = await server.ssrLoadModule("/src/lib/boatReviewSummaryBuilder.ts");
+	const { buildBoatReviewPagePerformance, buildBoatReviewVenuePerformance } = await server.ssrLoadModule("/src/lib/boatReviewPerformanceMetrics.ts");
+	const date = "2026-11-22";
+	const bets = [{ type: "trifecta", label: "3連単", numbers: [1, 2, 4], normalized: "1-2-4", amountYen: 100, sourceLine: "1-2-4 100円" }];
+	const prediction = (raceNo, predictionDate = date) => ({ raceKey: `${predictionDate}:14:${raceNo}`, raceId: `20261122-venue-14-${String(raceNo).padStart(2, "0")}`, venueCode: "14", venueName: "鳴門", date: predictionDate, raceNo, predictionText: "3連単 1-2-4 100円", parsedBets: bets, parseStatus: "ready", totalStakeYen: 100, savedAt: `${predictionDate}T08:00:00+09:00` });
+	const feed = { date, venues: [{ venueCode: "14", venueName: "鳴門", date, races: [
+		{ raceNo: 1, raceId: prediction(1).raceId, result: { status: "confirmed", finishOrder: ["1", "2", "4"], payout3tan: { betType: "3連単", combination: "1-2-4", payout: "930円" }, payouts: [{ betType: "3連単", combination: "1-2-4", payout: "930円" }] } },
+		{ raceNo: 2, raceId: prediction(2).raceId, result: { status: "cancelled", finishOrder: [], refunds: [{ betType: "返還", combination: "全艇", payout: "100円" }] } },
+		{ raceNo: 3, raceId: prediction(3).raceId, result: { status: "pending", finishOrder: [] } },
+	] }] };
+	const groups = buildLiveBoatReviewVenueGroups({ date, feed, predictions: [prediction(1), prediction(2), prediction(3), prediction(1, "2026-11-21")], practiceResults: [] });
+	const metrics = buildBoatReviewPagePerformance(groups);
+	assert.equal(metrics.predictionRaceCount, 3);
+	assert.equal(metrics.officialResultCount, 2);
+	assert.equal(metrics.hitCount, 1);
+	assert.equal(metrics.evaluatedRaceCount, 1);
+	assert.equal(metrics.pendingRaceCount, 1);
+	assert.equal(metrics.investment, 100);
+	assert.equal(metrics.payout, 930);
+	assert.equal(metrics.profit, 830);
+	assert.ok(Math.abs(metrics.roi - 930) < 1e-9);
+	const raceMetrics = buildBoatReviewVenuePerformance(groups[0]).races;
+	assert.equal(raceMetrics.find((race) => race.raceNo === 2)?.status, "cancelled");
+	assert.equal(raceMetrics.find((race) => race.raceNo === 3)?.status, "pending");
+});
