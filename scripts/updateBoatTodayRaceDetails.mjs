@@ -683,10 +683,11 @@ function hasVerifiedSixBoatStartInfo(result) {
 
 export function shouldSkipRaceUpdate(existingRaceDetail, mode) {
 	return (mode === "active" || mode === "results" || mode === "final") &&
+		getDetailResult(existingRaceDetail)?.notes !== "締切前のため結果未確定" &&
 		isRaceResultComplete(existingRaceDetail) && hasVerifiedSixBoatStartInfo(getDetailResult(existingRaceDetail));
 }
 
-function selectResultsRaceNumbers({ raceTitles, resultListRaces, fallbackVenue, timestamps, mode }) {
+function selectResultsRaceNumbers({ raceTitles, resultListRaces, fallbackVenue, timestamps, mode, venueCode }) {
 	if (mode === "final") {
 		return [...RACE_NUMBERS];
 	}
@@ -703,8 +704,8 @@ function selectResultsRaceNumbers({ raceTitles, resultListRaces, fallbackVenue, 
 		const resultListRace = resultListRaceMap.get(raceNo) ?? null;
 		const deadlineTime = titleMap.get(raceNo)?.deadlineTime ?? fallbackRace?.deadlineTime ?? resultListRace?.deadlineTime ?? "";
 		const deadlineMinutes = timeToMinutes(deadlineTime);
-		const mergedResult = mergeRaceResult(fallbackRace?.result, resultListRace?.result);
-		const needsCompletion = resultNeedsCompletion(mergedResult) ||
+		const mergedResult = mergeRaceResult(fallbackRace?.result, resultListRace?.result, { expectedDate: timestamps.date, expectedVenueCode: venueCode, expectedRaceNo: raceNo });
+		const needsCompletion = mergedResult?.notes === "締切前のため結果未確定" || resultNeedsCompletion(mergedResult) ||
 			(isFinalizedResultStatus(mergedResult?.status) && !hasVerifiedSixBoatStartInfo(mergedResult));
 		const finalized = isFinalizedResultStatus(resultListRace?.result?.status ?? mergedResult?.status);
 		const recentClosed = Number.isInteger(deadlineMinutes) && deadlineMinutes <= nowMinutes && deadlineMinutes >= nowMinutes - 60;
@@ -2809,34 +2810,59 @@ function mergeOddsPreview(baseOddsPreview, officialOddsPreview) {
 	};
 }
 
-function resultNotesAfterMerge(baseResult, officialResult, expectedRaceNo) {
+function resultNotesAfterMerge(baseResult, officialResult, {
+	expectedDate, expectedVenueCode, expectedRaceNo, preservePendingNote,
+}) {
 	const notes = officialResult.notes ?? officialResult.remarks ?? baseResult?.notes;
-	if (baseResult?.notes !== "締切前のため結果未確定" || notes !== baseResult.notes ||
+	if (preservePendingNote || baseResult?.notes !== "締切前のため結果未確定" || notes !== baseResult.notes ||
 		!["confirmed", "finished"].includes(officialResult.status) ||
 		!Array.isArray(officialResult.finishOrder) || officialResult.finishOrder.length !== 3 ||
 		new Set(officialResult.finishOrder.map(String)).size !== 3 ||
 		!officialResult.finishOrder.every((boat) => /^[1-6]$/.test(String(boat)))) return notes;
 	try {
-		const previousUrl = new URL(String(baseResult.sourceUrl ?? ""));
-		const dateKey = previousUrl.searchParams.get("hd");
-		const venue = previousUrl.searchParams.get("jcd");
-		const raceNo = previousUrl.pathname === "/owpc/pc/race/resultlist"
-			? expectedRaceNo : Number(previousUrl.searchParams.get("rno"));
-		const previousAt = Math.max(Date.parse(baseResult.fetchedAt) || 0, Date.parse(baseResult.finalizedAt) || 0);
-		if (previousUrl.protocol !== "https:" || previousUrl.hostname !== "www.boatrace.jp" ||
-			!["/owpc/pc/race/raceresult", "/owpc/pc/race/resultlist"].includes(previousUrl.pathname) ||
-			!/^\d{8}$/.test(dateKey ?? "") || !/^(0[1-9]|1[0-9]|2[0-4])$/.test(venue ?? "") ||
-			!Number.isInteger(raceNo) || raceNo < 1 || raceNo > 12 ||
-			(expectedRaceNo !== null && raceNo !== expectedRaceNo) ||
-			Date.parse(officialResult.fetchedAt) < previousAt) return notes;
-		const date = `${dateKey.slice(0, 4)}-${dateKey.slice(4, 6)}-${dateKey.slice(6, 8)}`;
-		// Reuse the official identity gate; equal timestamps permit idempotent replay.
-		return hasOfficialResultIdentity({ raceNo, result: officialResult }, date, venue)
+		let previousIdentity = null;
+		// A contradictory/malformed old URL must never fall through to the missing-URL path.
+		if (baseResult.sourceUrl !== undefined && baseResult.sourceUrl !== null && baseResult.sourceUrl !== "") {
+			const previousUrl = new URL(baseResult.sourceUrl);
+			const dateKey = previousUrl.searchParams.get("hd");
+			const venue = previousUrl.searchParams.get("jcd");
+			const raceNo = previousUrl.pathname === "/owpc/pc/race/resultlist"
+				? expectedRaceNo : Number(previousUrl.searchParams.get("rno"));
+			if (previousUrl.protocol !== "https:" || previousUrl.hostname !== "www.boatrace.jp" ||
+				previousUrl.username || previousUrl.password ||
+				!["/owpc/pc/race/raceresult", "/owpc/pc/race/resultlist"].includes(previousUrl.pathname) ||
+				!/^\d{8}$/.test(dateKey ?? "") || !/^(0[1-9]|1[0-9]|2[0-4])$/.test(venue ?? "") ||
+				!Number.isInteger(raceNo) || raceNo < 1 || raceNo > 12 ||
+				(expectedRaceNo !== null && raceNo !== expectedRaceNo)) return notes;
+			previousIdentity = { date: `${dateKey.slice(0, 4)}-${dateKey.slice(4, 6)}-${dateKey.slice(6, 8)}`, venue, raceNo };
+		}
+		const hasContext = expectedDate !== null || expectedVenueCode !== null;
+		const identity = hasContext
+			? { date: expectedDate, venue: expectedVenueCode, raceNo: expectedRaceNo }
+			: previousIdentity;
+		if (!identity || !/^\d{4}-\d{2}-\d{2}$/.test(identity.date ?? "") ||
+			!Number.isFinite(Date.parse(`${identity.date}T00:00:00Z`)) ||
+			new Date(`${identity.date}T00:00:00Z`).toISOString().slice(0, 10) !== identity.date ||
+			!/^(0[1-9]|1[0-9]|2[0-4])$/.test(identity.venue ?? "") ||
+			!Number.isInteger(identity.raceNo) || identity.raceNo < 1 || identity.raceNo > 12 ||
+			previousIdentity && (previousIdentity.date !== identity.date || previousIdentity.venue !== identity.venue ||
+				previousIdentity.raceNo !== identity.raceNo)) return notes;
+		const validTime = (value) => typeof value === "string" &&
+			/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+			Number.isFinite(Date.parse(value)) &&
+			new Date(`${value.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) === value.slice(0, 10);
+		const previousTimes = [baseResult.fetchedAt, baseResult.finalizedAt].filter((value) => value !== undefined && value !== null && value !== "");
+		if (!validTime(officialResult.fetchedAt) || previousTimes.some((value) => !validTime(value)) ||
+			Date.parse(officialResult.fetchedAt) < Date.parse(`${identity.date}T00:00:00+09:00`) ||
+			Date.parse(officialResult.fetchedAt) < Math.max(0, ...previousTimes.map(Date.parse))) return notes;
+		// Expected identity comes from the caller or a validated old URL, never the candidate URL.
+		// Check chronology above separately so equal-time replay remains idempotent.
+		return hasOfficialResultIdentity({ raceNo: identity.raceNo, result: officialResult }, identity.date, identity.venue)
 			? undefined : notes;
 	} catch { return notes; }
 }
 
-export function mergeRaceResult(baseResult, officialResult, { expectedRaceNo = null } = {}) {
+export function mergeRaceResult(baseResult, officialResult, { expectedDate = null, expectedVenueCode = null, expectedRaceNo = null, preservePendingNote = false } = {}) {
 	if (!officialResult) {
 		return baseResult ?? null;
 	}
@@ -2856,7 +2882,8 @@ export function mergeRaceResult(baseResult, officialResult, { expectedRaceNo = n
 		officialOrder.length < 3 &&
 		!["cancelled", "canceled", "no-race", "invalid"].includes(String(officialResult.status));
 	if (transientAfterConfirmed) {
-		const preservedNotes = /未取得|未公開|確認中/.test(String(officialResult.notes ?? ""))
+		const preservedNotes = officialResult.notes === "締切前のため結果未確定" ||
+			/未取得|未公開|確認中/.test(String(officialResult.notes ?? ""))
 			? baseResult.notes : officialResult.notes ?? baseResult.notes;
 		return { ...mergeRaceResult(baseResult, {
 			...officialResult,
@@ -2867,9 +2894,8 @@ export function mergeRaceResult(baseResult, officialResult, { expectedRaceNo = n
 			fetchedAt: baseResult.fetchedAt,
 			startInfo: baseResult.startInfo,
 			startInfos: baseResult.startInfos,
-			notes: /未取得|未公開|確認中/.test(String(officialResult.notes ?? ""))
-				? baseResult.notes : officialResult.notes ?? baseResult.notes,
-		}), notes: preservedNotes };
+			notes: preservedNotes,
+		}, { expectedDate, expectedVenueCode, expectedRaceNo, preservePendingNote: true }), notes: preservedNotes };
 	}
 
 	const baseStartInfos = baseResult?.startInfos?.length ? baseResult.startInfos : baseResult?.startInfo ?? [];
@@ -2949,7 +2975,7 @@ export function mergeRaceResult(baseResult, officialResult, { expectedRaceNo = n
 		refunds: officialResult.refunds?.length ? officialResult.refunds : basePayoutResult?.refunds ?? [],
 		refundText: officialResult.refundText ?? basePayoutResult?.refundText,
 		remarks: officialResult.remarks ?? baseResult?.remarks,
-		notes: resultNotesAfterMerge(baseResult, officialResult, expectedRaceNo),
+		notes: resultNotesAfterMerge(baseResult, officialResult, { expectedDate, expectedVenueCode, expectedRaceNo, preservePendingNote }),
 		winningMove: officialResult.winningMove ?? officialResult.winningMethod ?? officialResult.kimarite ?? baseResult?.winningMove ?? baseResult?.winningMethod ?? baseResult?.kimarite,
 		weatherActual: officialResult.weatherActual ?? baseResult?.weatherActual,
 		finalizedAt: officialResult.finalizedAt ?? baseResult?.finalizedAt,
@@ -3119,7 +3145,7 @@ function mergeVenueRaces(venue, fallbackVenue, venueExtrasVenue, raceTitles, res
 			continue;
 		}
 		const existing = officialRaceMap.get(raceNo) ?? { raceNo };
-		officialRaceMap.set(raceNo, { ...existing, ...race, raceNo, result: mergeRaceResult(existing.result, race.result) });
+		officialRaceMap.set(raceNo, { ...existing, ...race, raceNo, result: mergeRaceResult(existing.result, race.result, { expectedDate: date, expectedVenueCode: venue.venueCode, expectedRaceNo: raceNo }) });
 	}
 
 	const raceNumbers = new Set([...fallbackRaceMap.keys(), ...officialRaceMap.keys()]);
@@ -3150,7 +3176,7 @@ fallbackRace?.deadlineTime ??
 const oddsPreview = mergeOddsIntoRace(fallbackRace?.oddsPreview, officialOdds, generatedAt);
 const mergedResult = sanitizeRaceResultByTimeline(
 attachFinalOddsToResult(
-mergeRaceResult(fallbackRace?.result, officialRace?.result),
+mergeRaceResult(fallbackRace?.result, officialRace?.result, { expectedDate: date, expectedVenueCode: venue.venueCode, expectedRaceNo: raceNo }),
 oddsPreview,
 ),
 deadlineTime,
@@ -3188,9 +3214,9 @@ function chooseDetailedRaceTargets(races) {
 		.slice(0, Number.isFinite(MAX_DETAILED_RESULTS_PER_VENUE) ? MAX_DETAILED_RESULTS_PER_VENUE : 12);
 }
 
-function mergeDetailedResults(resultListRaces, detailedRaceResults) {
+function mergeDetailedResults(resultListRaces, detailedRaceResults, { date, venueCode }) {
 	const detailedMap = new Map(detailedRaceResults.map((item) => [item.raceNo, item.result]));
-	return (resultListRaces ?? []).map((race) => ({ ...race, result: mergeRaceResult(race.result, detailedMap.get(race.raceNo), { expectedRaceNo: race.raceNo }) }));
+	return (resultListRaces ?? []).map((race) => ({ ...race, result: mergeRaceResult(race.result, detailedMap.get(race.raceNo), { expectedDate: date, expectedVenueCode: venueCode, expectedRaceNo: race.raceNo }) }));
 }
 
 export async function fetchTodayRaceIndex({ existingFeed, timestamps }) {
@@ -3247,7 +3273,7 @@ timestamps,
 		: options.mode === "active"
 			? selectActiveRaceNumbers({ raceTitles, fallbackVenue, timestamps })
 			: options.mode === "results" || options.mode === "final"
-				? selectResultsRaceNumbers({ raceTitles, resultListRaces, fallbackVenue, timestamps, mode: options.mode })
+				? selectResultsRaceNumbers({ raceTitles, resultListRaces, fallbackVenue, timestamps, mode: options.mode, venueCode: venue.venueCode })
 				: RACE_NUMBERS;
 	const skippedTargetRaceNumbers = plannedTargetRaceNumbers.filter((raceNo) => completedRaceNumbers.has(raceNo));
 	const targetRaceNumbers = plannedTargetRaceNumbers.filter((raceNo) => !completedRaceNumbers.has(raceNo));
@@ -3299,7 +3325,7 @@ const detailedHtml = await fetchOfficialHtml(OFFICIAL_ENDPOINTS.venueResult(venu
 	}
 
 	if (detailedRaceResults.length) {
-		resultListRaces = mergeDetailedResults(resultListRaces, detailedRaceResults);
+		resultListRaces = mergeDetailedResults(resultListRaces, detailedRaceResults, { date: timestamps.date, venueCode: venue.venueCode });
 	}
 
 	const titleMap = new Map(raceTitles.map((race) => [race.raceNo, race]));
