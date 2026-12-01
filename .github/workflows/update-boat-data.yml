@@ -121,11 +121,24 @@ jobs:
           ARGS+=(--target-date "$RESOLVED_TARGET_DATE")
           ARGS+=(--skip-boatrace-ex)
 
+          source scripts/boatTodayPublicationGuard.sh
+          boat_publication_guard --phase start --target-date "$RESOLVED_TARGET_DATE" --plan "$RUNNER_TEMP/boat-publication.json"
           node scripts/updateBoatData.mjs "${ARGS[@]}"
+          boat_publication_guard --phase check --plan "$RUNNER_TEMP/boat-publication.json"
           echo "target_date=$RESOLVED_TARGET_DATE" >> "$GITHUB_OUTPUT"
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
 
+      - name: Verify publication candidate
+        id: publication_verify
+        if: ${{ steps.update_official.outputs.status == 'READY' }}
+        shell: bash
+        run: |
+          git fetch origin main
+          source scripts/boatTodayPublicationGuard.sh
+          boat_publication_guard --phase check --plan "$RUNNER_TEMP/boat-publication.json" --remote-ref FETCH_HEAD
+
       - name: Notify boat results
+        if: ${{ steps.publication_verify.outputs.status == 'READY' }}
         id: slack_notify
         continue-on-error: true
         env:
@@ -133,6 +146,7 @@ jobs:
         run: node scripts/notifyBoatSlackHits.mjs --send --write
 
       - name: Check generated files
+        if: ${{ steps.publication_verify.outputs.status == 'READY' }}
         run: |
           echo "=== today.generated.json ==="
           head -n 20 public/data/boatrace/today.generated.json
@@ -144,6 +158,7 @@ jobs:
           head -n 20 public/data/boatrace/venue-extras.generated.json
 
       - name: Verify official result output
+        if: ${{ steps.publication_verify.outputs.status == 'READY' }}
         shell: bash
         env:
           TARGET_DATE: ${{ steps.update_official.outputs.target_date }}
@@ -187,6 +202,7 @@ jobs:
           NODE
 
       - name: Commit official generated data
+        if: ${{ steps.publication_verify.outputs.status == 'READY' }}
         id: publish_official
         shell: bash
         run: |
@@ -199,6 +215,9 @@ jobs:
             echo "::error::EX files changed before the official result commit"
             exit 1
           fi
+          source scripts/boatTodayPublicationGuard.sh
+          git fetch origin main
+          boat_publication_guard --phase commit --plan "$RUNNER_TEMP/boat-publication.json" --remote-ref FETCH_HEAD
           git add -- public/data/boatrace/today-race-details.generated.json \
             public/data/boatrace/today.generated.json \
             public/data/boatrace/upcoming-schedule.generated.json \
@@ -212,16 +231,20 @@ jobs:
           fi
           if git diff --cached --quiet; then
             echo "No official generated data changes."
+            echo "status=UNCHANGED" >> "$GITHUB_OUTPUT"
           else
+            boat_publication_guard --phase commit --plan "$RUNNER_TEMP/boat-publication.json" --remote-ref FETCH_HEAD
             git commit -m "Update boat race generated data"
             if ! git diff --quiet || ! git diff --cached --quiet; then
               echo "::error::Uncommitted changes remain before publishing official data"
               exit 1
             fi
             for i in 1 2 3; do
-              git pull --rebase origin main
+              git fetch origin main
+              boat_publication_guard --phase push --plan "$RUNNER_TEMP/boat-publication.json" --remote-ref FETCH_HEAD
               if git push origin HEAD:main; then
                 echo "--- official data push done ---"
+                echo "status=PUBLISHED" >> "$GITHUB_OUTPUT"
                 break
               fi
               if [ "$i" -eq 3 ]; then exit 1; fi
@@ -236,8 +259,15 @@ jobs:
         continue-on-error: true
         timeout-minutes: 6
         shell: bash
+        env:
+          PUBLICATION_STATUS: ${{ steps.publish_official.outputs.status }}
         run: |
           set -euo pipefail
+          if [[ "$PUBLICATION_STATUS" != "PUBLISHED" && "$PUBLICATION_STATUS" != "UNCHANGED" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::EX skipped: official publication was held"
+            exit 0
+          fi
           node scripts/generateBoatExHistoricalSourceIndex.mjs
           node scripts/checkBoatExHistoricalSourceIndex.mjs
           node scripts/generateBoatExRegisteredRacerIdentityRegistry.mjs --write
@@ -247,10 +277,11 @@ jobs:
           node scripts/checkBoatExRegistryLinkageGap.mjs
           node scripts/generateBoatExCurrentDayPredictionCoverage.mjs
           node scripts/checkBoatExCurrentDayPredictionCoverage.mjs
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Run BOATRACE EX daily pipeline
         id: ex_daily
-        if: ${{ steps.ex_prepare.outcome == 'success' }}
+        if: ${{ steps.ex_prepare.outcome == 'success' && steps.ex_prepare.outputs.ready == 'true' }}
         continue-on-error: true
         timeout-minutes: 8
         shell: bash
@@ -349,7 +380,7 @@ jobs:
           BASH
 
       - name: Report auxiliary update failures
-        if: ${{ always() && steps.publish_official.outcome == 'success' }}
+        if: ${{ always() && steps.publish_official.outcome == 'success' && contains(fromJSON('["PUBLISHED","UNCHANGED"]'), steps.publish_official.outputs.status) }}
         shell: bash
         env:
           SLACK_OUTCOME: ${{ steps.slack_notify.outcome }}

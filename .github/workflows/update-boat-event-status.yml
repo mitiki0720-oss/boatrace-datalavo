@@ -14,8 +14,9 @@ on:
     - cron: "*/15 0-12 * * *"
 
 concurrency:
-  group: update-boat-event-status-main
-  cancel-in-progress: true
+  group: boat-race-generated-data-main
+  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write
@@ -28,6 +29,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Sync latest main before generating event data
+        run: git pull --ff-only origin main
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -38,6 +42,7 @@ jobs:
         run: npm ci
 
       - name: Refresh official venue event statuses
+        id: update_event
         shell: bash
         env:
           TARGET_DATE: ${{ inputs.target_date || '' }}
@@ -47,16 +52,25 @@ jobs:
           if [ -n "${TARGET_DATE//[[:space:]]/}" ]; then
             ARGS+=(--target-date "$TARGET_DATE")
           fi
+          source scripts/boatTodayPublicationGuard.sh
+          RESOLVED_TARGET_DATE="${TARGET_DATE:-$(TZ=Asia/Tokyo date +%F)}"
+          boat_publication_guard --phase start --target-date "$RESOLVED_TARGET_DATE" --plan "$RUNNER_TEMP/event-publication.json"
           node scripts/updateBoatVenueEventStatuses.mjs "${ARGS[@]}"
+          boat_publication_guard --phase check --plan "$RUNNER_TEMP/event-publication.json"
           node scripts/checkBoatVenueEventStatusLive.mjs "${ARGS[@]}" --feed-dir public/data/boatrace
 
       - name: Commit event status changes
+        id: publish_event
+        if: ${{ steps.update_event.outputs.status == 'READY' }}
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
+          source scripts/boatTodayPublicationGuard.sh
+          git fetch origin main
+          boat_publication_guard --phase commit --plan "$RUNNER_TEMP/event-publication.json" --remote-ref FETCH_HEAD
           git add -- \
             public/data/boatrace/today.generated.json \
             public/data/boatrace/today-race-details.generated.json
@@ -73,6 +87,8 @@ jobs:
           fi
 
           git diff --check --cached
+          boat_publication_guard --phase commit --plan "$RUNNER_TEMP/event-publication.json" --remote-ref FETCH_HEAD
           git commit -m "Update boat venue event statuses"
-          git pull --rebase origin main
+          git fetch origin main
+          boat_publication_guard --phase push --plan "$RUNNER_TEMP/event-publication.json" --remote-ref FETCH_HEAD
           git push origin HEAD:main

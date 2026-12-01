@@ -9,6 +9,7 @@ on:
     workflows:
       - Update boat race data
       - Update midnight boat venue data
+      - Update boat venue event status
     types:
       - completed
 
@@ -28,6 +29,7 @@ jobs:
     timeout-minutes: 20
     outputs:
       source_sha: ${{ steps.source.outputs.sha }}
+      publication_status: ${{ steps.publication.outputs.status }}
 
     steps:
       - name: Checkout repository
@@ -45,19 +47,29 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Verify current JST publication date
+        id: publication
+        shell: bash
+        run: |
+          source scripts/boatTodayPublicationGuard.sh
+          boat_publication_guard --phase inspect --target-date auto
+
       - name: Install dependencies
+        if: ${{ steps.publication.outputs.status == 'READY' }}
         run: npm ci
 
       - name: Build site
+        if: ${{ steps.publication.outputs.status == 'READY' }}
         run: npm run build
 
       - name: Upload Pages artifact
+        if: ${{ steps.publication.outputs.status == 'READY' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ needs.build.outputs.publication_status == 'READY' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -81,6 +93,14 @@ jobs:
             exit 1
           fi
 
+      - name: Verify date again immediately before deployment
+        id: publication
+        shell: bash
+        run: |
+          source scripts/boatTodayPublicationGuard.sh
+          boat_publication_guard --phase inspect --target-date auto --remote-ref FETCH_HEAD
+
       - name: Deploy to GitHub Pages
+        if: ${{ steps.publication.outputs.status == 'READY' }}
         id: deployment
         uses: actions/deploy-pages@v4

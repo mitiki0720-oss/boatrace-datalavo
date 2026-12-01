@@ -40,30 +40,53 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare current-day publication
+        id: publication_start
+        shell: bash
+        env:
+          PUBLICATION_TARGET: ${{ inputs.target_date || 'auto' }}
+        run: |
+          source scripts/boatTodayPublicationGuard.sh
+          boat_publication_guard --phase start --target-date "$PUBLICATION_TARGET" --plan "$RUNNER_TEMP/midnight-publication.json"
+
       - name: Update detected midnight venues
+        if: ${{ steps.publication_start.outputs.status == 'READY' }}
         id: midnight_update
         env:
           BOAT_MIDNIGHT_SCHEDULED: ${{ github.event_name == 'schedule' }}
         run: node scripts/updateBoatMidnightVenues.mjs --target-date "${{ inputs.target_date || 'auto' }}"
 
+      - name: Verify midnight publication candidate
+        id: publication_verify
+        if: ${{ steps.publication_start.outputs.status == 'READY' && contains(fromJSON('["UPDATED","UNCHANGED","NO_MIDNIGHT_VENUES"]'), steps.midnight_update.outputs.status) }}
+        shell: bash
+        run: |
+          git fetch origin main
+          source scripts/boatTodayPublicationGuard.sh
+          boat_publication_guard --phase check --plan "$RUNNER_TEMP/midnight-publication.json" --remote-ref FETCH_HEAD
+
       - name: Check midnight venue update audit
-        if: ${{ steps.midnight_update.outputs.status != 'SKIPPED_DELAYED' }}
+        if: ${{ steps.publication_verify.outputs.status == 'READY' && steps.midnight_update.outputs.status != 'SKIPPED_DELAYED' }}
         env:
           BOAT_MIDNIGHT_REQUIRE_AUDIT: "true"
           BOAT_MIDNIGHT_EXPECTED_STATUS: ${{ steps.midnight_update.outputs.status }}
         run: node scripts/checkBoatMidnightVenueUpdate.mjs "${{ inputs.target_date || 'auto' }}"
 
       - name: Commit generated midnight venue data
-        if: ${{ steps.midnight_update.outputs.status != 'SKIPPED_DELAYED' }}
+        id: publish_midnight
+        if: ${{ steps.publication_verify.outputs.status == 'READY' && steps.midnight_update.outputs.status != 'SKIPPED_DELAYED' }}
         timeout-minutes: 5
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          source scripts/boatTodayPublicationGuard.sh
+          git fetch origin main
+          boat_publication_guard --phase commit --plan "$RUNNER_TEMP/midnight-publication.json" --remote-ref FETCH_HEAD
           git add -- \
             public/data/boatrace/today.generated.json \
             public/data/boatrace/today-race-details.generated.json \
             public/data/boatrace/venue-extras.generated.json \
-            public/data/boatrace/audit/
+            "public/data/boatrace/audit/midnight-venue-update-${{ steps.publication_start.outputs.target_date }}.generated.json"
           if git diff --cached --quiet; then
             echo "No midnight venue data changes to commit."
             exit 0
@@ -76,7 +99,11 @@ jobs:
           fi
           git diff --cached --name-only
           git diff --check --cached
+          boat_publication_guard --phase commit --plan "$RUNNER_TEMP/midnight-publication.json" --remote-ref FETCH_HEAD
           git commit -m "Update midnight boat venue data"
           echo "--- git push start ---"
+          git fetch origin main
+          boat_publication_guard --phase push --plan "$RUNNER_TEMP/midnight-publication.json" --remote-ref FETCH_HEAD
           git push origin HEAD:main
+          echo "status=PUBLISHED" >> "$GITHUB_OUTPUT"
           echo "--- git push done ---"
