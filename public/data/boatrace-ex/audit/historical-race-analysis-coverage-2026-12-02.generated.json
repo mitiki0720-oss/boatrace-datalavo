@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "kind": "boatrace-ex-historical-race-analysis-coverage-audit",
+  "auditDate": "2026-12-02",
+  "generatedAt": "2026-12-02T13:09:45.456Z",
+  "expected": {
+    "dateCount": 187,
+    "raceCount": 27504,
+    "resultAvailableRaceCount": 20124,
+    "payoutAvailableRaceCount": 19969,
+    "latestRaceCount": 144
+  },
+  "actual": {
+    "dateCount": 187,
+    "raceCount": 27504,
+    "venueCount": 24,
+    "resultAvailableRaceCount": 20124,
+    "payoutAvailableRaceCount": 19969,
+    "exhibitionAvailableRaceCount": 14448,
+    "weatherAvailableRaceCount": 27504,
+    "waterConditionAvailableRaceCount": 0,
+    "racerEvidenceAvailableRaceCount": 27154,
+    "officialRegistrationLinkedCount": 90132,
+    "nameLinkedCount": 0,
+    "unresolvedRacerCount": 72792,
+    "latestRaceCount": 144
+  },
+  "duplicateRaceKeys": [],
+  "policy": "Historical race analysis exposes only source-backed availability and official facts. It does not generate predictions, scores, ranks, tickets, guessed identities, inferred values, fuzzy matches, or partial name matches.",
+  "sourceFiles": [
+    "public/data/boatrace-ex/index.generated.json",
+    "public/data/boatrace-ex/derived/rough-index/latest.json",
+    "public/data/boatrace-ex/derived/race-analysis/latest.json",
+    "public/data/boatrace-ex/derived/race-analysis/history-summary.json",
+    "public/data/boatrace-ex/derived/race-analysis/history-index.json"
+  ]
+}

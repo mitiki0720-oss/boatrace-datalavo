@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "kind": "boatrace-ex-race-analysis-coverage-audit",
+  "auditDate": "2026-12-02",
+  "generatedAt": "2026-12-02T13:09:26.146Z",
+  "summary": {
+    "generatedAt": "2026-12-02T13:09:26.146Z",
+    "targetDate": "2026-12-02",
+    "latestDate": "2026-12-02",
+    "dateCount": 187,
+    "historyRaceCount": 27504,
+    "latestRaceCount": 144,
+    "raceCount": 144,
+    "analyzedRaceCount": 130,
+    "notReadyRaceCount": 14,
+    "notReadyReasonCounts": {
+      "payout-unavailable": 14,
+      "result-unavailable": 2
+    },
+    "venueCount": 12,
+    "resultAvailableRaceCount": 142,
+    "payoutAvailableRaceCount": 130,
+    "exhibitionAvailableRaceCount": 143,
+    "weatherAvailableRaceCount": 144,
+    "waterConditionAvailableRaceCount": 0,
+    "racerEvidenceAvailableRaceCount": 144,
+    "officialRegistrationLinkedCount": 864,
+    "nameLinkedCount": 0,
+    "unresolvedRacerCount": 0,
+    "readiness": {
+      "status": "available",
+      "reason": "130/144 races have complete source-backed result, trifecta payout, entries, and source identity."
+    }
+  },
+  "expectedRaceCount": 144,
+  "actualRaceCount": 144,
+  "analyzedRaceCount": 130,
+  "notReadyRaces": [
+    {
+      "raceKey": "2026-12-02:11:01",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:02",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:03",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:04",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:05",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:06",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:07",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:08",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:09",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:10",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:11",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:11:12",
+      "reasons": [
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:19:11",
+      "reasons": [
+        "result-unavailable",
+        "payout-unavailable"
+      ]
+    },
+    {
+      "raceKey": "2026-12-02:19:12",
+      "reasons": [
+        "result-unavailable",
+        "payout-unavailable"
+      ]
+    }
+  ],
+  "duplicateRaceKeys": [],
+  "policy": "Result-confirmed post-race facts only. No prediction, ticket, expected value, hit rate, AI score, rank, fuzzy match, or name-only registration linkage is generated.",
+  "sourcePaths": {
+    "history": "public/data/boatrace-ex/history/races/2026-12-02.json",
+    "coverage": "public/data/boatrace-ex/coverage/2026-12-02.json",
+    "racerEvidence": "public/data/boatrace-ex/derived/racer-evidence/2026-12-02.json",
+    "venueEvidence": "public/data/boatrace-ex/derived/venue-evidence/2026-12-02.json",
+    "todayFlow": "public/data/boatrace-ex/derived/today-flow/latest.json",
+    "roughIndex": "public/data/boatrace-ex/derived/rough-index/latest.json",
+    "predictionStructure": "public/data/boatrace-ex/derived/prediction-structure/latest.json"
+  }
+}
