@@ -1,25 +1,25 @@
 {
   "schemaVersion": "boat-ex-prediction-structure-v1",
-  "generatedAt": "2026-12-02T13:09:26.001Z",
+  "generatedAt": "2026-12-02T16:47:27.724Z",
   "status": "available",
   "readiness": {
     "status": "ready",
     "reason": "Source-backed strict structured tickets and exact-order evaluations meet the readiness threshold.",
     "missingRequirements": []
   },
-  "targetDate": "2026-12-02",
+  "targetDate": "2026-12-03",
   "dateRange": {
-    "from": "2026-12-02",
-    "to": "2026-12-02",
+    "from": "2026-12-03",
+    "to": "2026-12-03",
     "dateCount": 1
   },
   "summary": {
     "venueCount": 12,
     "raceCount": 144,
     "officialRaceCount": 144,
-    "resultAvailableRaceCount": 142,
-    "payoutAvailableRaceCount": 130,
-    "exhibitionAvailableRaceCount": 143,
+    "resultAvailableRaceCount": 0,
+    "payoutAvailableRaceCount": 0,
+    "exhibitionAvailableRaceCount": 0,
     "weatherAvailableRaceCount": 144,
     "motorAvailableRaceCount": 144,
     "boatAvailableRaceCount": 144,
@@ -45,7 +45,7 @@
     },
     {
       "sourceName": "Latest history",
-      "sourcePath": "public/data/boatrace-ex/history/races/2026-12-02.json",
+      "sourcePath": "public/data/boatrace-ex/history/races/2026-12-03.json",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -59,12 +59,12 @@
   "historyCoverage": {
     "schemaVersion": "boat-ex-structured-tickets-v1",
     "kind": "boatrace-ex-structured-tickets-history-summary",
-    "generatedAt": "2026-12-02T13:09:04.600Z",
+    "generatedAt": "2026-12-02T16:47:02.405Z",
     "periodStart": "2026-05-24",
-    "periodEnd": "2026-12-02",
-    "dateCount": 187,
-    "historyRaceCount": 27504,
-    "raceCount": 27504,
+    "periodEnd": "2026-12-03",
+    "dateCount": 188,
+    "historyRaceCount": 27648,
+    "raceCount": 27648,
     "predictionTextAvailableRaceCount": 13992,
     "structuredTicketAvailableRaceCount": 4358,
     "structuredTicketCount": 43578,
@@ -129,13 +129,13 @@
     "skippedReasons": {
       "buy-ticket-marker-unavailable": 9626,
       "strict-ticket-pattern-unavailable": 8,
-      "prediction-text-unavailable": 13512
+      "prediction-text-unavailable": 13656
     },
     "sourcePaths": [
       "public/data/boatrace-ex/index.generated.json"
     ],
     "auditPaths": [
-      "public/data/boatrace-ex/audit/structured-tickets-evaluation-2026-12-02.generated.json"
+      "public/data/boatrace-ex/audit/structured-tickets-evaluation-2026-12-03.generated.json"
     ]
   },
   "warnings": []

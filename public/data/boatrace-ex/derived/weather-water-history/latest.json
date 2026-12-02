@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "kind": "boat-ex-weather-water-history-v1",
-  "generatedAt": "2026-12-02T13:09:30.046Z",
+  "generatedAt": "2026-12-02T16:47:32.357Z",
   "sourceFiles": [
     {
       "sourceName": "boatrace-ex-date-index",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/index.generated.json",
-      "generatedAt": "2026-12-02T13:08:06.924Z",
+      "generatedAt": "2026-12-02T16:45:51.503Z",
       "sourceStatus": "available",
       "coverageStatus": "available"
     },
@@ -1319,19 +1319,26 @@
       "sourcePath": "public/data/boatrace-ex/history/races/2026-12-02.json",
       "sourceStatus": "available",
       "coverageStatus": "available"
+    },
+    {
+      "sourceName": "boatrace-ex-history-races",
+      "sourceType": "derived",
+      "sourcePath": "public/data/boatrace-ex/history/races/2026-12-03.json",
+      "sourceStatus": "available",
+      "coverageStatus": "available"
     }
   ],
   "dateRange": {
     "from": "2026-05-24",
-    "to": "2026-12-02",
-    "dateCount": 187
+    "to": "2026-12-03",
+    "dateCount": 188
   },
   "summary": {
-    "raceCount": 27504,
+    "raceCount": 27648,
     "venueCount": 24,
-    "weatherAvailableRaceCount": 27504,
+    "weatherAvailableRaceCount": 27648,
     "weatherCoverageRate": 1,
-    "windSpeedAvailableRaceCount": 26943,
+    "windSpeedAvailableRaceCount": 26955,
     "waveHeightAvailableRaceCount": 26894
   },
   "venues": [
@@ -3752,9 +3759,9 @@
     {
       "venueCode": "02",
       "venueName": "戸田",
-      "dateCount": 94,
-      "raceCount": 1128,
-      "weatherAvailableRaceCount": 1128,
+      "dateCount": 95,
+      "raceCount": 1140,
+      "weatherAvailableRaceCount": 1140,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1106,
       "waveHeightAvailableRaceCount": 1106,
@@ -3767,7 +3774,7 @@
         "晴": 392,
         "曇り": 194,
         "雨": 86,
-        "-": 1,
+        "-": 13,
         "台風": 11
       },
       "windDirectionCounts": {
@@ -3781,19 +3788,20 @@
         "東北東": 18,
         "東南東": 153,
         "-": 1,
-        "確認中": 21
+        "確認中": 21,
+        "- -": 12
       },
       "windSpeedBandCounts": {
         "0-2m": 825,
         "3-5m": 258,
         "6m+": 23,
-        "unknown": 22
+        "unknown": 34
       },
       "waveHeightBandCounts": {
         "0-2cm": 1030,
         "3-5cm": 74,
         "6cm+": 2,
-        "unknown": 22
+        "unknown": 34
       },
       "conditionProfiles": {
         "weather": [
@@ -3895,7 +3903,7 @@
           },
           {
             "key": "-",
-            "raceCount": 1,
+            "raceCount": 13,
             "courseFirstCounts": {
               "1": 1,
               "2": 0,
@@ -3907,7 +3915,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 1,
+              "1": 0.0769,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -4206,6 +4214,30 @@
             },
             "roughRate": 1,
             "readiness": "low-sample"
+          },
+          {
+            "key": "- -",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "windSpeedBand": [
@@ -4283,7 +4315,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 22,
+            "raceCount": 34,
             "courseFirstCounts": {
               "1": 21,
               "2": 1,
@@ -4295,15 +4327,15 @@
             "payoutAvailableRaceCount": 1,
             "trifectaOver10000Count": 1,
             "courseFirstRates": {
-              "1": 0.9545,
-              "2": 0.0455,
+              "1": 0.6176,
+              "2": 0.0294,
               "3": 0,
               "4": 0,
               "5": 0,
               "6": 0
             },
             "roughRate": 1,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "waveHeightBand": [
@@ -4381,7 +4413,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 22,
+            "raceCount": 34,
             "courseFirstCounts": {
               "1": 21,
               "2": 1,
@@ -4393,15 +4425,15 @@
             "payoutAvailableRaceCount": 1,
             "trifectaOver10000Count": 1,
             "courseFirstRates": {
-              "1": 0.9545,
-              "2": 0.0455,
+              "1": 0.6176,
+              "2": 0.0294,
               "3": 0,
               "4": 0,
               "5": 0,
               "6": 0
             },
             "roughRate": 1,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "exact": [
@@ -6131,6 +6163,30 @@
               "6": 0
             },
             "roughRate": 0,
+            "readiness": "low-sample"
+          },
+          {
+            "key": "{\"weather\":\"-\",\"windDirection\":\"- -\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
             "readiness": "low-sample"
           }
         ]
@@ -10972,9 +11028,9 @@
     {
       "venueCode": "05",
       "venueName": "多摩川",
-      "dateCount": 95,
-      "raceCount": 1140,
-      "weatherAvailableRaceCount": 1140,
+      "dateCount": 96,
+      "raceCount": 1152,
+      "weatherAvailableRaceCount": 1152,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1128,
       "waveHeightAvailableRaceCount": 1128,
@@ -10987,7 +11043,7 @@
         "曇り": 295,
         "晴": 278,
         "取得済み": 444,
-        "確認中": 12
+        "確認中": 24
       },
       "windDirectionCounts": {
         "無風": 155,
@@ -10999,19 +11055,19 @@
         "北東": 213,
         "南西": 67,
         "北西": 50,
-        "確認中": 12
+        "確認中": 24
       },
       "windSpeedBandCounts": {
         "0-2m": 850,
         "3-5m": 266,
         "6m+": 12,
-        "unknown": 12
+        "unknown": 24
       },
       "waveHeightBandCounts": {
         "0-2cm": 1092,
         "3-5cm": 36,
         "6cm+": 0,
-        "unknown": 12
+        "unknown": 24
       },
       "conditionProfiles": {
         "weather": [
@@ -11113,7 +11169,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -11355,7 +11411,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -11453,7 +11509,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -11527,7 +11583,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -13041,7 +13097,7 @@
           },
           {
             "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -13531,9 +13587,9 @@
     {
       "venueCode": "06",
       "venueName": "浜名湖",
-      "dateCount": 92,
-      "raceCount": 1104,
-      "weatherAvailableRaceCount": 1104,
+      "dateCount": 93,
+      "raceCount": 1116,
+      "weatherAvailableRaceCount": 1116,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1104,
       "waveHeightAvailableRaceCount": 1104,
@@ -13545,7 +13601,8 @@
         "曇り": 189,
         "雨": 85,
         "晴": 350,
-        "取得済み": 480
+        "取得済み": 480,
+        "確認中": 12
       },
       "windDirectionCounts": {
         "西": 383,
@@ -13556,19 +13613,20 @@
         "北": 140,
         "東": 67,
         "北東": 117,
-        "無風": 44
+        "無風": 44,
+        "確認中": 12
       },
       "windSpeedBandCounts": {
         "0-2m": 361,
         "3-5m": 681,
         "6m+": 62,
-        "unknown": 0
+        "unknown": 12
       },
       "waveHeightBandCounts": {
         "0-2cm": 926,
         "3-5cm": 178,
         "6cm+": 0,
-        "unknown": 0
+        "unknown": 12
       },
       "conditionProfiles": {
         "weather": [
@@ -13667,6 +13725,30 @@
             },
             "roughRate": 0.1563,
             "readiness": "ready"
+          },
+          {
+            "key": "確認中",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "windDirection": [
@@ -13885,6 +13967,30 @@
             },
             "roughRate": 0.1379,
             "readiness": "ready"
+          },
+          {
+            "key": "確認中",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "windSpeedBand": [
@@ -13959,6 +14065,30 @@
             },
             "roughRate": 0.1957,
             "readiness": "ready"
+          },
+          {
+            "key": "unknown",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "waveHeightBand": [
@@ -14009,6 +14139,30 @@
             },
             "roughRate": 0.1748,
             "readiness": "ready"
+          },
+          {
+            "key": "unknown",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "exact": [
@@ -15954,6 +16108,30 @@
               "6": 0
             },
             "roughRate": 0.2,
+            "readiness": "low-sample"
+          },
+          {
+            "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
             "readiness": "low-sample"
           }
         ]
@@ -24668,9 +24846,9 @@
     {
       "venueCode": "11",
       "venueName": "びわこ",
-      "dateCount": 99,
-      "raceCount": 1188,
-      "weatherAvailableRaceCount": 1188,
+      "dateCount": 100,
+      "raceCount": 1200,
+      "weatherAvailableRaceCount": 1200,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1140,
       "waveHeightAvailableRaceCount": 1140,
@@ -24682,7 +24860,7 @@
         "曇り": 168,
         "晴": 410,
         "取得済み": 444,
-        "確認中": 36,
+        "確認中": 48,
         "雨": 118,
         "霧": 12
       },
@@ -24696,19 +24874,19 @@
         "東": 124,
         "南西": 27,
         "北": 11,
-        "確認中": 48
+        "確認中": 60
       },
       "windSpeedBandCounts": {
         "0-2m": 620,
         "3-5m": 483,
         "6m+": 37,
-        "unknown": 48
+        "unknown": 60
       },
       "waveHeightBandCounts": {
         "0-2cm": 656,
         "3-5cm": 424,
         "6cm+": 60,
-        "unknown": 48
+        "unknown": 60
       },
       "conditionProfiles": {
         "weather": [
@@ -24786,7 +24964,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 36,
+            "raceCount": 48,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -25076,7 +25254,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 48,
+            "raceCount": 60,
             "courseFirstCounts": {
               "1": 12,
               "2": 0,
@@ -25088,7 +25266,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.25,
+              "1": 0.2,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -25174,7 +25352,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 48,
+            "raceCount": 60,
             "courseFirstCounts": {
               "1": 12,
               "2": 0,
@@ -25186,7 +25364,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.25,
+              "1": 0.2,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -25272,7 +25450,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 48,
+            "raceCount": 60,
             "courseFirstCounts": {
               "1": 12,
               "2": 0,
@@ -25284,7 +25462,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.25,
+              "1": 0.2,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -26378,7 +26556,7 @@
           },
           {
             "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
-            "raceCount": 36,
+            "raceCount": 48,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -27876,9 +28054,9 @@
     {
       "venueCode": "12",
       "venueName": "住之江",
-      "dateCount": 83,
-      "raceCount": 996,
-      "weatherAvailableRaceCount": 996,
+      "dateCount": 84,
+      "raceCount": 1008,
+      "weatherAvailableRaceCount": 1008,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 996,
       "waveHeightAvailableRaceCount": 996,
@@ -27890,26 +28068,28 @@
         "取得済み": 384,
         "晴": 341,
         "曇り": 166,
-        "雨": 105
+        "雨": 105,
+        "確認中": 12
       },
       "windDirectionCounts": {
         "南東": 136,
         "無風": 354,
         "東": 254,
         "西": 122,
-        "南西": 130
+        "南西": 130,
+        "確認中": 12
       },
       "windSpeedBandCounts": {
         "0-2m": 769,
         "3-5m": 215,
         "6m+": 12,
-        "unknown": 0
+        "unknown": 12
       },
       "waveHeightBandCounts": {
         "0-2cm": 984,
         "3-5cm": 12,
         "6cm+": 0,
-        "unknown": 0
+        "unknown": 12
       },
       "conditionProfiles": {
         "weather": [
@@ -28008,6 +28188,30 @@
             },
             "roughRate": 0.14,
             "readiness": "ready"
+          },
+          {
+            "key": "確認中",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "windDirection": [
@@ -28130,6 +28334,30 @@
             },
             "roughRate": 0.1579,
             "readiness": "ready"
+          },
+          {
+            "key": "確認中",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "windSpeedBand": [
@@ -28204,6 +28432,30 @@
             },
             "roughRate": 0.2,
             "readiness": "low-sample"
+          },
+          {
+            "key": "unknown",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "waveHeightBand": [
@@ -28253,6 +28505,30 @@
               "6": 0
             },
             "roughRate": 0.2,
+            "readiness": "low-sample"
+          },
+          {
+            "key": "unknown",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
             "readiness": "low-sample"
           }
         ],
@@ -29119,6 +29395,30 @@
               "6": 0
             },
             "roughRate": 0,
+            "readiness": "low-sample"
+          },
+          {
+            "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
             "readiness": "low-sample"
           }
         ]
@@ -39343,13 +39643,13 @@
     {
       "venueCode": "17",
       "venueName": "宮島",
-      "dateCount": 88,
-      "raceCount": 1056,
-      "weatherAvailableRaceCount": 1056,
+      "dateCount": 89,
+      "raceCount": 1068,
+      "weatherAvailableRaceCount": 1068,
       "weatherCoverageRate": 1,
-      "windSpeedAvailableRaceCount": 1056,
+      "windSpeedAvailableRaceCount": 1068,
       "waveHeightAvailableRaceCount": 1032,
-      "windSpeedAverageMps": 2.28,
+      "windSpeedAverageMps": 2.26,
       "windSpeedMaxMps": 8,
       "waveHeightAverageCm": 2.51,
       "waveHeightMaxCm": 8,
@@ -39358,7 +39658,7 @@
         "雨": 96,
         "晴": 308,
         "取得済み": 408,
-        "確認中": 24
+        "確認中": 36
       },
       "windDirectionCounts": {
         "南西": 197,
@@ -39372,10 +39672,11 @@
         "204°": 12,
         "北西": 39,
         "北": 2,
-        "340°": 5
+        "340°": 5,
+        "339°": 12
       },
       "windSpeedBandCounts": {
-        "0-2m": 632,
+        "0-2m": 644,
         "3-5m": 390,
         "6m+": 34,
         "unknown": 0
@@ -39384,7 +39685,7 @@
         "0-2cm": 588,
         "3-5cm": 399,
         "6cm+": 45,
-        "unknown": 24
+        "unknown": 36
       },
       "conditionProfiles": {
         "weather": [
@@ -39486,7 +39787,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -39506,7 +39807,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "windDirection": [
@@ -39797,12 +40098,36 @@
             },
             "roughRate": null,
             "readiness": "low-sample"
+          },
+          {
+            "key": "339°",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "windSpeedBand": [
           {
             "key": "0-2m",
-            "raceCount": 632,
+            "raceCount": 644,
             "courseFirstCounts": {
               "1": 287,
               "2": 51,
@@ -39814,12 +40139,12 @@
             "payoutAvailableRaceCount": 493,
             "trifectaOver10000Count": 84,
             "courseFirstRates": {
-              "1": 0.4541,
-              "2": 0.0807,
-              "3": 0.0934,
-              "4": 0.0839,
-              "5": 0.0491,
-              "6": 0.019
+              "1": 0.4457,
+              "2": 0.0792,
+              "3": 0.0916,
+              "4": 0.0823,
+              "5": 0.0481,
+              "6": 0.0186
             },
             "roughRate": 0.1704,
             "readiness": "ready"
@@ -39948,7 +40273,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -39968,7 +40293,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "exact": [
@@ -41747,6 +42072,30 @@
             },
             "roughRate": 0.2,
             "readiness": "low-sample"
+          },
+          {
+            "key": "{\"weather\":\"確認中\",\"windDirection\":\"339°\",\"windSpeedBand\":\"0-2m\",\"waveHeightBand\":\"unknown\"}",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ]
       },
@@ -41760,9 +42109,9 @@
     {
       "venueCode": "18",
       "venueName": "徳山",
-      "dateCount": 102,
-      "raceCount": 1224,
-      "weatherAvailableRaceCount": 1224,
+      "dateCount": 103,
+      "raceCount": 1236,
+      "weatherAvailableRaceCount": 1236,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1194,
       "waveHeightAvailableRaceCount": 1194,
@@ -41775,7 +42124,7 @@
         "曇り": 191,
         "晴": 431,
         "取得済み": 480,
-        "確認中": 24
+        "確認中": 36
       },
       "windDirectionCounts": {
         "南": 372,
@@ -41786,19 +42135,19 @@
         "北西": 71,
         "北": 58,
         "西": 26,
-        "確認中": 30
+        "確認中": 42
       },
       "windSpeedBandCounts": {
         "0-2m": 514,
         "3-5m": 655,
         "6m+": 25,
-        "unknown": 30
+        "unknown": 42
       },
       "waveHeightBandCounts": {
         "0-2cm": 514,
         "3-5cm": 655,
         "6cm+": 25,
-        "unknown": 30
+        "unknown": 42
       },
       "conditionProfiles": {
         "weather": [
@@ -41900,7 +42249,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -41920,7 +42269,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "windDirection": [
@@ -42118,7 +42467,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 30,
+            "raceCount": 42,
             "courseFirstCounts": {
               "1": 6,
               "2": 0,
@@ -42130,7 +42479,7 @@
             "payoutAvailableRaceCount": 1,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.2,
+              "1": 0.1429,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -42216,7 +42565,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 30,
+            "raceCount": 42,
             "courseFirstCounts": {
               "1": 6,
               "2": 0,
@@ -42228,7 +42577,7 @@
             "payoutAvailableRaceCount": 1,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.2,
+              "1": 0.1429,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -42314,7 +42663,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 30,
+            "raceCount": 42,
             "courseFirstCounts": {
               "1": 6,
               "2": 0,
@@ -42326,7 +42675,7 @@
             "payoutAvailableRaceCount": 1,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.2,
+              "1": 0.1429,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -43252,7 +43601,7 @@
           },
           {
             "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -43272,7 +43621,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           },
           {
             "key": "{\"weather\":\"取得済み\",\"windDirection\":\"東\",\"windSpeedBand\":\"6m+\",\"waveHeightBand\":\"6cm+\"}",
@@ -44174,9 +44523,9 @@
     {
       "venueCode": "19",
       "venueName": "下関",
-      "dateCount": 95,
-      "raceCount": 1140,
-      "weatherAvailableRaceCount": 1140,
+      "dateCount": 96,
+      "raceCount": 1152,
+      "weatherAvailableRaceCount": 1152,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1116,
       "waveHeightAvailableRaceCount": 1116,
@@ -44189,7 +44538,7 @@
         "晴": 333,
         "雨": 71,
         "曇り": 196,
-        "確認中": 24
+        "確認中": 36
       },
       "windDirectionCounts": {
         "北西": 109,
@@ -44200,20 +44549,20 @@
         "南東": 225,
         "東": 129,
         "北東": 181,
-        "確認中": 24,
+        "確認中": 36,
         "無風": 26
       },
       "windSpeedBandCounts": {
         "0-2m": 665,
         "3-5m": 446,
         "6m+": 5,
-        "unknown": 24
+        "unknown": 36
       },
       "waveHeightBandCounts": {
         "0-2cm": 665,
         "3-5cm": 446,
         "6cm+": 5,
-        "unknown": 24
+        "unknown": 36
       },
       "conditionProfiles": {
         "weather": [
@@ -44315,7 +44664,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -44335,7 +44684,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "windDirection": [
@@ -44533,7 +44882,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -44553,7 +44902,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           },
           {
             "key": "無風",
@@ -44655,7 +45004,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -44675,7 +45024,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "waveHeightBand": [
@@ -44753,7 +45102,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -44773,7 +45122,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "exact": [
@@ -45547,7 +45896,7 @@
           },
           {
             "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -45567,7 +45916,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           },
           {
             "key": "{\"weather\":\"曇り\",\"windDirection\":\"南東\",\"windSpeedBand\":\"0-2m\",\"waveHeightBand\":\"0-2cm\"}",
@@ -46277,9 +46626,9 @@
     {
       "venueCode": "20",
       "venueName": "若松",
-      "dateCount": 97,
-      "raceCount": 1164,
-      "weatherAvailableRaceCount": 1164,
+      "dateCount": 98,
+      "raceCount": 1176,
+      "weatherAvailableRaceCount": 1176,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1115,
       "waveHeightAvailableRaceCount": 1115,
@@ -46292,7 +46641,7 @@
         "取得済み": 516,
         "曇り": 212,
         "雨": 94,
-        "確認中": 24
+        "確認中": 36
       },
       "windDirectionCounts": {
         "西北西": 84,
@@ -46304,19 +46653,19 @@
         "無風": 19,
         "西南西": 25,
         "南南西": 8,
-        "確認中": 49
+        "確認中": 61
       },
       "windSpeedBandCounts": {
         "0-2m": 498,
         "3-5m": 547,
         "6m+": 70,
-        "unknown": 49
+        "unknown": 61
       },
       "waveHeightBandCounts": {
         "0-2cm": 498,
         "3-5cm": 547,
         "6cm+": 70,
-        "unknown": 49
+        "unknown": 61
       },
       "conditionProfiles": {
         "weather": [
@@ -46418,7 +46767,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -46438,7 +46787,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "windDirection": [
@@ -46660,7 +47009,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 49,
+            "raceCount": 61,
             "courseFirstCounts": {
               "1": 19,
               "2": 0,
@@ -46672,7 +47021,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.3878,
+              "1": 0.3115,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -46758,7 +47107,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 49,
+            "raceCount": 61,
             "courseFirstCounts": {
               "1": 19,
               "2": 0,
@@ -46770,7 +47119,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.3878,
+              "1": 0.3115,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -46856,7 +47205,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 49,
+            "raceCount": 61,
             "courseFirstCounts": {
               "1": 19,
               "2": 0,
@@ -46868,7 +47217,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.3878,
+              "1": 0.3115,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -47746,7 +48095,7 @@
           },
           {
             "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -47766,7 +48115,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           },
           {
             "key": "{\"weather\":\"曇り\",\"windDirection\":\"東北東\",\"windSpeedBand\":\"3-5m\",\"waveHeightBand\":\"3-5cm\"}",
@@ -48356,9 +48705,9 @@
     {
       "venueCode": "21",
       "venueName": "芦屋",
-      "dateCount": 94,
-      "raceCount": 1128,
-      "weatherAvailableRaceCount": 1128,
+      "dateCount": 95,
+      "raceCount": 1140,
+      "weatherAvailableRaceCount": 1140,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1128,
       "waveHeightAvailableRaceCount": 1128,
@@ -48371,7 +48720,8 @@
         "曇り": 250,
         "雨": 107,
         "取得済み": 456,
-        "くもり": 1
+        "くもり": 1,
+        "確認中": 12
       },
       "windDirectionCounts": {
         "無風": 102,
@@ -48384,19 +48734,20 @@
         "南": 81,
         "北西": 18,
         "南(右横風)": 3,
-        "北東(向い風)": 1
+        "北東(向い風)": 1,
+        "確認中": 12
       },
       "windSpeedBandCounts": {
         "0-2m": 629,
         "3-5m": 469,
         "6m+": 30,
-        "unknown": 0
+        "unknown": 12
       },
       "waveHeightBandCounts": {
         "0-2cm": 629,
         "3-5cm": 469,
         "6cm+": 30,
-        "unknown": 0
+        "unknown": 12
       },
       "conditionProfiles": {
         "weather": [
@@ -48499,6 +48850,30 @@
           {
             "key": "くもり",
             "raceCount": 1,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
+          },
+          {
+            "key": "確認中",
+            "raceCount": 12,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -48785,6 +49160,30 @@
             },
             "roughRate": null,
             "readiness": "low-sample"
+          },
+          {
+            "key": "確認中",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "windSpeedBand": [
@@ -48859,6 +49258,30 @@
             },
             "roughRate": 0.2,
             "readiness": "ready"
+          },
+          {
+            "key": "unknown",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "waveHeightBand": [
@@ -48933,6 +49356,30 @@
             },
             "roughRate": 0.2,
             "readiness": "ready"
+          },
+          {
+            "key": "unknown",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
+            "readiness": "low-sample"
           }
         ],
         "exact": [
@@ -50566,6 +51013,30 @@
               "6": 0
             },
             "roughRate": 0.5,
+            "readiness": "low-sample"
+          },
+          {
+            "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
+            "raceCount": 12,
+            "courseFirstCounts": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "payoutAvailableRaceCount": 0,
+            "trifectaOver10000Count": 0,
+            "courseFirstRates": {
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0
+            },
+            "roughRate": null,
             "readiness": "low-sample"
           }
         ]
@@ -52538,9 +53009,9 @@
     {
       "venueCode": "23",
       "venueName": "唐津",
-      "dateCount": 89,
-      "raceCount": 1068,
-      "weatherAvailableRaceCount": 1068,
+      "dateCount": 90,
+      "raceCount": 1080,
+      "weatherAvailableRaceCount": 1080,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1056,
       "waveHeightAvailableRaceCount": 1056,
@@ -52553,7 +53024,7 @@
         "晴": 391,
         "取得済み": 468,
         "雨": 58,
-        "確認中": 12
+        "確認中": 24
       },
       "windDirectionCounts": {
         "東北東": 429,
@@ -52563,19 +53034,19 @@
         "西南西": 54,
         "北北東": 72,
         "無風": 16,
-        "確認中": 12
+        "確認中": 24
       },
       "windSpeedBandCounts": {
         "0-2m": 336,
         "3-5m": 609,
         "6m+": 111,
-        "unknown": 12
+        "unknown": 24
       },
       "waveHeightBandCounts": {
         "0-2cm": 336,
         "3-5cm": 609,
         "6cm+": 111,
-        "unknown": 12
+        "unknown": 24
       },
       "conditionProfiles": {
         "weather": [
@@ -52677,7 +53148,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -52871,7 +53342,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -52969,7 +53440,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -53067,7 +53538,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -54053,7 +54524,7 @@
           },
           {
             "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
-            "raceCount": 12,
+            "raceCount": 24,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -54663,9 +55134,9 @@
     {
       "venueCode": "24",
       "venueName": "大村",
-      "dateCount": 97,
-      "raceCount": 1164,
-      "weatherAvailableRaceCount": 1164,
+      "dateCount": 98,
+      "raceCount": 1176,
+      "weatherAvailableRaceCount": 1176,
       "weatherCoverageRate": 1,
       "windSpeedAvailableRaceCount": 1128,
       "waveHeightAvailableRaceCount": 1128,
@@ -54678,7 +55149,7 @@
         "晴": 357,
         "曇り": 217,
         "雨": 86,
-        "確認中": 24
+        "確認中": 36
       },
       "windDirectionCounts": {
         "南西": 169,
@@ -54691,19 +55162,19 @@
         "西": 146,
         "無風": 19,
         "未取得（公式ページは方角を画像表示）": 2,
-        "確認中": 36
+        "確認中": 48
       },
       "windSpeedBandCounts": {
         "0-2m": 800,
         "3-5m": 243,
         "6m+": 85,
-        "unknown": 36
+        "unknown": 48
       },
       "waveHeightBandCounts": {
         "0-2cm": 927,
         "3-5cm": 151,
         "6cm+": 50,
-        "unknown": 36
+        "unknown": 48
       },
       "conditionProfiles": {
         "weather": [
@@ -54805,7 +55276,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -54825,7 +55296,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           }
         ],
         "windDirection": [
@@ -55071,7 +55542,7 @@
           },
           {
             "key": "確認中",
-            "raceCount": 36,
+            "raceCount": 48,
             "courseFirstCounts": {
               "1": 12,
               "2": 0,
@@ -55083,7 +55554,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.3333,
+              "1": 0.25,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -55169,7 +55640,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 36,
+            "raceCount": 48,
             "courseFirstCounts": {
               "1": 12,
               "2": 0,
@@ -55181,7 +55652,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.3333,
+              "1": 0.25,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -55267,7 +55738,7 @@
           },
           {
             "key": "unknown",
-            "raceCount": 36,
+            "raceCount": 48,
             "courseFirstCounts": {
               "1": 12,
               "2": 0,
@@ -55279,7 +55750,7 @@
             "payoutAvailableRaceCount": 0,
             "trifectaOver10000Count": 0,
             "courseFirstRates": {
-              "1": 0.3333,
+              "1": 0.25,
               "2": 0,
               "3": 0,
               "4": 0,
@@ -56853,7 +57324,7 @@
           },
           {
             "key": "{\"weather\":\"確認中\",\"windDirection\":\"確認中\",\"windSpeedBand\":\"unknown\",\"waveHeightBand\":\"unknown\"}",
-            "raceCount": 24,
+            "raceCount": 36,
             "courseFirstCounts": {
               "1": 0,
               "2": 0,
@@ -56873,7 +57344,7 @@
               "6": 0
             },
             "roughRate": null,
-            "readiness": "low-sample"
+            "readiness": "ready"
           },
           {
             "key": "{\"weather\":\"雨\",\"windDirection\":\"南西\",\"windSpeedBand\":\"3-5m\",\"waveHeightBand\":\"3-5cm\"}",
