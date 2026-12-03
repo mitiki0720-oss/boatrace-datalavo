@@ -3,7 +3,7 @@
 ## Scope
 
 - period: 2026-05-24 to 2026-12-04
-- source appearances: 91860
+- source appearances: 91932
 - registry identities: 1635
 - first/last seen: 2026-05-24 / 2026-12-04
 

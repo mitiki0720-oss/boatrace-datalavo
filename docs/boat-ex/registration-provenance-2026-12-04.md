@@ -6,14 +6,14 @@ Only metadata from the same history race record is copied. sourceFetchedAt uses 
 
 ## Result
 
-- before complete/missing: 90996/864
-- propagated: 864
+- before complete/missing: 90996/936
+- propagated: 936
 - alreadyComplete: 90996
 - sourceMissing: 0
 - sourceConflict: 0
 - contextMismatch: 0
 - unresolved: 0
-- after complete/missing: 91860/0
+- after complete/missing: 91932/0
 - changed dates: 2026-12-04
 
 ## Safety

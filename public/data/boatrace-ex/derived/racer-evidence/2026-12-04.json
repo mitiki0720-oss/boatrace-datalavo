@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "kind": "boatrace-ex-racer-evidence",
   "date": "2026-12-04",
-  "generatedAt": "2026-12-03T17:16:51.598Z",
+  "generatedAt": "2026-12-03T21:01:24.950Z",
   "sourceFiles": [
     {
       "sourceName": "boatrace-ex-history-races",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/history/races/2026-12-04.json",
-      "generatedAt": "2026-12-03T17:16:36.944Z",
+      "generatedAt": "2026-12-03T21:01:14.200Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -16,7 +16,7 @@
       "sourceName": "boatrace-ex-coverage",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/coverage/2026-12-04.json",
-      "generatedAt": "2026-12-03T17:16:18.050Z",
+      "generatedAt": "2026-12-03T21:00:59.655Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -24,7 +24,7 @@
       "sourceName": "boatrace-ex-venue-evidence",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/derived/venue-evidence/2026-12-04.json",
-      "generatedAt": "2026-12-03T17:16:18.350Z",
+      "generatedAt": "2026-12-03T21:00:59.924Z",
       "sourceStatus": "available",
       "coverageStatus": "partial",
       "note": "Optional venue context source for racer evidence v0."
@@ -33,15 +33,15 @@
       "sourceName": "registered-racers.generated.json",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/identity/registered-racers.generated.json",
-      "generatedAt": "2026-12-03T17:16:51.125Z",
+      "generatedAt": "2026-12-03T21:01:24.501Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     }
   ],
   "summary": {
-    "racerCount": 537,
-    "appearanceCount": 864,
-    "officialRegistrationNumberRacerCount": 537,
+    "racerCount": 582,
+    "appearanceCount": 936,
+    "officialRegistrationNumberRacerCount": 582,
     "nameLinkedRacerCount": 0,
     "unresolvedRacerCount": 0,
     "historyDays": 1,
@@ -438,6 +438,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 10,
       "registryProvenanceCount": 90,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4122",
+      "identityStatus": "verified",
+      "registrationNumber": "4122",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "安東 幸治",
+      "branch": "福岡",
+      "className": "A2",
+      "age": "45",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 6,
+          "raceKey": "2026-12-04:24:06",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "27",
+          "boatNo": "52",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 10,
+          "raceKey": "2026-12-04:24:10",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "27",
+          "boatNo": "52",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "27"
+        ],
+        "boatNos": [
+          "52"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4122",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "安東 幸治",
+      "normalizedRacerName": "安東 幸治",
+      "nameVariants": [
+        "安東 幸治"
+      ],
+      "registryAppearanceCount": 77,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 77,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -1705,6 +1843,282 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:3226",
+      "identityStatus": "verified",
+      "registrationNumber": "3226",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "浦田 信義",
+      "branch": "東京",
+      "className": "B1",
+      "age": "61",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 1,
+          "raceKey": "2026-12-04:24:01",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "77",
+          "boatNo": "53",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 7,
+          "raceKey": "2026-12-04:24:07",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "77",
+          "boatNo": "53",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "77"
+        ],
+        "boatNos": [
+          "53"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "3226",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "浦田 信義",
+      "normalizedRacerName": "浦田 信義",
+      "nameVariants": [
+        "浦田 信義"
+      ],
+      "registryAppearanceCount": 62,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 62,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:5093",
+      "identityStatus": "verified",
+      "registrationNumber": "5093",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "浦野 海",
+      "branch": "福岡",
+      "className": "B2",
+      "age": "24",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 2,
+          "raceKey": "2026-12-04:24:02",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "40",
+          "boatNo": "30",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 12,
+          "raceKey": "2026-12-04:24:12",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "40",
+          "boatNo": "30",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "40"
+        ],
+        "boatNos": [
+          "30"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5093",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "浦野 海",
+      "normalizedRacerName": "浦野 海",
+      "nameVariants": [
+        "浦野 海"
+      ],
+      "registryAppearanceCount": 47,
+      "registryFirstSeenDate": "2026-09-11",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 47,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:3993",
       "identityStatus": "verified",
       "registrationNumber": "3993",
@@ -1956,6 +2370,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 7,
       "registryProvenanceCount": 56,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4430",
+      "identityStatus": "verified",
+      "registrationNumber": "4430",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "永田 秀二",
+      "branch": "東京",
+      "className": "A2",
+      "age": "41",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 4,
+          "raceKey": "2026-12-04:24:04",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "12",
+          "boatNo": "35",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 12,
+          "raceKey": "2026-12-04:24:12",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "12",
+          "boatNo": "35",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "12"
+        ],
+        "boatNos": [
+          "35"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4430",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "永田 秀二",
+      "normalizedRacerName": "永田 秀二",
+      "nameVariants": [
+        "永田 秀二"
+      ],
+      "registryAppearanceCount": 73,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 73,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -2370,6 +2922,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 5,
       "registryProvenanceCount": 24,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:5261",
+      "identityStatus": "verified",
+      "registrationNumber": "5261",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "岡 暢祐",
+      "branch": "長崎",
+      "className": "B1",
+      "age": "28",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 1,
+          "raceKey": "2026-12-04:24:01",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "69",
+          "boatNo": "75",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 8,
+          "raceKey": "2026-12-04:24:08",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "69",
+          "boatNo": "75",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "69"
+        ],
+        "boatNos": [
+          "75"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5261",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "岡 暢祐",
+      "normalizedRacerName": "岡 暢祐",
+      "nameVariants": [
+        "岡 暢祐"
+      ],
+      "registryAppearanceCount": 57,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 7,
+      "registryProvenanceCount": 57,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -3474,6 +4164,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 9,
       "registryProvenanceCount": 77,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:5318",
+      "identityStatus": "verified",
+      "registrationNumber": "5318",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "河内 一馬",
+      "branch": "愛知",
+      "className": "B1",
+      "age": "25",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 6,
+          "raceKey": "2026-12-04:24:06",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "50",
+          "boatNo": "71",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 11,
+          "raceKey": "2026-12-04:24:11",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "50",
+          "boatNo": "71",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "50"
+        ],
+        "boatNos": [
+          "71"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5318",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "河内 一馬",
+      "normalizedRacerName": "河内 一馬",
+      "nameVariants": [
+        "河内 一馬"
+      ],
+      "registryAppearanceCount": 53,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 7,
+      "registryProvenanceCount": 53,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -6259,6 +7087,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4228",
+      "identityStatus": "verified",
+      "registrationNumber": "4228",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "吉田 慎二郎",
+      "branch": "愛知",
+      "className": "A2",
+      "age": "43",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 4,
+          "raceKey": "2026-12-04:24:04",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "79",
+          "boatNo": "77",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 9,
+          "raceKey": "2026-12-04:24:09",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "79",
+          "boatNo": "77",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "79"
+        ],
+        "boatNos": [
+          "77"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4228",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "吉田 慎二郎",
+      "normalizedRacerName": "吉田 慎二郎",
+      "nameVariants": [
+        "吉田 慎二郎"
+      ],
+      "registryAppearanceCount": 62,
+      "registryFirstSeenDate": "2026-08-02",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 62,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:5023",
       "identityStatus": "verified",
       "registrationNumber": "5023",
@@ -6811,6 +7777,282 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4498",
+      "identityStatus": "verified",
+      "registrationNumber": "4498",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "宮本 夏樹",
+      "branch": "長崎",
+      "className": "B2",
+      "age": "39",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 3,
+          "raceKey": "2026-12-04:24:03",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "66",
+          "boatNo": "69",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 9,
+          "raceKey": "2026-12-04:24:09",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "66",
+          "boatNo": "69",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "66"
+        ],
+        "boatNos": [
+          "69"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4498",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "宮本 夏樹",
+      "normalizedRacerName": "宮本 夏樹",
+      "nameVariants": [
+        "宮本 夏樹"
+      ],
+      "registryAppearanceCount": 39,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 5,
+      "registryProvenanceCount": 39,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4558",
+      "identityStatus": "verified",
+      "registrationNumber": "4558",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "宮野 仁",
+      "branch": "岡山",
+      "className": "B1",
+      "age": "36",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 1,
+          "raceKey": "2026-12-04:24:01",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "33",
+          "boatNo": "58",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 6,
+          "raceKey": "2026-12-04:24:06",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "33",
+          "boatNo": "58",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "33"
+        ],
+        "boatNos": [
+          "58"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4558",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "宮野 仁",
+      "normalizedRacerName": "宮野 仁",
+      "nameVariants": [
+        "宮野 仁"
+      ],
+      "registryAppearanceCount": 22,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 5,
+      "registryProvenanceCount": 22,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:3825",
       "identityStatus": "verified",
       "registrationNumber": "3825",
@@ -7200,6 +8442,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 7,
       "registryProvenanceCount": 44,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:3477",
+      "identityStatus": "verified",
+      "registrationNumber": "3477",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "近藤 稔也",
+      "branch": "徳島",
+      "className": "B1",
+      "age": "56",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 1,
+          "raceKey": "2026-12-04:24:01",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "54",
+          "boatNo": "54",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 11,
+          "raceKey": "2026-12-04:24:11",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "54",
+          "boatNo": "54",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "54"
+        ],
+        "boatNos": [
+          "54"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "3477",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "近藤 稔也",
+      "normalizedRacerName": "近藤 稔也",
+      "nameVariants": [
+        "近藤 稔也"
+      ],
+      "registryAppearanceCount": 54,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 54,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -9157,6 +10537,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:3711",
+      "identityStatus": "verified",
+      "registrationNumber": "3711",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "江本 真治",
+      "branch": "山口",
+      "className": "A2",
+      "age": "52",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 7,
+          "raceKey": "2026-12-04:24:07",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "51",
+          "boatNo": "19",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 12,
+          "raceKey": "2026-12-04:24:12",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "51",
+          "boatNo": "19",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "51"
+        ],
+        "boatNos": [
+          "19"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "3711",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "江本 真治",
+      "normalizedRacerName": "江本 真治",
+      "nameVariants": [
+        "江本 真治"
+      ],
+      "registryAppearanceCount": 73,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 73,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4608",
       "identityStatus": "verified",
       "registrationNumber": "4608",
@@ -9270,6 +10788,282 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 8,
       "registryProvenanceCount": 83,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4049",
+      "identityStatus": "verified",
+      "registrationNumber": "4049",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "荒川 健太",
+      "branch": "三重",
+      "className": "A2",
+      "age": "46",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 3,
+          "raceKey": "2026-12-04:24:03",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "18",
+          "boatNo": "84",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 12,
+          "raceKey": "2026-12-04:24:12",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "18",
+          "boatNo": "84",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "18"
+        ],
+        "boatNos": [
+          "84"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4049",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "荒川 健太",
+      "normalizedRacerName": "荒川 健太",
+      "nameVariants": [
+        "荒川 健太"
+      ],
+      "registryAppearanceCount": 81,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 10,
+      "registryProvenanceCount": 81,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:5041",
+      "identityStatus": "verified",
+      "registrationNumber": "5041",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "荒牧 凪沙",
+      "branch": "福岡",
+      "className": "B1",
+      "age": "28",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 1,
+          "raceKey": "2026-12-04:24:01",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "11",
+          "boatNo": "49",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 10,
+          "raceKey": "2026-12-04:24:10",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "11",
+          "boatNo": "49",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "11"
+        ],
+        "boatNos": [
+          "49"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5041",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "荒牧 凪沙",
+      "normalizedRacerName": "荒牧 凪沙",
+      "nameVariants": [
+        "荒牧 凪沙"
+      ],
+      "registryAppearanceCount": 50,
+      "registryFirstSeenDate": "2026-09-09",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 50,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -10512,6 +12306,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 8,
       "registryProvenanceCount": 55,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:5244",
+      "identityStatus": "verified",
+      "registrationNumber": "5244",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "黒田 剛",
+      "branch": "福岡",
+      "className": "B1",
+      "age": "26",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 2,
+          "raceKey": "2026-12-04:24:02",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "60",
+          "boatNo": "60",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 9,
+          "raceKey": "2026-12-04:24:09",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "60",
+          "boatNo": "60",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "60"
+        ],
+        "boatNos": [
+          "60"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5244",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "黒田 剛",
+      "normalizedRacerName": "黒田 剛",
+      "nameVariants": [
+        "黒田 剛"
+      ],
+      "registryAppearanceCount": 39,
+      "registryFirstSeenDate": "2026-09-07",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 39,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -14677,6 +16609,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:5067",
+      "identityStatus": "verified",
+      "registrationNumber": "5067",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "山田 真聖",
+      "branch": "山口",
+      "className": "B1",
+      "age": "28",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 1,
+          "raceKey": "2026-12-04:24:01",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "26",
+          "boatNo": "13",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 5,
+          "raceKey": "2026-12-04:24:05",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "26",
+          "boatNo": "13",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "26"
+        ],
+        "boatNos": [
+          "13"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5067",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "山田 真聖",
+      "normalizedRacerName": "山田 真聖",
+      "nameVariants": [
+        "山田 真聖"
+      ],
+      "registryAppearanceCount": 52,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 52,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4150",
       "identityStatus": "verified",
       "registrationNumber": "4150",
@@ -17575,6 +19645,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4295",
+      "identityStatus": "verified",
+      "registrationNumber": "4295",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "小坂 尚哉",
+      "branch": "兵庫",
+      "className": "A1",
+      "age": "40",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 5,
+          "raceKey": "2026-12-04:24:05",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "31",
+          "boatNo": "78",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 12,
+          "raceKey": "2026-12-04:24:12",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "31",
+          "boatNo": "78",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "31"
+        ],
+        "boatNos": [
+          "78"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4295",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "小坂 尚哉",
+      "normalizedRacerName": "小坂 尚哉",
+      "nameVariants": [
+        "小坂 尚哉"
+      ],
+      "registryAppearanceCount": 73,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 10,
+      "registryProvenanceCount": 73,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4186",
       "identityStatus": "verified",
       "registrationNumber": "4186",
@@ -18955,6 +21163,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4451",
+      "identityStatus": "verified",
+      "registrationNumber": "4451",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "松崎 祐太郎",
+      "branch": "福岡",
+      "className": "A2",
+      "age": "39",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 5,
+          "raceKey": "2026-12-04:24:05",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "34",
+          "boatNo": "70",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 10,
+          "raceKey": "2026-12-04:24:10",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "34",
+          "boatNo": "70",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "34"
+        ],
+        "boatNos": [
+          "70"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4451",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "松崎 祐太郎",
+      "normalizedRacerName": "松崎 祐太郎",
+      "nameVariants": [
+        "松崎 祐太郎"
+      ],
+      "registryAppearanceCount": 60,
+      "registryFirstSeenDate": "2026-08-03",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 10,
+      "registryProvenanceCount": 60,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4828",
       "identityStatus": "verified",
       "registrationNumber": "4828",
@@ -19344,6 +21690,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 7,
       "registryProvenanceCount": 59,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4557",
+      "identityStatus": "verified",
+      "registrationNumber": "4557",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "松尾 光広",
+      "branch": "岡山",
+      "className": "B1",
+      "age": "36",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 2,
+          "raceKey": "2026-12-04:24:02",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "32",
+          "boatNo": "68",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 11,
+          "raceKey": "2026-12-04:24:11",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "32",
+          "boatNo": "68",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "32"
+        ],
+        "boatNos": [
+          "68"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4557",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "松尾 光広",
+      "normalizedRacerName": "松尾 光広",
+      "nameVariants": [
+        "松尾 光広"
+      ],
+      "registryAppearanceCount": 49,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 7,
+      "registryProvenanceCount": 49,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -20749,6 +23233,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:5309",
+      "identityStatus": "verified",
+      "registrationNumber": "5309",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "森 雄利",
+      "branch": "長崎",
+      "className": "B1",
+      "age": "22",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 2,
+          "raceKey": "2026-12-04:24:02",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "72",
+          "boatNo": "47",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 7,
+          "raceKey": "2026-12-04:24:07",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "72",
+          "boatNo": "47",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "72"
+        ],
+        "boatNos": [
+          "47"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5309",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "森 雄利",
+      "normalizedRacerName": "森 雄利",
+      "nameVariants": [
+        "森 雄利"
+      ],
+      "registryAppearanceCount": 56,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 7,
+      "registryProvenanceCount": 56,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:5335",
       "identityStatus": "verified",
       "registrationNumber": "5335",
@@ -21715,6 +24337,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4457",
+      "identityStatus": "verified",
+      "registrationNumber": "4457",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "神田 達也",
+      "branch": "愛知",
+      "className": "B1",
+      "age": "40",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 6,
+          "raceKey": "2026-12-04:24:06",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "19",
+          "boatNo": "39",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 12,
+          "raceKey": "2026-12-04:24:12",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "19",
+          "boatNo": "39",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "19"
+        ],
+        "boatNos": [
+          "39"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4457",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "神田 達也",
+      "normalizedRacerName": "神田 達也",
+      "nameVariants": [
+        "神田 達也"
+      ],
+      "registryAppearanceCount": 51,
+      "registryFirstSeenDate": "2026-09-02",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 51,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4269",
       "identityStatus": "verified",
       "registrationNumber": "4269",
@@ -22380,6 +25140,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 7,
       "registryProvenanceCount": 44,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4365",
+      "identityStatus": "verified",
+      "registrationNumber": "4365",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "盛本 真輔",
+      "branch": "兵庫",
+      "className": "A2",
+      "age": "41",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 3,
+          "raceKey": "2026-12-04:24:03",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "63",
+          "boatNo": "44",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 11,
+          "raceKey": "2026-12-04:24:11",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "63",
+          "boatNo": "44",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "63"
+        ],
+        "boatNos": [
+          "44"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4365",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "盛本 真輔",
+      "normalizedRacerName": "盛本 真輔",
+      "nameVariants": [
+        "盛本 真輔"
+      ],
+      "registryAppearanceCount": 75,
+      "registryFirstSeenDate": "2026-08-02",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 75,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -26407,6 +29305,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:5089",
+      "identityStatus": "verified",
+      "registrationNumber": "5089",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "前田 翔",
+      "branch": "愛知",
+      "className": "A1",
+      "age": "26",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 3,
+          "raceKey": "2026-12-04:24:03",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "22",
+          "boatNo": "82",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 10,
+          "raceKey": "2026-12-04:24:10",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "22",
+          "boatNo": "82",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "22"
+        ],
+        "boatNos": [
+          "82"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5089",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "前田 翔",
+      "normalizedRacerName": "前田 翔",
+      "nameVariants": [
+        "前田 翔"
+      ],
+      "registryAppearanceCount": 55,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 55,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:3715",
       "identityStatus": "verified",
       "registrationNumber": "3715",
@@ -28176,6 +31212,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 10,
       "registryProvenanceCount": 79,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4465",
+      "identityStatus": "verified",
+      "registrationNumber": "4465",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "大西 賢",
+      "branch": "東京",
+      "className": "B1",
+      "age": "40",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 3,
+          "raceKey": "2026-12-04:24:03",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "73",
+          "boatNo": "83",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 8,
+          "raceKey": "2026-12-04:24:08",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "73",
+          "boatNo": "83",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "73"
+        ],
+        "boatNos": [
+          "83"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4465",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "大西 賢",
+      "normalizedRacerName": "大西 賢",
+      "nameVariants": [
+        "大西 賢"
+      ],
+      "registryAppearanceCount": 47,
+      "registryFirstSeenDate": "2026-09-09",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 47,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -31513,6 +34687,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:5075",
+      "identityStatus": "verified",
+      "registrationNumber": "5075",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "中島 秀治",
+      "branch": "滋賀",
+      "className": "A2",
+      "age": "30",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 5,
+          "raceKey": "2026-12-04:24:05",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "68",
+          "boatNo": "72",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 11,
+          "raceKey": "2026-12-04:24:11",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "68",
+          "boatNo": "72",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "68"
+        ],
+        "boatNos": [
+          "72"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5075",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "中島 秀治",
+      "normalizedRacerName": "中島 秀治",
+      "nameVariants": [
+        "中島 秀治"
+      ],
+      "registryAppearanceCount": 51,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 51,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4094",
       "identityStatus": "verified",
       "registrationNumber": "4094",
@@ -34248,6 +37560,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 8,
       "registryProvenanceCount": 54,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:5354",
+      "identityStatus": "verified",
+      "registrationNumber": "5354",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "渡邊 雄斗",
+      "branch": "三重",
+      "className": "B1",
+      "age": "22",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 4,
+          "raceKey": "2026-12-04:24:04",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "25",
+          "boatNo": "40",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 10,
+          "raceKey": "2026-12-04:24:10",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "25",
+          "boatNo": "40",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "25"
+        ],
+        "boatNos": [
+          "40"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5354",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "渡邊 雄斗",
+      "normalizedRacerName": "渡邊 雄斗",
+      "nameVariants": [
+        "渡邊 雄斗"
+      ],
+      "registryAppearanceCount": 73,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 73,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -37033,6 +40483,144 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:3612",
+      "identityStatus": "verified",
+      "registrationNumber": "3612",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "馬袋 義則",
+      "branch": "兵庫",
+      "className": "A1",
+      "age": "54",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 4,
+          "raceKey": "2026-12-04:24:04",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "21",
+          "boatNo": "22",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 11,
+          "raceKey": "2026-12-04:24:11",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "21",
+          "boatNo": "22",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "21"
+        ],
+        "boatNos": [
+          "22"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "3612",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "馬袋 義則",
+      "normalizedRacerName": "馬袋 義則",
+      "nameVariants": [
+        "馬袋 義則"
+      ],
+      "registryAppearanceCount": 93,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 11,
+      "registryProvenanceCount": 93,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:3897",
       "identityStatus": "verified",
       "registrationNumber": "3897",
@@ -39630,6 +43218,144 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 10,
       "registryProvenanceCount": 84,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4054",
+      "identityStatus": "verified",
+      "registrationNumber": "4054",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "福嶋 智之",
+      "branch": "岡山",
+      "className": "B1",
+      "age": "48",
+      "appearanceCount": 2,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 2
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        },
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 2,
+          "raceKey": "2026-12-04:24:02",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "15",
+          "boatNo": "16",
+          "sourceStatus": "available"
+        },
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 8,
+          "raceKey": "2026-12-04:24:08",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "15",
+          "boatNo": "16",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "15"
+        ],
+        "boatNos": [
+          "16"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4054",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "福嶋 智之",
+      "normalizedRacerName": "福嶋 智之",
+      "nameVariants": [
+        "福嶋 智之"
+      ],
+      "registryAppearanceCount": 39,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 39,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -45413,6 +49139,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:3838",
+      "identityStatus": "verified",
+      "registrationNumber": "3838",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "伊藤 啓三",
+      "branch": "埼玉",
+      "className": "B1",
+      "age": "51",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 10,
+          "raceKey": "2026-12-04:24:10",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "62",
+          "boatNo": "27",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "62"
+        ],
+        "boatNos": [
+          "27"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "3838",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "伊藤 啓三",
+      "normalizedRacerName": "伊藤 啓三",
+      "nameVariants": [
+        "伊藤 啓三"
+      ],
+      "registryAppearanceCount": 55,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 55,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4024",
       "identityStatus": "verified",
       "registrationNumber": "4024",
@@ -47793,6 +51638,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4538",
+      "identityStatus": "verified",
+      "registrationNumber": "4538",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "笠置 博之",
+      "branch": "大阪",
+      "className": "A1",
+      "age": "36",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 7,
+          "raceKey": "2026-12-04:24:07",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "74",
+          "boatNo": "36",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "74"
+        ],
+        "boatNos": [
+          "36"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4538",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "笠置 博之",
+      "normalizedRacerName": "笠置 博之",
+      "nameVariants": [
+        "笠置 博之"
+      ],
+      "registryAppearanceCount": 90,
+      "registryFirstSeenDate": "2026-09-05",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 90,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:3714",
       "identityStatus": "verified",
       "registrationNumber": "3714",
@@ -49816,6 +53780,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:3293",
+      "identityStatus": "verified",
+      "registrationNumber": "3293",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "宮内 由紀英",
+      "branch": "東京",
+      "className": "B1",
+      "age": "61",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 9,
+          "raceKey": "2026-12-04:24:09",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "78",
+          "boatNo": "28",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "78"
+        ],
+        "boatNos": [
+          "28"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "3293",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "宮内 由紀英",
+      "normalizedRacerName": "宮内 由紀英",
+      "nameVariants": [
+        "宮内 由紀英"
+      ],
+      "registryAppearanceCount": 45,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 45,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:3945",
       "identityStatus": "verified",
       "registrationNumber": "3945",
@@ -50148,6 +54231,125 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 9,
       "registryProvenanceCount": 70,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:5329",
+      "identityStatus": "verified",
+      "registrationNumber": "5329",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "金子 龍斗",
+      "branch": "兵庫",
+      "className": "B1",
+      "age": "22",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 2,
+          "raceKey": "2026-12-04:24:02",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "23",
+          "boatNo": "41",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "23"
+        ],
+        "boatNos": [
+          "41"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5329",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "金子 龍斗",
+      "normalizedRacerName": "金子 龍斗",
+      "nameVariants": [
+        "金子 龍斗"
+      ],
+      "registryAppearanceCount": 66,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 66,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -50887,6 +55089,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4575",
+      "identityStatus": "verified",
+      "registrationNumber": "4575",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "戸塚 邦好",
+      "branch": "東京",
+      "className": "A2",
+      "age": "38",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 8,
+          "raceKey": "2026-12-04:24:08",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "58",
+          "boatNo": "26",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "58"
+        ],
+        "boatNos": [
+          "26"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4575",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "戸塚 邦好",
+      "normalizedRacerName": "戸塚 邦好",
+      "nameVariants": [
+        "戸塚 邦好"
+      ],
+      "registryAppearanceCount": 69,
+      "registryFirstSeenDate": "2026-09-03",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 69,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:5387",
       "identityStatus": "verified",
       "registrationNumber": "5387",
@@ -51338,6 +55659,125 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 6,
       "registryProvenanceCount": 39,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4136",
+      "identityStatus": "verified",
+      "registrationNumber": "4136",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "江夏 満",
+      "branch": "福岡",
+      "className": "A1",
+      "age": "46",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 8,
+          "raceKey": "2026-12-04:24:08",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "56",
+          "boatNo": "63",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "56"
+        ],
+        "boatNos": [
+          "63"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4136",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "江夏 満",
+      "normalizedRacerName": "江夏 満",
+      "nameVariants": [
+        "江夏 満"
+      ],
+      "registryAppearanceCount": 88,
+      "registryFirstSeenDate": "2026-08-31",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 88,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -53505,6 +57945,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:5333",
+      "identityStatus": "verified",
+      "registrationNumber": "5333",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "山下 智己",
+      "branch": "兵庫",
+      "className": "B2",
+      "age": "22",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 6,
+          "raceKey": "2026-12-04:24:06",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "52",
+          "boatNo": "79",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "52"
+        ],
+        "boatNos": [
+          "79"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5333",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "山下 智己",
+      "normalizedRacerName": "山下 智己",
+      "nameVariants": [
+        "山下 智己"
+      ],
+      "registryAppearanceCount": 63,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 63,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:3944",
       "identityStatus": "verified",
       "registrationNumber": "3944",
@@ -54075,6 +58634,125 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 6,
       "registryProvenanceCount": 28,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4004",
+      "identityStatus": "verified",
+      "registrationNumber": "4004",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "山本 浩輔",
+      "branch": "長崎",
+      "className": "B1",
+      "age": "48",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 4,
+          "raceKey": "2026-12-04:24:04",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "30",
+          "boatNo": "15",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "30"
+        ],
+        "boatNos": [
+          "15"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4004",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "山本 浩輔",
+      "normalizedRacerName": "山本 浩輔",
+      "nameVariants": [
+        "山本 浩輔"
+      ],
+      "registryAppearanceCount": 67,
+      "registryFirstSeenDate": "2026-09-05",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 67,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -56480,6 +61158,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4336",
+      "identityStatus": "verified",
+      "registrationNumber": "4336",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "松田 竜馬",
+      "branch": "福岡",
+      "className": "B1",
+      "age": "42",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 5,
+          "raceKey": "2026-12-04:24:05",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "75",
+          "boatNo": "21",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "75"
+        ],
+        "boatNos": [
+          "21"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4336",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "松田 竜馬",
+      "normalizedRacerName": "松田 竜馬",
+      "nameVariants": [
+        "松田 竜馬"
+      ],
+      "registryAppearanceCount": 56,
+      "registryFirstSeenDate": "2026-09-11",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 7,
+      "registryProvenanceCount": 56,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4452",
       "identityStatus": "verified",
       "registrationNumber": "4452",
@@ -56837,6 +61634,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:5143",
+      "identityStatus": "verified",
+      "registrationNumber": "5143",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "常盤 海心",
+      "branch": "徳島",
+      "className": "B1",
+      "age": "25",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "2": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 5,
+          "raceKey": "2026-12-04:24:05",
+          "frameNo": 2,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "67",
+          "boatNo": "86",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "67"
+        ],
+        "boatNos": [
+          "86"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5143",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "常盤 海心",
+      "normalizedRacerName": "常盤 海心",
+      "nameVariants": [
+        "常盤 海心"
+      ],
+      "registryAppearanceCount": 61,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 61,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4932",
       "identityStatus": "verified",
       "registrationNumber": "4932",
@@ -56956,6 +61872,244 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4325",
+      "identityStatus": "verified",
+      "registrationNumber": "4325",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "新出 浩司",
+      "branch": "大阪",
+      "className": "B1",
+      "age": "43",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 4,
+          "raceKey": "2026-12-04:24:04",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "55",
+          "boatNo": "65",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "55"
+        ],
+        "boatNos": [
+          "65"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4325",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "新出 浩司",
+      "normalizedRacerName": "新出 浩司",
+      "nameVariants": [
+        "新出 浩司"
+      ],
+      "registryAppearanceCount": 59,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 9,
+      "registryProvenanceCount": 59,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4753",
+      "identityStatus": "verified",
+      "registrationNumber": "4753",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "森 照夫",
+      "branch": "福岡",
+      "className": "B2",
+      "age": "38",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 3,
+          "raceKey": "2026-12-04:24:03",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "46",
+          "boatNo": "17",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "46"
+        ],
+        "boatNos": [
+          "17"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4753",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "森 照夫",
+      "normalizedRacerName": "森 照夫",
+      "nameVariants": [
+        "森 照夫"
+      ],
+      "registryAppearanceCount": 33,
+      "registryFirstSeenDate": "2026-09-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 5,
+      "registryProvenanceCount": 33,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:5223",
       "identityStatus": "verified",
       "registrationNumber": "5223",
@@ -57050,6 +62204,125 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 8,
       "registryProvenanceCount": 62,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:4152",
+      "identityStatus": "verified",
+      "registrationNumber": "4152",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "深水 慎一郎",
+      "branch": "東京",
+      "className": "A2",
+      "age": "46",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 7,
+          "raceKey": "2026-12-04:24:07",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "64",
+          "boatNo": "61",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "64"
+        ],
+        "boatNos": [
+          "61"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4152",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "深水 慎一郎",
+      "normalizedRacerName": "深水 慎一郎",
+      "nameVariants": [
+        "深水 慎一郎"
+      ],
+      "registryAppearanceCount": 44,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 44,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -61478,6 +66751,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4012",
+      "identityStatus": "verified",
+      "registrationNumber": "4012",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "中村 有裕",
+      "branch": "滋賀",
+      "className": "A2",
+      "age": "47",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "3": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 9,
+          "raceKey": "2026-12-04:24:09",
+          "frameNo": 3,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "71",
+          "boatNo": "14",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "71"
+        ],
+        "boatNos": [
+          "14"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4012",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "中村 有裕",
+      "normalizedRacerName": "中村 有裕",
+      "nameVariants": [
+        "中村 有裕"
+      ],
+      "registryAppearanceCount": 78,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 8,
+      "registryProvenanceCount": 78,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:3833",
       "identityStatus": "verified",
       "registrationNumber": "3833",
@@ -62048,6 +67440,125 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 8,
       "registryProvenanceCount": 64,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:5183",
+      "identityStatus": "verified",
+      "registrationNumber": "5183",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "中野 孝二",
+      "branch": "三重",
+      "className": "B1",
+      "age": "27",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "4": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 7,
+          "raceKey": "2026-12-04:24:07",
+          "frameNo": 4,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "36",
+          "boatNo": "80",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "36"
+        ],
+        "boatNos": [
+          "80"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "5183",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "中野 孝二",
+      "normalizedRacerName": "中野 孝二",
+      "nameVariants": [
+        "中野 孝二"
+      ],
+      "registryAppearanceCount": 51,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 51,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
@@ -66833,6 +72344,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:3822",
+      "identityStatus": "verified",
+      "registrationNumber": "3822",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "平尾 崇典",
+      "branch": "岡山",
+      "className": "A1",
+      "age": "54",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "6": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 6,
+          "raceKey": "2026-12-04:24:06",
+          "frameNo": 6,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "39",
+          "boatNo": "24",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "39"
+        ],
+        "boatNos": [
+          "24"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "3822",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "平尾 崇典",
+      "normalizedRacerName": "平尾 崇典",
+      "nameVariants": [
+        "平尾 崇典"
+      ],
+      "registryAppearanceCount": 55,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 7,
+      "registryProvenanceCount": 55,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4533",
       "identityStatus": "verified",
       "registrationNumber": "4533",
@@ -68618,6 +74248,125 @@
       "warnings": []
     },
     {
+      "racerKey": "registrationNumber:4428",
+      "identityStatus": "verified",
+      "registrationNumber": "4428",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "有賀 達也",
+      "branch": "埼玉",
+      "className": "A2",
+      "age": "41",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "5": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 9,
+          "raceKey": "2026-12-04:24:09",
+          "frameNo": 5,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "28",
+          "boatNo": "18",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "28"
+        ],
+        "boatNos": [
+          "18"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "4428",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "有賀 達也",
+      "normalizedRacerName": "有賀 達也",
+      "nameVariants": [
+        "有賀 達也"
+      ],
+      "registryAppearanceCount": 70,
+      "registryFirstSeenDate": "2026-07-13",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 11,
+      "registryProvenanceCount": 70,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
       "racerKey": "registrationNumber:4289",
       "identityStatus": "verified",
       "registrationNumber": "4289",
@@ -69902,6 +75651,125 @@
       "registryLastSeenDate": "2026-12-04",
       "registryVenueCount": 9,
       "registryProvenanceCount": 73,
+      "derivedReadiness": {
+        "racerProfile": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Racer profile requires accumulated evidence."
+        },
+        "courseChangePattern": {
+          "status": "insufficient-history",
+          "reason": "Course-change pattern requires repeated source-backed approach/exhibition evidence."
+        },
+        "exhibitionReliability": {
+          "status": "insufficient-history",
+          "reason": "Exhibition reliability requires multi-race comparison of exhibition and race results."
+        },
+        "startTimingPattern": {
+          "status": "insufficient-history",
+          "reason": "Start timing pattern requires accumulated ST evidence."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "racerKey": "registrationNumber:3583",
+      "identityStatus": "verified",
+      "registrationNumber": "3583",
+      "resolvedRegistrationNo": null,
+      "identityLinkMethod": null,
+      "registrationNoSourceStatus": null,
+      "officialRegistrationNoAvailable": true,
+      "racerName": "齋藤 智裕",
+      "branch": "埼玉",
+      "className": "B1",
+      "age": "53",
+      "appearanceCount": 1,
+      "venues": [
+        {
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceCount": 1
+        }
+      ],
+      "frames": {
+        "1": {
+          "count": 1,
+          "resultAvailableCount": 0,
+          "exhibitionAvailableCount": 0
+        }
+      },
+      "raceEvidence": [
+        {
+          "date": "2026-12-04",
+          "venueCode": "24",
+          "venueName": "大村",
+          "raceNo": 8,
+          "raceKey": "2026-12-04:24:08",
+          "frameNo": 1,
+          "finishOrder": null,
+          "startTiming": null,
+          "exhibitionTime": null,
+          "motorNo": "35",
+          "boatNo": "23",
+          "sourceStatus": "available"
+        }
+      ],
+      "startEvidence": {
+        "availableCount": 0,
+        "averageST": null,
+        "minST": null,
+        "maxST": null,
+        "lateStartCount": null,
+        "flyingOrLateCount": null,
+        "sourceStatus": "missing"
+      },
+      "exhibitionEvidence": {
+        "availableCount": 0,
+        "averageExhibitionTime": null,
+        "bestExhibitionTime": null,
+        "sourceStatus": "missing"
+      },
+      "courseChangeEvidence": {
+        "availableCount": 0,
+        "frameToFinalCourseChangedCount": null,
+        "exhibitionToFinalCourseChangedCount": null,
+        "examples": [],
+        "sourceStatus": "missing",
+        "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
+      },
+      "resultEvidence": {
+        "availableCount": 0,
+        "finishCounts": {},
+        "top3Count": 0,
+        "winCount": 0,
+        "sourceStatus": "missing"
+      },
+      "motorBoatEvidence": {
+        "motorNos": [
+          "35"
+        ],
+        "boatNos": [
+          "23"
+        ],
+        "sourceStatus": "partial"
+      },
+      "identityRegistryKey": "3583",
+      "identityRegistryMatched": true,
+      "identityRegistrySource": "registered-racers.generated.json",
+      "canonicalRacerName": "齋藤 智裕",
+      "normalizedRacerName": "齋藤 智裕",
+      "nameVariants": [
+        "齋藤 智裕"
+      ],
+      "registryAppearanceCount": 37,
+      "registryFirstSeenDate": "2026-07-19",
+      "registryLastSeenDate": "2026-12-04",
+      "registryVenueCount": 6,
+      "registryProvenanceCount": 37,
       "derivedReadiness": {
         "racerProfile": {
           "status": "insufficient-history",
