@@ -1,820 +1,28 @@
 {
   "schemaVersion": "boat-ex-today-flow-v1",
-  "generatedAt": "2026-12-05T08:32:59.926Z",
+  "generatedAt": "2026-12-05T22:19:50.055Z",
   "status": "available",
   "readiness": {
-    "status": "available",
-    "reason": "Source-backed same-day result and payout facts are available."
+    "status": "insufficient-history",
+    "reason": "No result-backed races are available."
   },
-  "targetDate": "2026-12-05",
+  "targetDate": "2026-12-06",
   "dateRange": {
-    "from": "2026-12-05",
-    "to": "2026-12-05",
+    "from": "2026-12-06",
+    "to": "2026-12-06",
     "dateCount": 1
   },
   "summary": {
-    "venueCount": 14,
-    "raceCount": 168,
-    "resultAvailableRaceCount": 127,
-    "trifectaAvailableRaceCount": 129,
-    "payoutAvailableRaceCount": 129
+    "venueCount": 13,
+    "raceCount": 156,
+    "resultAvailableRaceCount": 0,
+    "trifectaAvailableRaceCount": 0,
+    "payoutAvailableRaceCount": 0
   },
   "venues": [
     {
       "venueCode": "02",
       "venueName": "戸田",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 12,
-      "firstPlaceBoatCounts": {
-        "1": 2,
-        "2": 2,
-        "3": 4,
-        "4": 1,
-        "5": 2,
-        "6": 1
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-4",
-          "payoutYen": 920
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-5",
-          "payoutYen": 3610
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-1-6",
-          "payoutYen": 1660
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-4",
-          "payoutYen": 6150
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-6-1",
-          "payoutYen": 20940
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-2-3",
-          "payoutYen": 21330
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-2-1",
-          "payoutYen": 12900
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-3-1",
-          "payoutYen": 3410
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": "6",
-          "trifecta": "6-3-1",
-          "payoutYen": 31230
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-1-6",
-          "payoutYen": 2970
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-6-1",
-          "payoutYen": 52770
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-2-5",
-          "payoutYen": 3980
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "3",
-        "5",
-        "3"
-      ],
-      "insideWinCount": 8,
-      "outsideWinCount": 4,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 5,
-      "notes": []
-    },
-    {
-      "venueCode": "03",
-      "venueName": "江戸川",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 12,
-      "firstPlaceBoatCounts": {
-        "1": 5,
-        "2": 2,
-        "3": 3,
-        "4": 0,
-        "5": 2,
-        "6": 0
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-6-4",
-          "payoutYen": 7740
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-5",
-          "payoutYen": 2150
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 1370
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-1-4",
-          "payoutYen": 9980
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-2",
-          "payoutYen": 780
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-2-6",
-          "payoutYen": 3480
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-5",
-          "payoutYen": 1720
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-6-1",
-          "payoutYen": 4830
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-1-6",
-          "payoutYen": 3230
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-6",
-          "payoutYen": 310
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-2",
-          "payoutYen": 880
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-4-5",
-          "payoutYen": 6890
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "2",
-        "1",
-        "2"
-      ],
-      "insideWinCount": 10,
-      "outsideWinCount": 2,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 0,
-      "notes": []
-    },
-    {
-      "venueCode": "08",
-      "venueName": "常滑",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 12,
-      "firstPlaceBoatCounts": {
-        "1": 7,
-        "2": 2,
-        "3": 1,
-        "4": 2,
-        "5": 0,
-        "6": 0
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-5-1",
-          "payoutYen": 2100
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-1-6",
-          "payoutYen": 4920
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-4-5",
-          "payoutYen": 1180
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-6-2",
-          "payoutYen": 14100
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-2",
-          "payoutYen": 530
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-2",
-          "payoutYen": 780
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-2",
-          "payoutYen": 2430
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-5",
-          "payoutYen": 570
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-6-4",
-          "payoutYen": 860
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-4",
-          "payoutYen": 6220
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-5-6",
-          "payoutYen": 8660
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-6",
-          "payoutYen": 3690
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "1",
-        "4",
-        "1"
-      ],
-      "insideWinCount": 10,
-      "outsideWinCount": 2,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 1,
-      "notes": []
-    },
-    {
-      "venueCode": "11",
-      "venueName": "びわこ",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 12,
-      "firstPlaceBoatCounts": {
-        "1": 3,
-        "2": 4,
-        "3": 4,
-        "4": 0,
-        "5": 1,
-        "6": 0
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-4-2",
-          "payoutYen": 2830
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-2-5",
-          "payoutYen": 4100
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-4",
-          "payoutYen": 630
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-4-3",
-          "payoutYen": 1870
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-4",
-          "payoutYen": 1360
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-6-4",
-          "payoutYen": 39260
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-6",
-          "payoutYen": 11280
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-6-1",
-          "payoutYen": 7780
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-1-4",
-          "payoutYen": 1320
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-4-2",
-          "payoutYen": 20930
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-4",
-          "payoutYen": 10950
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 680
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "3",
-        "2",
-        "1"
-      ],
-      "insideWinCount": 11,
-      "outsideWinCount": 1,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 4,
-      "notes": []
-    },
-    {
-      "venueCode": "12",
-      "venueName": "住之江",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 5,
-      "firstPlaceBoatCounts": {
-        "1": 3,
-        "2": 2,
-        "3": 0,
-        "4": 0,
-        "5": 0,
-        "6": 0
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 1720
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-5-1",
-          "payoutYen": 38160
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 1080
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-6",
-          "payoutYen": 29200
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-2",
-          "payoutYen": 780
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "1",
-        "2",
-        "1"
-      ],
-      "insideWinCount": 5,
-      "outsideWinCount": 0,
-      "payoutAvailableRaceCount": 5,
-      "highPayoutRaceCount": 2,
-      "notes": []
-    },
-    {
-      "venueCode": "15",
-      "venueName": "丸亀",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 5,
-      "firstPlaceBoatCounts": {
-        "1": 1,
-        "2": 1,
-        "3": 1,
-        "4": 2,
-        "5": 0,
-        "6": 0
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-4",
-          "payoutYen": 1810
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-5-3",
-          "payoutYen": 14820
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-6-3",
-          "payoutYen": 25520
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-1-6",
-          "payoutYen": 2510
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-5-2",
-          "payoutYen": 18640
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "4",
-        "3",
-        "4"
-      ],
-      "insideWinCount": 3,
-      "outsideWinCount": 2,
-      "payoutAvailableRaceCount": 5,
-      "highPayoutRaceCount": 3,
-      "notes": []
-    },
-    {
-      "venueCode": "17",
-      "venueName": "宮島",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 12,
-      "firstPlaceBoatCounts": {
-        "1": 9,
-        "2": 3,
-        "3": 0,
-        "4": 0,
-        "5": 0,
-        "6": 0
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 720
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-4",
-          "payoutYen": 1030
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 540
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-6",
-          "payoutYen": 6400
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-2",
-          "payoutYen": 2960
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-4",
-          "payoutYen": 1530
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-2",
-          "payoutYen": 2990
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-6",
-          "payoutYen": 2330
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-1-3",
-          "payoutYen": 840
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-6",
-          "payoutYen": 700
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-6",
-          "payoutYen": 1770
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 510
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "1",
-        "1",
-        "1"
-      ],
-      "insideWinCount": 12,
-      "outsideWinCount": 0,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 0,
-      "notes": []
-    },
-    {
-      "venueCode": "18",
-      "venueName": "徳山",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 12,
-      "firstPlaceBoatCounts": {
-        "1": 8,
-        "2": 3,
-        "3": 1,
-        "4": 0,
-        "5": 0,
-        "6": 0
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-2",
-          "payoutYen": 3810
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-6-5",
-          "payoutYen": 2410
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-4",
-          "payoutYen": 1020
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-6",
-          "payoutYen": 2580
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-6",
-          "payoutYen": 2510
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 630
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 1310
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-6-2",
-          "payoutYen": 750
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-1-6",
-          "payoutYen": 1870
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-1-6",
-          "payoutYen": 12990
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 490
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-1",
-          "payoutYen": 22690
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "2",
-        "1",
-        "2"
-      ],
-      "insideWinCount": 12,
-      "outsideWinCount": 0,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 2,
-      "notes": []
-    },
-    {
-      "venueCode": "19",
-      "venueName": "下関",
       "raceCount": 12,
       "resultAvailableRaceCount": 0,
       "firstPlaceBoatCounts": {
@@ -911,408 +119,894 @@
       ]
     },
     {
-      "venueCode": "20",
-      "venueName": "若松",
+      "venueCode": "03",
+      "venueName": "江戸川",
       "raceCount": 12,
-      "resultAvailableRaceCount": 5,
+      "resultAvailableRaceCount": 0,
       "firstPlaceBoatCounts": {
-        "1": 4,
+        "1": 0,
         "2": 0,
         "3": 0,
         "4": 0,
         "5": 0,
-        "6": 1
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-4",
-          "payoutYen": 1660
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-5",
-          "payoutYen": 1060
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "6",
-          "trifecta": "6-1-3",
-          "payoutYen": 14580
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-5",
-          "payoutYen": 790
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 370
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": null,
-          "trifecta": "2-4-6",
-          "payoutYen": 11660
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": null,
-          "trifecta": null,
-          "payoutYen": null
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "6",
-        "1",
-        "1"
-      ],
-      "insideWinCount": 4,
-      "outsideWinCount": 1,
-      "payoutAvailableRaceCount": 6,
-      "highPayoutRaceCount": 2,
-      "notes": []
-    },
-    {
-      "venueCode": "21",
-      "venueName": "芦屋",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 12,
-      "firstPlaceBoatCounts": {
-        "1": 9,
-        "2": 1,
-        "3": 0,
-        "4": 1,
-        "5": 1,
         "6": 0
       },
       "firstPlaceBoatSequence": [
         {
           "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 2650
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 2,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-5-1",
-          "payoutYen": 4000
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 3,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-6",
-          "payoutYen": 1800
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 4,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-6-5",
-          "payoutYen": 2130
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-6",
-          "payoutYen": 6430
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 6,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-5-3",
-          "payoutYen": 5190
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 7,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-2-1",
-          "payoutYen": 10020
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 8,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-2",
-          "payoutYen": 940
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 9,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 900
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 10,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-3",
-          "payoutYen": 1080
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 11,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-3",
-          "payoutYen": 3280
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 12,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-4",
-          "payoutYen": 2190
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         }
       ],
       "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "1",
-        "1",
-        "1"
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "07",
+      "venueName": "蒲郡",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
       ],
-      "insideWinCount": 10,
-      "outsideWinCount": 2,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 1,
-      "notes": []
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "08",
+      "venueName": "常滑",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "10",
+      "venueName": "三国",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "11",
+      "venueName": "びわこ",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "14",
+      "venueName": "鳴門",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "15",
+      "venueName": "丸亀",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "17",
+      "venueName": "宮島",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "18",
+      "venueName": "徳山",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
     },
     {
       "venueCode": "22",
       "venueName": "福岡",
       "raceCount": 12,
-      "resultAvailableRaceCount": 12,
+      "resultAvailableRaceCount": 0,
       "firstPlaceBoatCounts": {
-        "1": 7,
-        "2": 2,
-        "3": 1,
-        "4": 2,
-        "5": 0,
-        "6": 0
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-2",
-          "payoutYen": 600
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-2",
-          "payoutYen": 950
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-5-1",
-          "payoutYen": 58170
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-3-1",
-          "payoutYen": 4080
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-5",
-          "payoutYen": 1320
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-4-3",
-          "payoutYen": 1830
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-1-5",
-          "payoutYen": 1840
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-5",
-          "payoutYen": 14670
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-2-1",
-          "payoutYen": 17430
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-3-2",
-          "payoutYen": 1240
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": "3",
-          "trifecta": "3-5-1",
-          "payoutYen": 19160
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-3",
-          "payoutYen": 1410
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "1",
-        "3",
-        "1"
-      ],
-      "insideWinCount": 10,
-      "outsideWinCount": 2,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 4,
-      "notes": []
-    },
-    {
-      "venueCode": "23",
-      "venueName": "唐津",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 12,
-      "firstPlaceBoatCounts": {
-        "1": 3,
-        "2": 3,
-        "3": 0,
-        "4": 1,
-        "5": 4,
-        "6": 1
-      },
-      "firstPlaceBoatSequence": [
-        {
-          "raceNo": 1,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-6-1",
-          "payoutYen": 5620
-        },
-        {
-          "raceNo": 2,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-4-3",
-          "payoutYen": 14270
-        },
-        {
-          "raceNo": 3,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-1-5",
-          "payoutYen": 2460
-        },
-        {
-          "raceNo": 4,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-6-2",
-          "payoutYen": 14610
-        },
-        {
-          "raceNo": 5,
-          "firstPlaceBoat": "6",
-          "trifecta": "6-3-1",
-          "payoutYen": 6730
-        },
-        {
-          "raceNo": 6,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-6",
-          "payoutYen": 1990
-        },
-        {
-          "raceNo": 7,
-          "firstPlaceBoat": "2",
-          "trifecta": "2-6-4",
-          "payoutYen": 3760
-        },
-        {
-          "raceNo": 8,
-          "firstPlaceBoat": "4",
-          "trifecta": "4-5-6",
-          "payoutYen": 64660
-        },
-        {
-          "raceNo": 9,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-1-3",
-          "payoutYen": 7270
-        },
-        {
-          "raceNo": 10,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-2",
-          "payoutYen": 2820
-        },
-        {
-          "raceNo": 11,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-6-4",
-          "payoutYen": 24030
-        },
-        {
-          "raceNo": 12,
-          "firstPlaceBoat": "5",
-          "trifecta": "5-2-4",
-          "payoutYen": 59170
-        }
-      ],
-      "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "1",
-        "1",
-        "5"
-      ],
-      "insideWinCount": 6,
-      "outsideWinCount": 6,
-      "payoutAvailableRaceCount": 12,
-      "highPayoutRaceCount": 5,
-      "notes": []
-    },
-    {
-      "venueCode": "24",
-      "venueName": "大村",
-      "raceCount": 12,
-      "resultAvailableRaceCount": 4,
-      "firstPlaceBoatCounts": {
-        "1": 4,
+        "1": 0,
         "2": 0,
         "3": 0,
         "4": 0,
@@ -1322,33 +1016,33 @@
       "firstPlaceBoatSequence": [
         {
           "raceNo": 1,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-3",
-          "payoutYen": 620
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 2,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-6",
-          "payoutYen": 1470
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 3,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-5-3",
-          "payoutYen": 9800
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 4,
-          "firstPlaceBoat": "1",
-          "trifecta": "1-2-5",
-          "payoutYen": 1090
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 5,
           "firstPlaceBoat": null,
-          "trifecta": "2-5-3",
-          "payoutYen": 4030
+          "trifecta": null,
+          "payoutYen": null
         },
         {
           "raceNo": 6,
@@ -1394,16 +1088,211 @@
         }
       ],
       "latestKnownRaceNo": 12,
-      "recentFirstPlaceBoats": [
-        "1",
-        "1",
-        "1"
-      ],
-      "insideWinCount": 4,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
       "outsideWinCount": 0,
-      "payoutAvailableRaceCount": 5,
+      "payoutAvailableRaceCount": 0,
       "highPayoutRaceCount": 0,
-      "notes": []
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "23",
+      "venueName": "唐津",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
+    },
+    {
+      "venueCode": "24",
+      "venueName": "大村",
+      "raceCount": 12,
+      "resultAvailableRaceCount": 0,
+      "firstPlaceBoatCounts": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0
+      },
+      "firstPlaceBoatSequence": [
+        {
+          "raceNo": 1,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 2,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 3,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 4,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 5,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 6,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 7,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 8,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 9,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 10,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 11,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        },
+        {
+          "raceNo": 12,
+          "firstPlaceBoat": null,
+          "trifecta": null,
+          "payoutYen": null
+        }
+      ],
+      "latestKnownRaceNo": 12,
+      "recentFirstPlaceBoats": [],
+      "insideWinCount": 0,
+      "outsideWinCount": 0,
+      "payoutAvailableRaceCount": 0,
+      "highPayoutRaceCount": 0,
+      "notes": [
+        "No source-backed results are available for this venue.",
+        "No source-backed trifecta payout values are available for this venue."
+      ]
     }
   ],
   "sourceFiles": [
@@ -1414,11 +1303,14 @@
       "coverageStatus": "available"
     },
     {
-      "sourceName": "BOATRACE EX history 2026-12-05",
-      "sourcePath": "public/data/boatrace-ex/history/races/2026-12-05.json",
+      "sourceName": "BOATRACE EX history 2026-12-06",
+      "sourcePath": "public/data/boatrace-ex/history/races/2026-12-06.json",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     }
   ],
-  "warnings": []
+  "warnings": [
+    "No source-backed same-day result facts are available.",
+    "Payout data is not available; payout-based flow facts are disabled."
+  ]
 }
