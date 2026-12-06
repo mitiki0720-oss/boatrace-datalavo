@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "kind": "boatrace-ex-venue-evidence",
   "date": "2026-12-06",
-  "generatedAt": "2026-12-06T02:16:50.270Z",
+  "generatedAt": "2026-12-06T08:15:39.369Z",
   "sourceFiles": [
     {
       "sourceName": "boatrace-ex-history-races",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/history/races/2026-12-06.json",
-      "generatedAt": "2026-12-06T02:16:49.994Z",
+      "generatedAt": "2026-12-06T08:15:39.003Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -16,7 +16,7 @@
       "sourceName": "boatrace-ex-coverage",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/coverage/2026-12-06.json",
-      "generatedAt": "2026-12-06T02:16:49.994Z",
+      "generatedAt": "2026-12-06T08:15:39.003Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     }
@@ -36,7 +36,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "partial",
+        "exhibition": "available",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -45,55 +45,63 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 11,
+        "officialExhibitionCount": 12,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 1,
-        "payoutAvailableCount": 1,
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
         "winningTechniqueCounts": {
-          "抜き": 1
+          "抜き": 3,
+          "差し": 1,
+          "まくり差し": 1,
+          "まくり": 4,
+          "逃げ": 3
         },
         "courseWinCounts": {
-          "4": 1
+          "1": 4,
+          "2": 3,
+          "3": 2,
+          "4": 1,
+          "5": 2
         },
-        "averageTrifectaPayout": 2080,
-        "maxTrifectaPayout": 2080,
-        "highPayoutRaceCount": 0
+        "averageTrifectaPayout": 9045.83,
+        "maxTrifectaPayout": 41190,
+        "highPayoutRaceCount": 2
       },
       "exhibitionEvidence": {
-        "availableCount": 11,
-        "missingCount": 1,
+        "availableCount": 12,
+        "missingCount": 0,
         "topExhibitionTimeFrames": [
           {
-            "frame": 2,
-            "averageExhibitionTime": 6.78
+            "frame": 1,
+            "averageExhibitionTime": 6.8
           },
           {
-            "frame": 1,
-            "averageExhibitionTime": 6.79
+            "frame": 2,
+            "averageExhibitionTime": 6.8
           },
           {
             "frame": 3,
-            "averageExhibitionTime": 6.8
+            "averageExhibitionTime": 6.81
           }
         ],
         "averageExhibitionTimeByFrame": {
-          "1": 6.79,
-          "2": 6.78,
-          "3": 6.8,
-          "4": 6.84,
-          "5": 6.8,
-          "6": 6.92
+          "1": 6.8,
+          "2": 6.8,
+          "3": 6.81,
+          "4": 6.83,
+          "5": 6.81,
+          "6": 6.86
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 0,
-        "windSpeedMaxMps": 0,
-        "waveHeightAverageCm": 0,
-        "waveHeightMaxCm": 0
+        "windSpeedAverageMps": 0.67,
+        "windSpeedMaxMps": 2,
+        "waveHeightAverageCm": 0.58,
+        "waveHeightMaxCm": 1
       },
       "derivedReadiness": {
         "venueBias": {
@@ -113,10 +121,7 @@
           "reason": "Prediction signal generation is scheduled for a later phase."
         }
       },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
+      "warnings": []
     },
     {
       "date": "2026-12-06",
@@ -126,7 +131,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "partial",
+        "exhibition": "available",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -135,51 +140,61 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 4,
+        "officialExhibitionCount": 12,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 1,
-        "payoutAvailableCount": 1,
-        "winningTechniqueCounts": {},
-        "courseWinCounts": {},
-        "averageTrifectaPayout": 1680,
-        "maxTrifectaPayout": 1680,
-        "highPayoutRaceCount": 0
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
+        "winningTechniqueCounts": {
+          "逃げ": 8,
+          "抜き": 1,
+          "まくり": 2,
+          "差し": 1
+        },
+        "courseWinCounts": {
+          "1": 8,
+          "2": 1,
+          "3": 1,
+          "4": 2
+        },
+        "averageTrifectaPayout": 4819.17,
+        "maxTrifectaPayout": 18620,
+        "highPayoutRaceCount": 1
       },
       "exhibitionEvidence": {
-        "availableCount": 4,
-        "missingCount": 8,
+        "availableCount": 12,
+        "missingCount": 0,
         "topExhibitionTimeFrames": [
           {
-            "frame": 1,
-            "averageExhibitionTime": 6.61
-          },
-          {
             "frame": 2,
-            "averageExhibitionTime": 6.62
+            "averageExhibitionTime": 6.73
           },
           {
-            "frame": 6,
-            "averageExhibitionTime": 6.64
+            "frame": 3,
+            "averageExhibitionTime": 6.73
+          },
+          {
+            "frame": 1,
+            "averageExhibitionTime": 6.74
           }
         ],
         "averageExhibitionTimeByFrame": {
-          "1": 6.61,
-          "2": 6.62,
-          "3": 6.65,
-          "4": 6.7,
-          "5": 6.75,
-          "6": 6.64
+          "1": 6.74,
+          "2": 6.73,
+          "3": 6.73,
+          "4": 6.76,
+          "5": 6.76,
+          "6": 6.8
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 1,
-        "windSpeedMaxMps": 1,
-        "waveHeightAverageCm": 5,
-        "waveHeightMaxCm": 5
+        "windSpeedAverageMps": 2.83,
+        "windSpeedMaxMps": 5,
+        "waveHeightAverageCm": 6.25,
+        "waveHeightMaxCm": 10
       },
       "derivedReadiness": {
         "venueBias": {
@@ -199,10 +214,7 @@
           "reason": "Prediction signal generation is scheduled for a later phase."
         }
       },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
+      "warnings": []
     },
     {
       "date": "2026-12-06",
@@ -212,7 +224,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "missing",
+        "exhibition": "partial",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -221,31 +233,59 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 0,
+        "officialExhibitionCount": 5,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 0,
-        "payoutAvailableCount": 0,
-        "winningTechniqueCounts": {},
-        "courseWinCounts": {},
-        "averageTrifectaPayout": null,
-        "maxTrifectaPayout": null,
-        "highPayoutRaceCount": null
+        "trifectaAvailableCount": 4,
+        "payoutAvailableCount": 4,
+        "winningTechniqueCounts": {
+          "抜き": 1,
+          "まくり": 1,
+          "逃げ": 2
+        },
+        "courseWinCounts": {
+          "1": 2,
+          "3": 1,
+          "5": 1
+        },
+        "averageTrifectaPayout": 7570,
+        "maxTrifectaPayout": 17240,
+        "highPayoutRaceCount": 1
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "missingCount": 12,
-        "topExhibitionTimeFrames": [],
-        "averageExhibitionTimeByFrame": {}
+        "availableCount": 5,
+        "missingCount": 7,
+        "topExhibitionTimeFrames": [
+          {
+            "frame": 1,
+            "averageExhibitionTime": 6.76
+          },
+          {
+            "frame": 4,
+            "averageExhibitionTime": 6.77
+          },
+          {
+            "frame": 2,
+            "averageExhibitionTime": 6.8
+          }
+        ],
+        "averageExhibitionTimeByFrame": {
+          "1": 6.76,
+          "2": 6.8,
+          "3": 6.8,
+          "4": 6.77,
+          "5": 6.81,
+          "6": 6.82
+        }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": null,
-        "windSpeedMaxMps": null,
-        "waveHeightAverageCm": null,
-        "waveHeightMaxCm": null
+        "windSpeedAverageMps": 2.17,
+        "windSpeedMaxMps": 3,
+        "waveHeightAverageCm": 1,
+        "waveHeightMaxCm": 1
       },
       "derivedReadiness": {
         "venueBias": {
@@ -278,7 +318,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "partial",
+        "exhibition": "available",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -287,54 +327,61 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 4,
+        "officialExhibitionCount": 12,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 2,
-        "payoutAvailableCount": 2,
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
         "winningTechniqueCounts": {
-          "逃げ": 2
+          "逃げ": 7,
+          "差し": 1,
+          "まくり": 3,
+          "まくり差し": 1
         },
         "courseWinCounts": {
-          "1": 2
+          "1": 7,
+          "2": 1,
+          "3": 1,
+          "4": 2,
+          "5": 1
         },
-        "averageTrifectaPayout": 960,
-        "maxTrifectaPayout": 1460,
-        "highPayoutRaceCount": 0
+        "averageTrifectaPayout": 5100.83,
+        "maxTrifectaPayout": 15210,
+        "highPayoutRaceCount": 2
       },
       "exhibitionEvidence": {
-        "availableCount": 4,
-        "missingCount": 8,
+        "availableCount": 12,
+        "missingCount": 0,
         "topExhibitionTimeFrames": [
           {
             "frame": 1,
-            "averageExhibitionTime": 6.57
+            "averageExhibitionTime": 6.59
           },
           {
             "frame": 2,
-            "averageExhibitionTime": 6.57
+            "averageExhibitionTime": 6.59
           },
           {
-            "frame": 5,
-            "averageExhibitionTime": 6.57
+            "frame": 4,
+            "averageExhibitionTime": 6.59
           }
         ],
         "averageExhibitionTimeByFrame": {
-          "1": 6.57,
-          "2": 6.57,
+          "1": 6.59,
+          "2": 6.59,
           "3": 6.6,
-          "4": 6.58,
-          "5": 6.57,
-          "6": 6.63
+          "4": 6.59,
+          "5": 6.6,
+          "6": 6.61
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 2,
+        "windSpeedAverageMps": 1.33,
         "windSpeedMaxMps": 2,
-        "waveHeightAverageCm": 1,
+        "waveHeightAverageCm": 0.33,
         "waveHeightMaxCm": 1
       },
       "derivedReadiness": {
@@ -355,10 +402,7 @@
           "reason": "Prediction signal generation is scheduled for a later phase."
         }
       },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
+      "warnings": []
     },
     {
       "date": "2026-12-06",
@@ -368,7 +412,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "partial",
+        "exhibition": "available",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -377,58 +421,60 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 9,
+        "officialExhibitionCount": 12,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 6,
-        "payoutAvailableCount": 6,
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
         "winningTechniqueCounts": {
-          "逃げ": 3,
-          "まくり": 1,
-          "まくり差し": 1
+          "逃げ": 6,
+          "まくり": 4,
+          "まくり差し": 2
         },
         "courseWinCounts": {
-          "1": 3,
-          "3": 1,
+          "1": 6,
+          "2": 1,
+          "3": 2,
+          "4": 2,
           "5": 1
         },
-        "averageTrifectaPayout": 1946.67,
-        "maxTrifectaPayout": 5290,
-        "highPayoutRaceCount": 0
+        "averageTrifectaPayout": 3120.83,
+        "maxTrifectaPayout": 10680,
+        "highPayoutRaceCount": 1
       },
       "exhibitionEvidence": {
-        "availableCount": 9,
-        "missingCount": 3,
+        "availableCount": 12,
+        "missingCount": 0,
         "topExhibitionTimeFrames": [
-          {
-            "frame": 5,
-            "averageExhibitionTime": 6.72
-          },
           {
             "frame": 1,
             "averageExhibitionTime": 6.73
           },
           {
-            "frame": 3,
+            "frame": 2,
             "averageExhibitionTime": 6.73
+          },
+          {
+            "frame": 5,
+            "averageExhibitionTime": 6.75
           }
         ],
         "averageExhibitionTimeByFrame": {
           "1": 6.73,
-          "2": 6.75,
-          "3": 6.73,
-          "4": 6.74,
-          "5": 6.72,
-          "6": 6.74
+          "2": 6.73,
+          "3": 6.76,
+          "4": 6.76,
+          "5": 6.75,
+          "6": 6.75
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 3,
+        "windSpeedAverageMps": 2.92,
         "windSpeedMaxMps": 6,
-        "waveHeightAverageCm": 3,
+        "waveHeightAverageCm": 2.92,
         "waveHeightMaxCm": 6
       },
       "derivedReadiness": {
@@ -449,10 +495,7 @@
           "reason": "Prediction signal generation is scheduled for a later phase."
         }
       },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
+      "warnings": []
     },
     {
       "date": "2026-12-06",
@@ -476,17 +519,24 @@
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 2,
-        "payoutAvailableCount": 2,
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
         "winningTechniqueCounts": {
-          "逃げ": 1
+          "逃げ": 6,
+          "まくり差し": 2,
+          "まくり": 1,
+          "抜き": 2,
+          "差し": 1
         },
         "courseWinCounts": {
-          "1": 1
+          "1": 7,
+          "3": 2,
+          "4": 2,
+          "6": 1
         },
-        "averageTrifectaPayout": 1570,
-        "maxTrifectaPayout": 1670,
-        "highPayoutRaceCount": 0
+        "averageTrifectaPayout": 6015,
+        "maxTrifectaPayout": 30760,
+        "highPayoutRaceCount": 2
       },
       "exhibitionEvidence": {
         "availableCount": 12,
@@ -494,32 +544,32 @@
         "topExhibitionTimeFrames": [
           {
             "frame": 1,
-            "averageExhibitionTime": 6.58
+            "averageExhibitionTime": 6.64
           },
           {
             "frame": 2,
-            "averageExhibitionTime": 6.62
+            "averageExhibitionTime": 6.65
           },
           {
             "frame": 4,
-            "averageExhibitionTime": 6.64
+            "averageExhibitionTime": 6.66
           }
         ],
         "averageExhibitionTimeByFrame": {
-          "1": 6.58,
-          "2": 6.62,
-          "3": 6.66,
-          "4": 6.64,
-          "5": 6.65,
-          "6": 6.67
+          "1": 6.64,
+          "2": 6.65,
+          "3": 6.67,
+          "4": 6.66,
+          "5": 6.66,
+          "6": 6.68
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 1.08,
-        "windSpeedMaxMps": 2,
-        "waveHeightAverageCm": 1.08,
-        "waveHeightMaxCm": 2
+        "windSpeedAverageMps": 2.08,
+        "windSpeedMaxMps": 4,
+        "waveHeightAverageCm": 2.08,
+        "waveHeightMaxCm": 5
       },
       "derivedReadiness": {
         "venueBias": {
@@ -539,9 +589,7 @@
           "reason": "Prediction signal generation is scheduled for a later phase."
         }
       },
-      "warnings": [
-        "officialResult is not complete for all races"
-      ]
+      "warnings": []
     },
     {
       "date": "2026-12-06",
@@ -551,7 +599,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "partial",
+        "exhibition": "available",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -560,60 +608,62 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 7,
+        "officialExhibitionCount": 12,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 6,
-        "payoutAvailableCount": 6,
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
         "winningTechniqueCounts": {
-          "まくり差し": 2,
-          "逃げ": 2,
-          "まくり": 1,
-          "差し": 1
+          "まくり差し": 3,
+          "逃げ": 5,
+          "まくり": 2,
+          "差し": 1,
+          "抜き": 1
         },
         "courseWinCounts": {
-          "1": 2,
+          "1": 5,
+          "2": 2,
           "3": 2,
-          "5": 1,
+          "5": 2,
           "6": 1
         },
-        "averageTrifectaPayout": 12803.33,
-        "maxTrifectaPayout": 46290,
-        "highPayoutRaceCount": 2
+        "averageTrifectaPayout": 16981.67,
+        "maxTrifectaPayout": 62620,
+        "highPayoutRaceCount": 4
       },
       "exhibitionEvidence": {
-        "availableCount": 7,
-        "missingCount": 5,
+        "availableCount": 12,
+        "missingCount": 0,
         "topExhibitionTimeFrames": [
           {
             "frame": 1,
-            "averageExhibitionTime": 6.83
+            "averageExhibitionTime": 6.82
           },
           {
             "frame": 2,
-            "averageExhibitionTime": 6.84
+            "averageExhibitionTime": 6.85
           },
           {
-            "frame": 4,
-            "averageExhibitionTime": 6.87
+            "frame": 3,
+            "averageExhibitionTime": 6.88
           }
         ],
         "averageExhibitionTimeByFrame": {
-          "1": 6.83,
-          "2": 6.84,
+          "1": 6.82,
+          "2": 6.85,
           "3": 6.88,
-          "4": 6.87,
-          "5": 6.88,
+          "4": 6.88,
+          "5": 6.89,
           "6": 6.89
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 2.17,
+        "windSpeedAverageMps": 1.67,
         "windSpeedMaxMps": 3,
-        "waveHeightAverageCm": 2.17,
+        "waveHeightAverageCm": 1.92,
         "waveHeightMaxCm": 3
       },
       "derivedReadiness": {
@@ -634,10 +684,7 @@
           "reason": "Prediction signal generation is scheduled for a later phase."
         }
       },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
+      "warnings": []
     },
     {
       "date": "2026-12-06",
@@ -647,7 +694,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "missing",
+        "exhibition": "partial",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -656,31 +703,59 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 0,
+        "officialExhibitionCount": 6,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 0,
-        "payoutAvailableCount": 0,
-        "winningTechniqueCounts": {},
-        "courseWinCounts": {},
-        "averageTrifectaPayout": null,
-        "maxTrifectaPayout": null,
-        "highPayoutRaceCount": null
+        "trifectaAvailableCount": 5,
+        "payoutAvailableCount": 5,
+        "winningTechniqueCounts": {
+          "逃げ": 2,
+          "差し": 1,
+          "まくり差し": 1
+        },
+        "courseWinCounts": {
+          "1": 2,
+          "2": 1,
+          "5": 1
+        },
+        "averageTrifectaPayout": 5112,
+        "maxTrifectaPayout": 11010,
+        "highPayoutRaceCount": 1
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "missingCount": 12,
-        "topExhibitionTimeFrames": [],
-        "averageExhibitionTimeByFrame": {}
+        "availableCount": 6,
+        "missingCount": 6,
+        "topExhibitionTimeFrames": [
+          {
+            "frame": 4,
+            "averageExhibitionTime": 6.8
+          },
+          {
+            "frame": 5,
+            "averageExhibitionTime": 6.81
+          },
+          {
+            "frame": 3,
+            "averageExhibitionTime": 6.82
+          }
+        ],
+        "averageExhibitionTimeByFrame": {
+          "1": 6.84,
+          "2": 6.86,
+          "3": 6.82,
+          "4": 6.8,
+          "5": 6.81,
+          "6": 6.89
+        }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 0,
-        "windSpeedMaxMps": 0,
-        "waveHeightAverageCm": null,
-        "waveHeightMaxCm": null
+        "windSpeedAverageMps": 0.08,
+        "windSpeedMaxMps": 1,
+        "waveHeightAverageCm": 0.08,
+        "waveHeightMaxCm": 1
       },
       "derivedReadiness": {
         "venueBias": {
@@ -713,7 +788,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "partial",
+        "exhibition": "available",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -722,28 +797,32 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 6,
+        "officialExhibitionCount": 12,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 2,
-        "payoutAvailableCount": 2,
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
         "winningTechniqueCounts": {
-          "逃げ": 1,
-          "抜き": 1
+          "逃げ": 7,
+          "抜き": 2,
+          "まくり差し": 2,
+          "まくり": 1
         },
         "courseWinCounts": {
-          "1": 1,
-          "4": 1
+          "1": 7,
+          "3": 3,
+          "4": 1,
+          "5": 1
         },
-        "averageTrifectaPayout": 2340,
-        "maxTrifectaPayout": 4030,
+        "averageTrifectaPayout": 2831.67,
+        "maxTrifectaPayout": 6930,
         "highPayoutRaceCount": 0
       },
       "exhibitionEvidence": {
-        "availableCount": 6,
-        "missingCount": 6,
+        "availableCount": 12,
+        "missingCount": 0,
         "topExhibitionTimeFrames": [
           {
             "frame": 1,
@@ -763,287 +842,13 @@
           "2": 6.77,
           "3": 6.75,
           "4": 6.76,
-          "5": 6.77,
-          "6": 6.76
+          "5": 6.79,
+          "6": 6.77
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 0.92,
-        "windSpeedMaxMps": 1,
-        "waveHeightAverageCm": 1,
-        "waveHeightMaxCm": 1
-      },
-      "derivedReadiness": {
-        "venueBias": {
-          "status": "insufficient-history",
-          "reason": "Only 1 history day is available. Venue bias scoring requires accumulated multi-day evidence."
-        },
-        "roughIndex": {
-          "status": "insufficient-history",
-          "reason": "Roughness scoring is pending until payout/result history accumulates."
-        },
-        "todayFlow": {
-          "status": "insufficient-history",
-          "reason": "Today flow requires same-day sequence rules and more validated result coverage."
-        },
-        "predictionSignals": {
-          "status": "pending",
-          "reason": "Prediction signal generation is scheduled for a later phase."
-        }
-      },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
-    },
-    {
-      "date": "2026-12-06",
-      "venueCode": "18",
-      "venueName": "徳山",
-      "raceCount": 12,
-      "coverage": {
-        "race": "available",
-        "result": "available",
-        "exhibition": "partial",
-        "weather": "available",
-        "motor": "available",
-        "boat": "available",
-        "racer": "available"
-      },
-      "availability": {
-        "officialRaceCount": 12,
-        "officialResultCount": 12,
-        "officialExhibitionCount": 3,
-        "weatherCount": 12
-      },
-      "resultEvidence": {
-        "resultAvailableCount": 12,
-        "trifectaAvailableCount": 2,
-        "payoutAvailableCount": 2,
-        "winningTechniqueCounts": {
-          "まくり差し": 1
-        },
-        "courseWinCounts": {
-          "4": 1
-        },
-        "averageTrifectaPayout": 49480,
-        "maxTrifectaPayout": 97500,
-        "highPayoutRaceCount": 1
-      },
-      "exhibitionEvidence": {
-        "availableCount": 3,
-        "missingCount": 9,
-        "topExhibitionTimeFrames": [
-          {
-            "frame": 1,
-            "averageExhibitionTime": 6.87
-          },
-          {
-            "frame": 6,
-            "averageExhibitionTime": 6.89
-          },
-          {
-            "frame": 3,
-            "averageExhibitionTime": 6.9
-          }
-        ],
-        "averageExhibitionTimeByFrame": {
-          "1": 6.87,
-          "2": 6.91,
-          "3": 6.9,
-          "4": 6.91,
-          "5": 6.92,
-          "6": 6.89
-        }
-      },
-      "weatherEvidence": {
-        "availableCount": 12,
-        "windSpeedAverageMps": 1,
-        "windSpeedMaxMps": 1,
-        "waveHeightAverageCm": 1,
-        "waveHeightMaxCm": 1
-      },
-      "derivedReadiness": {
-        "venueBias": {
-          "status": "insufficient-history",
-          "reason": "Only 1 history day is available. Venue bias scoring requires accumulated multi-day evidence."
-        },
-        "roughIndex": {
-          "status": "insufficient-history",
-          "reason": "Roughness scoring is pending until payout/result history accumulates."
-        },
-        "todayFlow": {
-          "status": "insufficient-history",
-          "reason": "Today flow requires same-day sequence rules and more validated result coverage."
-        },
-        "predictionSignals": {
-          "status": "pending",
-          "reason": "Prediction signal generation is scheduled for a later phase."
-        }
-      },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
-    },
-    {
-      "date": "2026-12-06",
-      "venueCode": "22",
-      "venueName": "福岡",
-      "raceCount": 12,
-      "coverage": {
-        "race": "available",
-        "result": "available",
-        "exhibition": "partial",
-        "weather": "available",
-        "motor": "available",
-        "boat": "available",
-        "racer": "available"
-      },
-      "availability": {
-        "officialRaceCount": 12,
-        "officialResultCount": 12,
-        "officialExhibitionCount": 3,
-        "weatherCount": 12
-      },
-      "resultEvidence": {
-        "resultAvailableCount": 12,
-        "trifectaAvailableCount": 1,
-        "payoutAvailableCount": 1,
-        "winningTechniqueCounts": {
-          "抜き": 1
-        },
-        "courseWinCounts": {
-          "6": 1
-        },
-        "averageTrifectaPayout": 30420,
-        "maxTrifectaPayout": 30420,
-        "highPayoutRaceCount": 1
-      },
-      "exhibitionEvidence": {
-        "availableCount": 3,
-        "missingCount": 9,
-        "topExhibitionTimeFrames": [
-          {
-            "frame": 6,
-            "averageExhibitionTime": 6.81
-          },
-          {
-            "frame": 3,
-            "averageExhibitionTime": 6.82
-          },
-          {
-            "frame": 1,
-            "averageExhibitionTime": 6.87
-          }
-        ],
-        "averageExhibitionTimeByFrame": {
-          "1": 6.87,
-          "2": 6.87,
-          "3": 6.82,
-          "4": 6.9,
-          "5": 6.87,
-          "6": 6.81
-        }
-      },
-      "weatherEvidence": {
-        "availableCount": 12,
-        "windSpeedAverageMps": 1,
-        "windSpeedMaxMps": 1,
-        "waveHeightAverageCm": 2,
-        "waveHeightMaxCm": 2
-      },
-      "derivedReadiness": {
-        "venueBias": {
-          "status": "insufficient-history",
-          "reason": "Only 1 history day is available. Venue bias scoring requires accumulated multi-day evidence."
-        },
-        "roughIndex": {
-          "status": "insufficient-history",
-          "reason": "Roughness scoring is pending until payout/result history accumulates."
-        },
-        "todayFlow": {
-          "status": "insufficient-history",
-          "reason": "Today flow requires same-day sequence rules and more validated result coverage."
-        },
-        "predictionSignals": {
-          "status": "pending",
-          "reason": "Prediction signal generation is scheduled for a later phase."
-        }
-      },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
-    },
-    {
-      "date": "2026-12-06",
-      "venueCode": "23",
-      "venueName": "唐津",
-      "raceCount": 12,
-      "coverage": {
-        "race": "available",
-        "result": "available",
-        "exhibition": "partial",
-        "weather": "available",
-        "motor": "available",
-        "boat": "available",
-        "racer": "available"
-      },
-      "availability": {
-        "officialRaceCount": 12,
-        "officialResultCount": 12,
-        "officialExhibitionCount": 7,
-        "weatherCount": 12
-      },
-      "resultEvidence": {
-        "resultAvailableCount": 12,
-        "trifectaAvailableCount": 5,
-        "payoutAvailableCount": 5,
-        "winningTechniqueCounts": {
-          "逃げ": 3,
-          "まくり": 1,
-          "差し": 1
-        },
-        "courseWinCounts": {
-          "1": 3,
-          "2": 1,
-          "3": 1
-        },
-        "averageTrifectaPayout": 2434,
-        "maxTrifectaPayout": 8840,
-        "highPayoutRaceCount": 0
-      },
-      "exhibitionEvidence": {
-        "availableCount": 7,
-        "missingCount": 5,
-        "topExhibitionTimeFrames": [
-          {
-            "frame": 1,
-            "averageExhibitionTime": 6.76
-          },
-          {
-            "frame": 4,
-            "averageExhibitionTime": 6.81
-          },
-          {
-            "frame": 5,
-            "averageExhibitionTime": 6.81
-          }
-        ],
-        "averageExhibitionTimeByFrame": {
-          "1": 6.76,
-          "2": 6.82,
-          "3": 6.82,
-          "4": 6.81,
-          "5": 6.81,
-          "6": 6.86
-        }
-      },
-      "weatherEvidence": {
-        "availableCount": 12,
-        "windSpeedAverageMps": 0.92,
+        "windSpeedAverageMps": 0.67,
         "windSpeedMaxMps": 2,
         "waveHeightAverageCm": 1.08,
         "waveHeightMaxCm": 2
@@ -1066,10 +871,286 @@
           "reason": "Prediction signal generation is scheduled for a later phase."
         }
       },
-      "warnings": [
-        "officialExhibition is not complete for all races",
-        "officialResult is not complete for all races"
-      ]
+      "warnings": []
+    },
+    {
+      "date": "2026-12-06",
+      "venueCode": "18",
+      "venueName": "徳山",
+      "raceCount": 12,
+      "coverage": {
+        "race": "available",
+        "result": "available",
+        "exhibition": "available",
+        "weather": "available",
+        "motor": "available",
+        "boat": "available",
+        "racer": "available"
+      },
+      "availability": {
+        "officialRaceCount": 12,
+        "officialResultCount": 12,
+        "officialExhibitionCount": 12,
+        "weatherCount": 12
+      },
+      "resultEvidence": {
+        "resultAvailableCount": 12,
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
+        "winningTechniqueCounts": {
+          "まくり差し": 2,
+          "抜き": 2,
+          "逃げ": 6,
+          "差し": 1,
+          "まくり": 1
+        },
+        "courseWinCounts": {
+          "1": 7,
+          "2": 2,
+          "4": 2,
+          "5": 1
+        },
+        "averageTrifectaPayout": 21823.33,
+        "maxTrifectaPayout": 138840,
+        "highPayoutRaceCount": 3
+      },
+      "exhibitionEvidence": {
+        "availableCount": 12,
+        "missingCount": 0,
+        "topExhibitionTimeFrames": [
+          {
+            "frame": 1,
+            "averageExhibitionTime": 6.87
+          },
+          {
+            "frame": 2,
+            "averageExhibitionTime": 6.9
+          },
+          {
+            "frame": 3,
+            "averageExhibitionTime": 6.9
+          }
+        ],
+        "averageExhibitionTimeByFrame": {
+          "1": 6.87,
+          "2": 6.9,
+          "3": 6.9,
+          "4": 6.9,
+          "5": 6.91,
+          "6": 6.91
+        }
+      },
+      "weatherEvidence": {
+        "availableCount": 12,
+        "windSpeedAverageMps": 1.08,
+        "windSpeedMaxMps": 2,
+        "waveHeightAverageCm": 1.08,
+        "waveHeightMaxCm": 2
+      },
+      "derivedReadiness": {
+        "venueBias": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Venue bias scoring requires accumulated multi-day evidence."
+        },
+        "roughIndex": {
+          "status": "insufficient-history",
+          "reason": "Roughness scoring is pending until payout/result history accumulates."
+        },
+        "todayFlow": {
+          "status": "insufficient-history",
+          "reason": "Today flow requires same-day sequence rules and more validated result coverage."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "date": "2026-12-06",
+      "venueCode": "22",
+      "venueName": "福岡",
+      "raceCount": 12,
+      "coverage": {
+        "race": "available",
+        "result": "available",
+        "exhibition": "available",
+        "weather": "available",
+        "motor": "available",
+        "boat": "available",
+        "racer": "available"
+      },
+      "availability": {
+        "officialRaceCount": 12,
+        "officialResultCount": 12,
+        "officialExhibitionCount": 12,
+        "weatherCount": 12
+      },
+      "resultEvidence": {
+        "resultAvailableCount": 12,
+        "trifectaAvailableCount": 11,
+        "payoutAvailableCount": 11,
+        "winningTechniqueCounts": {
+          "抜き": 2,
+          "逃げ": 7,
+          "まくり差し": 1,
+          "恵まれ": 1
+        },
+        "courseWinCounts": {
+          "1": 8,
+          "2": 1,
+          "3": 1,
+          "5": 1,
+          "6": 1
+        },
+        "averageTrifectaPayout": 6787.27,
+        "maxTrifectaPayout": 30420,
+        "highPayoutRaceCount": 3
+      },
+      "exhibitionEvidence": {
+        "availableCount": 12,
+        "missingCount": 0,
+        "topExhibitionTimeFrames": [
+          {
+            "frame": 1,
+            "averageExhibitionTime": 6.86
+          },
+          {
+            "frame": 6,
+            "averageExhibitionTime": 6.86
+          },
+          {
+            "frame": 4,
+            "averageExhibitionTime": 6.87
+          }
+        ],
+        "averageExhibitionTimeByFrame": {
+          "1": 6.86,
+          "2": 6.88,
+          "3": 6.88,
+          "4": 6.87,
+          "5": 6.89,
+          "6": 6.86
+        }
+      },
+      "weatherEvidence": {
+        "availableCount": 12,
+        "windSpeedAverageMps": 1.36,
+        "windSpeedMaxMps": 3,
+        "waveHeightAverageCm": 2.09,
+        "waveHeightMaxCm": 3
+      },
+      "derivedReadiness": {
+        "venueBias": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Venue bias scoring requires accumulated multi-day evidence."
+        },
+        "roughIndex": {
+          "status": "insufficient-history",
+          "reason": "Roughness scoring is pending until payout/result history accumulates."
+        },
+        "todayFlow": {
+          "status": "insufficient-history",
+          "reason": "Today flow requires same-day sequence rules and more validated result coverage."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
+    },
+    {
+      "date": "2026-12-06",
+      "venueCode": "23",
+      "venueName": "唐津",
+      "raceCount": 12,
+      "coverage": {
+        "race": "available",
+        "result": "available",
+        "exhibition": "available",
+        "weather": "available",
+        "motor": "available",
+        "boat": "available",
+        "racer": "available"
+      },
+      "availability": {
+        "officialRaceCount": 12,
+        "officialResultCount": 12,
+        "officialExhibitionCount": 12,
+        "weatherCount": 12
+      },
+      "resultEvidence": {
+        "resultAvailableCount": 12,
+        "trifectaAvailableCount": 12,
+        "payoutAvailableCount": 12,
+        "winningTechniqueCounts": {
+          "逃げ": 7,
+          "まくり": 2,
+          "差し": 3
+        },
+        "courseWinCounts": {
+          "1": 7,
+          "2": 2,
+          "3": 3
+        },
+        "averageTrifectaPayout": 6141.67,
+        "maxTrifectaPayout": 43290,
+        "highPayoutRaceCount": 1
+      },
+      "exhibitionEvidence": {
+        "availableCount": 12,
+        "missingCount": 0,
+        "topExhibitionTimeFrames": [
+          {
+            "frame": 1,
+            "averageExhibitionTime": 6.78
+          },
+          {
+            "frame": 4,
+            "averageExhibitionTime": 6.81
+          },
+          {
+            "frame": 5,
+            "averageExhibitionTime": 6.81
+          }
+        ],
+        "averageExhibitionTimeByFrame": {
+          "1": 6.78,
+          "2": 6.82,
+          "3": 6.82,
+          "4": 6.81,
+          "5": 6.81,
+          "6": 6.85
+        }
+      },
+      "weatherEvidence": {
+        "availableCount": 12,
+        "windSpeedAverageMps": 1.33,
+        "windSpeedMaxMps": 4,
+        "waveHeightAverageCm": 1.67,
+        "waveHeightMaxCm": 4
+      },
+      "derivedReadiness": {
+        "venueBias": {
+          "status": "insufficient-history",
+          "reason": "Only 1 history day is available. Venue bias scoring requires accumulated multi-day evidence."
+        },
+        "roughIndex": {
+          "status": "insufficient-history",
+          "reason": "Roughness scoring is pending until payout/result history accumulates."
+        },
+        "todayFlow": {
+          "status": "insufficient-history",
+          "reason": "Today flow requires same-day sequence rules and more validated result coverage."
+        },
+        "predictionSignals": {
+          "status": "pending",
+          "reason": "Prediction signal generation is scheduled for a later phase."
+        }
+      },
+      "warnings": []
     },
     {
       "date": "2026-12-06",
@@ -1079,7 +1160,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "missing",
+        "exhibition": "partial",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -1088,31 +1169,57 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 0,
+        "officialExhibitionCount": 6,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 0,
-        "payoutAvailableCount": 0,
-        "winningTechniqueCounts": {},
-        "courseWinCounts": {},
-        "averageTrifectaPayout": null,
-        "maxTrifectaPayout": null,
-        "highPayoutRaceCount": null
+        "trifectaAvailableCount": 4,
+        "payoutAvailableCount": 4,
+        "winningTechniqueCounts": {
+          "差し": 3,
+          "逃げ": 1
+        },
+        "courseWinCounts": {
+          "1": 1,
+          "2": 3
+        },
+        "averageTrifectaPayout": 2082.5,
+        "maxTrifectaPayout": 3390,
+        "highPayoutRaceCount": 0
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "missingCount": 12,
-        "topExhibitionTimeFrames": [],
-        "averageExhibitionTimeByFrame": {}
+        "availableCount": 6,
+        "missingCount": 6,
+        "topExhibitionTimeFrames": [
+          {
+            "frame": 1,
+            "averageExhibitionTime": 7.11
+          },
+          {
+            "frame": 2,
+            "averageExhibitionTime": 7.12
+          },
+          {
+            "frame": 3,
+            "averageExhibitionTime": 7.12
+          }
+        ],
+        "averageExhibitionTimeByFrame": {
+          "1": 7.11,
+          "2": 7.12,
+          "3": 7.12,
+          "4": 7.14,
+          "5": 7.17,
+          "6": 7.18
+        }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": null,
-        "windSpeedMaxMps": null,
-        "waveHeightAverageCm": null,
-        "waveHeightMaxCm": null
+        "windSpeedAverageMps": 6,
+        "windSpeedMaxMps": 6,
+        "waveHeightAverageCm": 5,
+        "waveHeightMaxCm": 5
       },
       "derivedReadiness": {
         "venueBias": {
