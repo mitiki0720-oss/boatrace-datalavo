@@ -56,7 +56,7 @@ import {
 } from "../lib/boatPredictionGptCopyExContext";
 import {
 	applyBoatPredictionGptCopyTimeLabel,
-	buildBoatPredictionGptBettingInstruction,
+	buildBoatPredictionGptCopyRangeInstruction,
 	buildBoatPredictionGptOutputFormatContract,
 	getBoatPredictionRaceTimeLabel,
 	getBoatPredictionRangeTimeKind,
@@ -1623,6 +1623,12 @@ const buildPracticeFallbackRaceKey = (params: {
 		const rangeTimeKind = getBoatPredictionRangeTimeKind(venueTimeKind, selectedRaces);
 		const rangePurposeLabel = getBoatPredictionRangePurposeLabel(rangeTimeKind, raceRangeLabel);
 		const materialText = [
+			buildBoatPredictionGptCopyRangeInstruction({
+				date: activePredictionDate,
+				venueName: selectedVenue.venueName,
+				raceNumbers: expectedRaceNumbers,
+			}),
+			"",
 			"【GPT素材ヘッダー】",
 			buildBoatPredictionGptCopyHeader({
 				feed: todayFeed,
@@ -1634,8 +1640,6 @@ const buildPracticeFallbackRaceKey = (params: {
 				rangeTimeKind,
 				exContext: gptCopyExContext,
 			}),
-			"",
-			buildBoatPredictionGptBettingInstruction(),
 			"",
 			buildBoatPredictionGptOutputFormatContract({
 				date: activePredictionDate,
@@ -1921,6 +1925,12 @@ const buildPracticeFallbackRaceKey = (params: {
 			venueFeatureInsights,
 		});
 		const materialText = [
+			buildBoatPredictionGptCopyRangeInstruction({
+				date: activePredictionDate,
+				venueName: selectedVenue.venueName,
+				raceNumbers: expectedRaceNumbers,
+			}),
+			"",
 			"【GPT素材ヘッダー】",
 			buildBoatPredictionGptCopyHeader({
 				feed: todayFeed,
@@ -1932,8 +1942,6 @@ const buildPracticeFallbackRaceKey = (params: {
 				rangeTimeKind,
 				exContext: gptCopyExContext,
 			}),
-			"",
-			buildBoatPredictionGptBettingInstruction(),
 			"",
 			buildBoatPredictionGptOutputFormatContract({
 				date: activePredictionDate,

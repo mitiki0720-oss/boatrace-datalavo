@@ -116,6 +116,29 @@ export const getBoatPredictionRangePurposeLabel = (
 	return `${prefix}/${rangeLabel}`;
 };
 
+export const BOAT_PREDICTION_CURRENT_DATABASE_URL =
+	"https://docs.google.com/spreadsheets/d/14EKyTzfBDLcWWY4DeCyxl7u7HPD-EqPvk8JW8vJ_h2U/edit";
+
+export const buildBoatPredictionGptCopyRangeInstruction = ({
+	date,
+	venueName,
+	raceNumbers,
+}: {
+	date: string;
+	venueName: string;
+	raceNumbers: readonly number[];
+}): string => [
+	"【競艇予想依頼｜COPY RANGE｜ルール v3.0】",
+	`対象日: ${date}／対象会場: ${venueName}／対象R: ${raceNumbers.map((raceNo) => `${raceNo}R`).join("・")}`,
+	"情報源「競艇予想プロジェクト｜情報源登録ルール v3.0」を必ず読み、以下の素材と添付を全件確認。現行DBのみ読み取り専用で参照：",
+	BOAT_PREDICTION_CURRENT_DATABASE_URL,
+	"15 A165:E179→A100:K126の対象会場→09/42（会場・改善）、46/47/51（6選手・登録番号）、52/53（機力・ST）、49/50（品質・時点）、25（10点QA）。会場別累積summary・会場特徴ノート・Venue Official Extras・MY ANALYSIS LOGの原資料も確認。未取得は明記し、旧WebのEX/Monthlyは現行DBの代替にしない。",
+	"同日同会場同Rの公式出走・欠場・展示・進入・水面・オッズを照合し、平均ST・選手格・機力・当地・相手関係を総合評価。艇番とコースを分離し、攻め役・内残り・直外追走・最外・道中、穴ABC・危険人気ABC、2/3着接続を検討。展示未取得は事前予想。締切後/結果後は参考/再現と明記し、対象Rの結果・本番ST・確定払戻・結果気象・未来情報は予想入力禁止。",
+	"対象Rを順番どおり各1個の独立したtextコードブロックで全件出力。通常Rは01～10の3連単のみ、厚め2／本線3／中穴3／大穴2、重複なし、1点100円の名目検証。既存の出力フォーマット契約に従い全6艇、根拠、source/JST、DATA_QUALITY_NOTEを省略しない。欠落・中止・判定不能Rは保留と明示し、捏造しない。前置き・総括不要。DB書込・結果照合・保存予想改変禁止。",
+	"",
+	"保留Rは同じヘッダー・date / venue / race・セクション名を残し、purchasePoints: 保留、investmentYen: 未確定、【買い目】は保留理由のみ（買い目行なし）としてください。通常Rの10点書式を保留Rへ適用しないでください。",
+].join("\n");
+
 export const buildBoatPredictionGptBettingInstruction = (): string => [
 	"【GPTへの賭け方指示】",
 	"買い目は3連単10点。",
