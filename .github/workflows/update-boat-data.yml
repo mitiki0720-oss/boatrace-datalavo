@@ -123,6 +123,9 @@ jobs:
 
           source scripts/boatTodayPublicationGuard.sh
           boat_publication_guard --phase start --target-date "$RESOLVED_TARGET_DATE" --plan "$RUNNER_TEMP/boat-publication.json"
+          if [ "$MODE" = "results" ]; then
+            node scripts/ensureBoatResultsInputs.mjs --target-date "$RESOLVED_TARGET_DATE" --target-session "${{ inputs.targetSession || 'auto' }}"
+          fi
           node scripts/updateBoatData.mjs "${ARGS[@]}"
           boat_publication_guard --phase check --plan "$RUNNER_TEMP/boat-publication.json"
           echo "target_date=$RESOLVED_TARGET_DATE" >> "$GITHUB_OUTPUT"
