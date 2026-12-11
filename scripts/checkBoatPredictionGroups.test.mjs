@@ -325,3 +325,42 @@ for (const [changed, legacyKey] of [[false, false], [true, false], [false, true]
     if (!changed) assert.equal(exported.records[0].sourceRecordSavedAt, old.savedAt);
   });
 }
+
+// G-7-A-6: two preview patterns from the screenshots, reconstructed as test data.
+const screenshotPatterns = [
+  ["1-3-4", "1-4-3", "1-2-3", "1-3-2", "1-4-5", "4-1-3", "3-1-4", "1-5-4", "4-5-1", "4-5-6"],
+  ["3-2-4", "2-3-4", "3-4-2", "2-4-3", "3-2-1", "4-3-2", "3-4-1", "2-3-5", "4-2-5", "4-1-6"],
+];
+const previewGroupCounts = html => Object.fromEntries(Object.keys(expected).map(g => [g, (html.match(new RegExp(">" + g + "<", "g")) ?? []).length]));
+for (const [n, pattern] of screenshotPatterns.entries()) {
+  for (const headingStyle of [false, true]) {
+    test("A6: mixed new/old preview pattern " + n + ", heading=" + headingStyle, () => {
+      const raw = headingStyle
+        ? ["【買い目】", ...["厚め","本線","中穴","大穴"].flatMap((g, j) => {
+            const rows = pattern.flatMap((c,i) => labels[i] === g ? [String(i+1).padStart(2,"0") + " " + c] : []);
+            return ["3連単（" + g + rows.length + "点）", ...rows];
+          }), "【設計メモ】", "synthetic"].join("\n")
+        : ["【買い目】", ...pattern.map((c,i) => String(i+1).padStart(2,"0") + " | 3連単 | " + c + " | " + labels[i]), "【設計メモ】", "synthetic"].join("\n");
+      const parsed = bets.parseBoatBets(raw);
+      assert.equal(parsed.parseStatus, "ready");
+      const newTickets = parser.parseBoatPredictionTickets(raw);
+      assert.deepEqual(countGroups(newTickets), expected);
+      const oldTickets = newTickets.map(t => ({ ...t, group: ["中穴","大穴"].includes(t.group) ? "穴狙い" : t.group }));
+      const oldBets = parsed.bets.map((b,i) => ({ ...b, label: i >= 5 ? (headingStyle ? "3連単（穴狙い5点）" : "穴狙い") : b.label }));
+      const before = JSON.stringify([oldTickets, oldBets]);
+      const fixed = parser.resolveLegacyPredictionTicketGroups(oldTickets, parsed);
+      const fixedBets = parser.resolveLegacyPredictionBetGroups(oldBets, parsed);
+      assert.deepEqual(countGroups(fixed), expected);
+      assert.deepEqual(fixed.map(t => t.combination), pattern);
+      assert.deepEqual(fixedBets.slice(5).map(b => b.label), labels.slice(5));
+      assert.deepEqual(previewGroupCounts(renderToStaticMarkup(React.createElement(Preview, { tickets: fixed }))), expected);
+      assert.deepEqual(previewGroupCounts(renderToStaticMarkup(React.createElement(Preview, { tickets: newTickets }))), expected);
+      assert.equal(JSON.stringify([oldTickets,oldBets]), before);
+    });
+  }
+}
+test("A6: ambiguous legacy source heading cannot invent a group", () => {
+  const old = legacyFixtureRecord(), source = bets.parseBoatBets(old.predictionText);
+  source.bets = source.bets.map((b,i) => i >= 5 ? { ...b, label: "3連単（中穴・大穴5点）" } : b);
+  assert.deepEqual(parser.resolveLegacyPredictionTicketGroups(old.tickets, source), old.tickets);
+});
