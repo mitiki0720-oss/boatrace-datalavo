@@ -1,14 +1,14 @@
 {
   "schemaVersion": "boat-ex-historical-race-analysis-v1",
   "kind": "boatrace-ex-historical-race-analysis-date",
-  "generatedAt": "2026-12-11T07:40:15.090Z",
+  "generatedAt": "2026-12-11T10:57:18.343Z",
   "date": "2026-12-11",
   "summary": {
     "raceCount": 156,
     "venueCount": 13,
-    "resultAvailableRaceCount": 129,
-    "payoutAvailableRaceCount": 129,
-    "exhibitionAvailableRaceCount": 137,
+    "resultAvailableRaceCount": 149,
+    "payoutAvailableRaceCount": 150,
+    "exhibitionAvailableRaceCount": 155,
     "weatherAvailableRaceCount": 156,
     "waterConditionAvailableRaceCount": 0,
     "racerEvidenceAvailableRaceCount": 156,
@@ -5170,17 +5170,21 @@
       "closingTime": "16:52",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
       "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          2,
+          3
+        ],
+        "trifecta": "1-2-3",
+        "trifectaPayoutYen": 1230,
+        "winningTechnique": "逃げ"
       },
       "exhibition": [
         {
@@ -5338,8 +5342,8 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
+        "result:available",
+        "payout:available",
         "exhibition:available",
         "weather:available",
         "water:not-supported",
@@ -5356,23 +5360,64 @@
       "closingTime": "17:19",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          4,
+          3
+        ],
+        "trifecta": "1-4-3",
+        "trifectaPayoutYen": 2590,
+        "winningTechnique": "逃げ"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.86",
+          "startTiming": "F.02",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.86",
+          "startTiming": "F.12",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.85",
+          "startTiming": "F.10",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.82",
+          "startTiming": ".12",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.61",
+          "startTiming": "F.04",
+          "course": "6"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.71",
+          "startTiming": ".11",
+          "course": "5"
+        }
+      ],
       "weather": {
         "weather": "曇り",
-        "windDirection": "北西",
-        "windSpeed": "1m",
+        "windDirection": "無風",
+        "windSpeed": "0m",
         "waveHeight": "0cm",
         "waterTemperature": "13.0℃"
       },
@@ -5487,9 +5532,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -5505,19 +5550,60 @@
       "closingTime": "17:46",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          2,
+          6
+        ],
+        "trifecta": "1-2-6",
+        "trifectaPayoutYen": 2820,
+        "winningTechnique": "抜き"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.76",
+          "startTiming": ".14",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.78",
+          "startTiming": ".14",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.69",
+          "startTiming": ".09",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.77",
+          "startTiming": ".23",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.81",
+          "startTiming": ".25",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.80",
+          "startTiming": ".13",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北西",
@@ -5636,9 +5722,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -5654,19 +5740,60 @@
       "closingTime": "18:13",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          5,
+          2
+        ],
+        "trifecta": "1-5-2",
+        "trifectaPayoutYen": 4320,
+        "winningTechnique": "逃げ"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.73",
+          "startTiming": "F.08",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.80",
+          "startTiming": ".06",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.76",
+          "startTiming": "F.02",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.78",
+          "startTiming": "F.01",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.84",
+          "startTiming": "F.01",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.83",
+          "startTiming": "F.01",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北西",
@@ -5785,9 +5912,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -5803,19 +5930,60 @@
       "closingTime": "18:43",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          3,
+          4
+        ],
+        "trifecta": "1-3-4",
+        "trifectaPayoutYen": 1620,
+        "winningTechnique": "逃げ"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.75",
+          "startTiming": ".01",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.66",
+          "startTiming": ".08",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.76",
+          "startTiming": ".04",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.80",
+          "startTiming": ".12",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.84",
+          "startTiming": ".05",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.79",
+          "startTiming": ".04",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北西",
@@ -5934,9 +6102,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -5952,19 +6120,60 @@
       "closingTime": "19:14",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          2,
+          5
+        ],
+        "trifecta": "1-2-5",
+        "trifectaPayoutYen": 1910,
+        "winningTechnique": "逃げ"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.71",
+          "startTiming": ".03",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.81",
+          "startTiming": ".06",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.77",
+          "startTiming": ".05",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.76",
+          "startTiming": ".09",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.80",
+          "startTiming": ".12",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.65",
+          "startTiming": ".08",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北西",
@@ -6083,9 +6292,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -6102,18 +6311,55 @@
       "dayPart": "night",
       "sourceStatus": "complete",
       "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
         "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
+        "trifecta": "5-4-2",
+        "trifectaPayoutYen": 75450,
         "winningTechnique": null
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.68",
+          "startTiming": ".03",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.78",
+          "startTiming": "F.06",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.79",
+          "startTiming": "F.01",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.82",
+          "startTiming": ".05",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.75",
+          "startTiming": ".03",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.86",
+          "startTiming": ".03",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北西",
@@ -6233,8 +6479,8 @@
       },
       "analysisNotes": [
         "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -6252,7 +6498,7 @@
       "sourceStatus": "complete",
       "resultStatus": "missing",
       "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
@@ -6262,7 +6508,44 @@
         "trifectaPayoutYen": null,
         "winningTechnique": null
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北西",
@@ -6383,7 +6666,7 @@
       "analysisNotes": [
         "result:missing",
         "payout:missing",
-        "exhibition:missing",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -20798,17 +21081,21 @@
       "closingTime": "16:43",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
       "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          6,
+          5,
+          3
+        ],
+        "trifecta": "6-5-3",
+        "trifectaPayoutYen": 625030,
+        "winningTechnique": "恵まれ"
       },
       "exhibition": [
         {
@@ -20966,8 +21253,8 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
+        "result:available",
+        "payout:available",
         "exhibition:available",
         "weather:available",
         "water:not-supported",
@@ -20984,59 +21271,63 @@
       "closingTime": "17:10",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
       "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          4,
+          1,
+          6
+        ],
+        "trifecta": "4-1-6",
+        "trifectaPayoutYen": 45900,
+        "winningTechnique": "まくり差し"
       },
       "exhibition": [
         {
           "lane": 1,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.85",
+          "startTiming": ".01",
+          "course": "1"
         },
         {
           "lane": 2,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.79",
+          "startTiming": ".05",
+          "course": "2"
         },
         {
           "lane": 3,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.76",
+          "startTiming": ".07",
+          "course": "3"
         },
         {
           "lane": 4,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.81",
+          "startTiming": ".04",
+          "course": "4"
         },
         {
           "lane": 5,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.76",
+          "startTiming": "F.03",
+          "course": "5"
         },
         {
           "lane": 6,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.82",
+          "startTiming": "F.04",
+          "course": "6"
         }
       ],
       "weather": {
         "weather": "曇り",
-        "windDirection": "北東",
+        "windDirection": "北",
         "windSpeed": "1m",
         "waveHeight": "1cm",
         "waterTemperature": "16.0℃"
@@ -21152,8 +21443,8 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
+        "result:available",
+        "payout:available",
         "exhibition:available",
         "weather:available",
         "water:not-supported",
@@ -21170,19 +21461,60 @@
       "closingTime": "17:37",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          2,
+          1,
+          3
+        ],
+        "trifecta": "2-1-3",
+        "trifectaPayoutYen": 730,
+        "winningTechnique": "差し"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.73",
+          "startTiming": ".18",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.67",
+          "startTiming": ".14",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.71",
+          "startTiming": ".18",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.73",
+          "startTiming": ".04",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.77",
+          "startTiming": "F.01",
+          "course": "6"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.76",
+          "startTiming": ".06",
+          "course": "5"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北東",
@@ -21301,9 +21633,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -21319,19 +21651,60 @@
       "closingTime": "18:04",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          4,
+          1,
+          2
+        ],
+        "trifecta": "4-1-2",
+        "trifectaPayoutYen": 2200,
+        "winningTechnique": "まくり差し"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.68",
+          "startTiming": ".20",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.77",
+          "startTiming": ".07",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.71",
+          "startTiming": ".09",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.67",
+          "startTiming": "F.01",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.71",
+          "startTiming": ".27",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.75",
+          "startTiming": ".25",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北東",
@@ -21450,9 +21823,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -21468,30 +21841,58 @@
       "closingTime": "18:33",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
       "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          4,
+          6
+        ],
+        "trifecta": "1-4-6",
+        "trifectaPayoutYen": 1350,
+        "winningTechnique": "逃げ"
       },
       "exhibition": [
         {
+          "lane": 1,
+          "exhibitionTime": "6.75",
+          "startTiming": ".11",
+          "course": "1"
+        },
+        {
           "lane": 2,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.75",
+          "startTiming": ".10",
+          "course": "2"
         },
         {
           "lane": 3,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.73",
+          "startTiming": "F.01",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.69",
+          "startTiming": ".18",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.76",
+          "startTiming": "F.01",
+          "course": "6"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.71",
+          "startTiming": ".24",
+          "course": "5"
         }
       ],
       "weather": {
@@ -21612,8 +22013,8 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
+        "result:available",
+        "payout:available",
         "exhibition:available",
         "weather:available",
         "water:not-supported",
@@ -21630,24 +22031,58 @@
       "closingTime": "19:04",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
       "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          3,
+          5
+        ],
+        "trifecta": "1-3-5",
+        "trifectaPayoutYen": 460,
+        "winningTechnique": "逃げ"
       },
       "exhibition": [
         {
+          "lane": 1,
+          "exhibitionTime": "6.70",
+          "startTiming": ".07",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.78",
+          "startTiming": "F.03",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.67",
+          "startTiming": "F.09",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.78",
+          "startTiming": ".14",
+          "course": "4"
+        },
+        {
           "lane": 5,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.72",
+          "startTiming": ".11",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.75",
+          "startTiming": ".11",
+          "course": "6"
         }
       ],
       "weather": {
@@ -21768,8 +22203,8 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
+        "result:available",
+        "payout:available",
         "exhibition:available",
         "weather:available",
         "water:not-supported",
@@ -21786,19 +22221,60 @@
       "closingTime": "19:36",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          2,
+          5
+        ],
+        "trifecta": "1-2-5",
+        "trifectaPayoutYen": 7150,
+        "winningTechnique": "逃げ"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.70",
+          "startTiming": ".06",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.73",
+          "startTiming": ".10",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.74",
+          "startTiming": ".01",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.73",
+          "startTiming": ".14",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.78",
+          "startTiming": ".17",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.69",
+          "startTiming": ".17",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北東",
@@ -21917,9 +22393,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -21937,7 +22413,7 @@
       "sourceStatus": "complete",
       "resultStatus": "missing",
       "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
@@ -21947,7 +22423,44 @@
         "trifectaPayoutYen": null,
         "winningTechnique": null
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.71",
+          "startTiming": "F.01",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.71",
+          "startTiming": ".03",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.85",
+          "startTiming": ".26",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.66",
+          "startTiming": ".01",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.76",
+          "startTiming": ".16",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.73",
+          "startTiming": ".03",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北東",
@@ -22068,7 +22581,7 @@
       "analysisNotes": [
         "result:missing",
         "payout:missing",
-        "exhibition:missing",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -22098,7 +22611,31 @@
       },
       "exhibition": [
         {
+          "lane": 1,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
           "lane": 5,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 6,
           "exhibitionTime": null,
           "startTiming": null,
           "course": null
@@ -22810,17 +23347,21 @@
       "closingTime": "16:35",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
       "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          3,
+          1,
+          2
+        ],
+        "trifecta": "3-1-2",
+        "trifectaPayoutYen": 1730,
+        "winningTechnique": "まくり"
       },
       "exhibition": [
         {
@@ -22978,8 +23519,8 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
+        "result:available",
+        "payout:available",
         "exhibition:available",
         "weather:available",
         "water:not-supported",
@@ -22996,54 +23537,58 @@
       "closingTime": "17:01",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
       "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          4,
+          3
+        ],
+        "trifecta": "1-4-3",
+        "trifectaPayoutYen": 2360,
+        "winningTechnique": "逃げ"
       },
       "exhibition": [
         {
           "lane": 1,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.83",
+          "startTiming": ".06",
+          "course": "1"
         },
         {
           "lane": 2,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.82",
+          "startTiming": "F.07",
+          "course": "2"
         },
         {
           "lane": 3,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.88",
+          "startTiming": "F.16",
+          "course": "3"
         },
         {
           "lane": 4,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.84",
+          "startTiming": "F.05",
+          "course": "4"
         },
         {
           "lane": 5,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.84",
+          "startTiming": "F.15",
+          "course": "5"
         },
         {
           "lane": 6,
-          "exhibitionTime": null,
-          "startTiming": null,
-          "course": null
+          "exhibitionTime": "6.89",
+          "startTiming": "F.06",
+          "course": "6"
         }
       ],
       "weather": {
@@ -23164,8 +23709,8 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
+        "result:available",
+        "payout:available",
         "exhibition:available",
         "weather:available",
         "water:not-supported",
@@ -23182,19 +23727,60 @@
       "closingTime": "17:28",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          4,
+          5,
+          6
+        ],
+        "trifecta": "4-5-6",
+        "trifectaPayoutYen": 6100,
+        "winningTechnique": "まくり"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.82",
+          "startTiming": ".07",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.82",
+          "startTiming": ".04",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.87",
+          "startTiming": ".16",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.76",
+          "startTiming": "F.11",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.82",
+          "startTiming": "F.12",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.84",
+          "startTiming": ".03",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北北東",
@@ -23313,9 +23899,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -23331,19 +23917,60 @@
       "closingTime": "17:55",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          2,
+          6
+        ],
+        "trifecta": "1-2-6",
+        "trifectaPayoutYen": 970,
+        "winningTechnique": "逃げ"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.85",
+          "startTiming": "F.04",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.78",
+          "startTiming": "F.06",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.84",
+          "startTiming": "F.02",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.87",
+          "startTiming": "F.03",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.78",
+          "startTiming": ".04",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.82",
+          "startTiming": "F.03",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北北東",
@@ -23462,9 +24089,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -23480,19 +24107,60 @@
       "closingTime": "18:23",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          2,
+          3,
+          1
+        ],
+        "trifecta": "2-3-1",
+        "trifectaPayoutYen": 5050,
+        "winningTechnique": "差し"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.80",
+          "startTiming": ".21",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.82",
+          "startTiming": ".16",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.87",
+          "startTiming": ".27",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.80",
+          "startTiming": ".11",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.84",
+          "startTiming": ".12",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.72",
+          "startTiming": ".06",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北北東",
@@ -23611,9 +24279,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -23629,19 +24297,60 @@
       "closingTime": "18:54",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          2,
+          3
+        ],
+        "trifecta": "1-2-3",
+        "trifectaPayoutYen": 2310,
+        "winningTechnique": "逃げ"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.76",
+          "startTiming": ".04",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.80",
+          "startTiming": ".08",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.87",
+          "startTiming": ".05",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.82",
+          "startTiming": ".12",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.80",
+          "startTiming": ".01",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.78",
+          "startTiming": ".31",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北北東",
@@ -23760,9 +24469,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -23778,19 +24487,60 @@
       "closingTime": "19:25",
       "dayPart": "night",
       "sourceStatus": "complete",
-      "resultStatus": "missing",
-      "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "resultStatus": "available",
+      "payoutStatus": "available",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
       "officialResult": {
-        "finishOrder": [],
-        "trifecta": null,
-        "trifectaPayoutYen": null,
-        "winningTechnique": null
+        "finishOrder": [
+          1,
+          4,
+          2
+        ],
+        "trifecta": "1-4-2",
+        "trifectaPayoutYen": 2520,
+        "winningTechnique": "逃げ"
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.76",
+          "startTiming": ".17",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.76",
+          "startTiming": ".11",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.81",
+          "startTiming": ".16",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.87",
+          "startTiming": ".07",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.75",
+          "startTiming": ".17",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.81",
+          "startTiming": ".18",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北北東",
@@ -23909,9 +24659,9 @@
         "latestAnalysis": "public/data/boatrace-ex/derived/race-analysis/latest.json"
       },
       "analysisNotes": [
-        "result:missing",
-        "payout:missing",
-        "exhibition:missing",
+        "result:available",
+        "payout:available",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -23929,7 +24679,7 @@
       "sourceStatus": "complete",
       "resultStatus": "missing",
       "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
@@ -23939,7 +24689,44 @@
         "trifectaPayoutYen": null,
         "winningTechnique": null
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": "6.74",
+          "startTiming": ".02",
+          "course": "1"
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": "6.84",
+          "startTiming": ".17",
+          "course": "2"
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": "6.90",
+          "startTiming": ".04",
+          "course": "3"
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": "6.79",
+          "startTiming": ".16",
+          "course": "4"
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": "6.76",
+          "startTiming": ".05",
+          "course": "5"
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": "6.83",
+          "startTiming": "F.03",
+          "course": "6"
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北北東",
@@ -24060,7 +24847,7 @@
       "analysisNotes": [
         "result:missing",
         "payout:missing",
-        "exhibition:missing",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
@@ -24078,7 +24865,7 @@
       "sourceStatus": "complete",
       "resultStatus": "missing",
       "payoutStatus": "missing",
-      "exhibitionStatus": "missing",
+      "exhibitionStatus": "available",
       "weatherStatus": "available",
       "waterStatus": "not-supported",
       "racerEvidenceStatus": "available",
@@ -24088,7 +24875,44 @@
         "trifectaPayoutYen": null,
         "winningTechnique": null
       },
-      "exhibition": [],
+      "exhibition": [
+        {
+          "lane": 1,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 2,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 3,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 4,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 5,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        },
+        {
+          "lane": 6,
+          "exhibitionTime": null,
+          "startTiming": null,
+          "course": null
+        }
+      ],
       "weather": {
         "weather": "曇り",
         "windDirection": "北北東",
@@ -24209,7 +25033,7 @@
       "analysisNotes": [
         "result:missing",
         "payout:missing",
-        "exhibition:missing",
+        "exhibition:available",
         "weather:available",
         "water:not-supported",
         "racer-linkage:official=6,exact-name=0,unresolved=0"
