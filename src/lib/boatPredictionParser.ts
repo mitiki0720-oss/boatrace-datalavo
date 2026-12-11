@@ -51,7 +51,17 @@ export function parseBoatPredictionTickets(predictionText: string): BoatPredicti
 }
 
 // Resolve only explicitly documented legacy groups on a one-to-one, complete ticket match.
-const legacyHole = (value?: string) => /^(穴狙い|穴)$/.test(normalizeBoatBetText(value ?? "").trim());
+// Accept the fixed row label or an unambiguous legacy section heading, never a ticket-position guess.
+const explicitGroup = (value?: string): "厚め" | "本線" | "中穴" | "大穴" | "穴狙い" | "穴" | undefined => {
+	const text = normalizeBoatBetText(value ?? "").trim();
+	const match = text.match(/^(厚め|本線|中穴|大穴|穴狙い|穴)$/)
+		?? text.match(/^3連単\s*\(\s*(厚め|本線|中穴|大穴|穴狙い|穴)\s*(?:\d+\s*点)?\s*\)$/);
+	return match?.[1] as "厚め" | "本線" | "中穴" | "大穴" | "穴狙い" | "穴" | undefined;
+};
+const legacyHole = (value?: string) => {
+	const group = explicitGroup(value);
+	return group === "穴狙い" || group === "穴";
+};
 const ticketKey = (index: string | undefined, type: BoatBetType | null, combination: string): string | null => {
 	const n = normalizeBoatBetText(index ?? "").trim();
 	const c = normalizeBoatBetCombination(combination);
@@ -72,7 +82,7 @@ function resolveLegacyGroups<T>(
 	if (sourceKeys.some(key => !key) || storedKeys.some(key => !key) ||
 		new Set(sourceKeys).size !== stored.length || new Set(storedKeys).size !== stored.length ||
 		storedKeys.some(key => !sourceKeys.includes(key))) return stored;
-	const sourceByKey = new Map(source.bets.map((bet, i) => [sourceKeys[i], bet.label] as const));
+	const sourceByKey = new Map(source.bets.map((bet, i) => [sourceKeys[i], explicitGroup(bet.label)] as const));
 	let changed = false;
 	const resolved = stored.map((item, i) => {
 		const group = sourceByKey.get(storedKeys[i]);
