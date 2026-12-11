@@ -26,7 +26,7 @@ export type BoatOddsBetType = "3連単" | "3連複" | "2連単" | "2連複" | "�
 
 export type BoatPredictionBetType = "3連単" | "2連単" | string;
 
-export type BoatPredictionGroup = "厚め" | "本線" | "穴狙い" | "その他";
+export type BoatPredictionGroup = "厚め" | "本線" | "中穴" | "大穴" | "穴狙い" | "その他";
 
 export type BoatPredictionHitStatus = "hit" | "miss" | "pending";
 

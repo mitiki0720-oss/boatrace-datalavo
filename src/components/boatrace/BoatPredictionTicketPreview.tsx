@@ -84,7 +84,19 @@ const getTicketStyle = (group?: BoatPredictionTicket["group"]) => {
 		};
 	}
 
-	if (groupText === "穴狙い" || groupText === "中穴" || groupText === "大穴") {
+	if (groupText === "大穴") {
+		return {
+			padding: "10px 12px",
+			borderRadius: "16px",
+			background: "rgba(238, 232, 252, 0.96)",
+			color: "#62468c",
+			fontWeight: 700,
+			display: "grid",
+			gap: "4px",
+		};
+	}
+
+	if (groupText === "穴狙い" || groupText === "中穴") {
 		return {
 			padding: "10px 12px",
 			borderRadius: "16px",

@@ -23,6 +23,8 @@ const normalizeGroup = (value?: string): BoatPredictionTicket["group"] => {
 
 	if (/厚め/.test(text)) return "厚め";
 	if (/本線/.test(text)) return "本線";
+	if (/中穴/.test(text)) return "中穴";
+	if (/大穴/.test(text)) return "大穴";
 	if (/穴/.test(text)) return "穴狙い";
 
 	return "その他";
