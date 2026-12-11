@@ -1,9 +1,11 @@
 import {
 	normalizeBoatBetCombination,
 	normalizeBoatBetText,
+	normalizeBoatBetType,
 	parseBoatBets,
 	type BoatBetType,
 	type ParsedBoatBet,
+	type ParsedBoatBetSummary,
 } from "./boatBetParser";
 import type { BoatPredictionTicket } from "./boatraceTypes";
 
@@ -46,6 +48,47 @@ export function predictionTicketFromParsedBet(bet: ParsedBoatBet, index: number)
 
 export function parseBoatPredictionTickets(predictionText: string): BoatPredictionTicket[] {
 	return parseBoatBets(predictionText).bets.map(predictionTicketFromParsedBet);
+}
+
+// Resolve only explicitly documented legacy groups on a one-to-one, complete ticket match.
+const legacyHole = (value?: string) => /^(穴狙い|穴)$/.test(normalizeBoatBetText(value ?? "").trim());
+const ticketKey = (index: string | undefined, type: BoatBetType | null, combination: string): string | null => {
+	const n = normalizeBoatBetText(index ?? "").trim();
+	const c = normalizeBoatBetCombination(combination);
+	if (!/^\d{1,2}$/.test(n) || Number(n) < 1 || !type || !c) return null;
+	return JSON.stringify([n.padStart(2, "0"), type, c]);
+};
+const parsedKey = (bet: ParsedBoatBet) => ticketKey(bet.index, bet.type, bet.normalized);
+const storedKey = (ticket: BoatPredictionTicket) => ticketKey(ticket.index, normalizeBoatBetType(ticket.betType), ticket.combination);
+
+function resolveLegacyGroups<T>(
+	stored: T[], source: ParsedBoatBetSummary, keyOf: (item: T) => string | null,
+	groupOf: (item: T) => string | undefined, replaceGroup: (item: T, group: "中穴" | "大穴") => T,
+): T[] {
+	if (source.parseStatus !== "ready" || source.bets.length !== stored.length || !stored.length ||
+		source.invalidRows?.length || source.duplicateRows?.length) return stored;
+	const sourceKeys = source.bets.map(parsedKey);
+	const storedKeys = stored.map(keyOf);
+	if (sourceKeys.some(key => !key) || storedKeys.some(key => !key) ||
+		new Set(sourceKeys).size !== stored.length || new Set(storedKeys).size !== stored.length ||
+		storedKeys.some(key => !sourceKeys.includes(key))) return stored;
+	const sourceByKey = new Map(source.bets.map((bet, i) => [sourceKeys[i], bet.label] as const));
+	let changed = false;
+	const resolved = stored.map((item, i) => {
+		const group = sourceByKey.get(storedKeys[i]);
+		if (!legacyHole(groupOf(item)) || (group !== "中穴" && group !== "大穴")) return item;
+		changed = true;
+		return replaceGroup(item, group);
+	});
+	return changed ? resolved : stored;
+}
+
+export function resolveLegacyPredictionTicketGroups(tickets: BoatPredictionTicket[], source: ParsedBoatBetSummary): BoatPredictionTicket[] {
+	return resolveLegacyGroups(tickets, source, storedKey, ticket => ticket.group, (ticket, group) => ({ ...ticket, group }));
+}
+
+export function resolveLegacyPredictionBetGroups(bets: ParsedBoatBet[], source: ParsedBoatBetSummary): ParsedBoatBet[] {
+	return resolveLegacyGroups(bets, source, parsedKey, bet => bet.label, (bet, label) => ({ ...bet, label }));
 }
 
 export function countBoatPredictionTicketsByType(tickets: BoatPredictionTicket[]): {

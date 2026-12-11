@@ -1,6 +1,8 @@
 import type { BoatPredictionRecord, BoatJohnsonPredictionPayload, BoatJohnsonPredictionRecord } from "./boatraceTypes";
 import type { BoatPracticeResultRecord, BoatPracticeResultRecordMap } from "./boatPracticeResultStorage";
 import { hydrateBoatPredictionRecord, type BoatPredictionRecordMap } from "./boatPredictionStorage";
+import { parseBoatBets } from "./boatBetParser";
+import { resolveLegacyPredictionTicketGroups, resolveLegacyPredictionBetGroups } from "./boatPredictionParser";
 
 export const BOAT_JOHNSON_PREDICTION_STORAGE_KEY = "kurari-boat-data-labo-johnson-predictions";
 
@@ -200,9 +202,17 @@ export function buildBoatJohnsonRecordFromPredictionRecord(
 	const existingRecord = options?.existingRecord;
 	const practiceRecord = options?.practiceRecord;
 	const updatedAt = options?.updatedAt ?? new Date().toISOString();
-	const tickets = Array.isArray(hydratedRecord.tickets) ? hydratedRecord.tickets : existingRecord?.tickets;
-	const parsedBets = Array.isArray(hydratedRecord.parsedBets) ? hydratedRecord.parsedBets : existingRecord?.parsedBets;
-	const betSummary = hydratedRecord.betSummary ?? existingRecord?.betSummary;
+	const raw = hydratedRecord.rawPredictionText ?? hydratedRecord.predictionText;
+	const source = raw === hydratedRecord.predictionText ? parseBoatBets(raw) : null;
+	const originalTickets = Array.isArray(hydratedRecord.tickets) ? hydratedRecord.tickets : existingRecord?.tickets;
+	const originalBets = Array.isArray(hydratedRecord.parsedBets) ? hydratedRecord.parsedBets : existingRecord?.parsedBets;
+	const originalSummary = hydratedRecord.betSummary ?? existingRecord?.betSummary;
+	const tickets = originalTickets && source ? resolveLegacyPredictionTicketGroups(originalTickets, source) : originalTickets;
+	const parsedBets = originalBets && source ? resolveLegacyPredictionBetGroups(originalBets, source) : originalBets;
+	const betSummary = originalSummary && source ? {
+		...originalSummary,
+		bets: resolveLegacyPredictionBetGroups(originalSummary.bets, source),
+	} : originalSummary;
 	const hitBetNumbers = formatJohnsonHitBetNumbers(practiceRecord?.hitBetNumbers);
 
 	return normalizeBoatJohnsonPredictionRecord({

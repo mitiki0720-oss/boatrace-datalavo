@@ -181,6 +181,7 @@ for (const [stage, deadlineOffset, startOffset, confirmed, legacy] of [
     const raw = fixture(date), venue = { venueName: "戸田", venueCode: "02" }, scope = {
       parseBoatPredictionTickets: parser.parseBoatPredictionTickets, parseBoatBets: bets.parseBoatBets,
       toPredictionTickets: parsed => parsed.map(parser.predictionTicketFromParsedBet), buildParsedBetSummaryFromTickets: () => { throw Error("Valid raw text should parse"); },
+      resolveLegacyPredictionTicketGroups: parser.resolveLegacyPredictionTicketGroups, resolveLegacyPredictionBetGroups: parser.resolveLegacyPredictionBetGroups,
       setPredictionTickets: () => {}, setParsedBetSummary: () => {}, setInvestmentAmount: () => {}, setIsBetAutoApplied: () => {},
     };
     const sync = pageFunction("syncPredictionTicketsFromText", scope);
@@ -213,5 +214,114 @@ for (const [stage, deadlineOffset, startOffset, confirmed, legacy] of [
     assert.equal(saved.predictionText, raw); assert.equal(saved.rawPredictionText, raw);
     const reloaded = storage.loadBoatPredictionRecords()[saved.raceKey];
     assert.equal(reloaded.savedAt, saved.savedAt); assert.deepEqual(countGroups(reloaded.tickets), expected);
+  });
+}
+
+// G-7-A-4: saved-state reproduction (no real browser data).
+const legacyFixtureRecord = () => {
+  const old = record();
+  const collapse = value => ["中穴", "大穴"].includes(value) ? "穴狙い" : value;
+  old.tickets = old.tickets.map(ticket => ({ ...ticket, group: collapse(ticket.group) }));
+  old.parsedBets = old.parsedBets.map(bet => ({ ...bet, label: collapse(bet.label) }));
+  old.betSummary = { ...old.betSummary, bets: old.parsedBets };
+  return old;
+};
+
+test("A4: old stored 10 tickets no longer mask the explicit raw groups", () => {
+  const old = legacyFixtureRecord(), before = JSON.stringify(old);
+  const sync = pageFunction("syncPredictionTicketsFromText", {
+    parseBoatPredictionTickets: parser.parseBoatPredictionTickets, parseBoatBets: bets.parseBoatBets,
+    toPredictionTickets: parsed => parsed.map(parser.predictionTicketFromParsedBet),
+    resolveLegacyPredictionTicketGroups: parser.resolveLegacyPredictionTicketGroups,
+    resolveLegacyPredictionBetGroups: parser.resolveLegacyPredictionBetGroups,
+    buildParsedBetSummaryFromTickets: () => { throw Error("Valid raw text should parse"); },
+    setPredictionTickets: () => {}, setParsedBetSummary: () => {}, setInvestmentAmount: () => {}, setIsBetAutoApplied: () => {},
+  });
+  const actual = sync(old.predictionText, { preferredTickets: old.tickets, preferredBetSummary: old.betSummary });
+  assert.deepEqual(countGroups(actual.tickets), expected);
+  assert.deepEqual(actual.betSummary.bets.map(bet => bet.label), labels);
+  assert.equal(JSON.stringify(old), before);
+  const html = renderToStaticMarkup(React.createElement(Preview, { tickets: actual.tickets }));
+  assert.equal((html.match(/>大穴</g) ?? []).length, 2);
+  assert.equal((html.match(/>中穴</g) ?? []).length, 3);
+  assert.ok(!html.includes("穴狙い"));
+});
+
+test("A4: Johnson resolves groups without mutating prediction original or source savedAt", () => {
+  const old = legacyFixtureRecord(), before = JSON.stringify(old);
+  const converted = johnson.buildBoatJohnsonRecordFromPredictionRecord(old);
+  assert.ok(converted);
+  assert.deepEqual(countGroups(converted.tickets), expected);
+  assert.deepEqual(converted.parsedBets.map(bet => bet.label), labels);
+  assert.deepEqual(converted.betSummary.bets.map(bet => bet.label), labels);
+  assert.equal(converted.sourceRecordSavedAt, old.savedAt);
+  assert.equal(converted.predictionText, old.predictionText);
+  assert.equal(JSON.stringify(old), before);
+});
+
+test("A4: reading legacy localStorage is byte-preserving, even if hydration adds fields", t => {
+  const map = fakeStorage(t), old = legacyFixtureRecord();
+  delete old.updatedAt;
+  const raw = JSON.stringify({ [old.raceKey]: old });
+  map.set(storage.BOAT_PREDICTION_STORAGE_KEY, raw);
+  storage.loadBoatPredictionRecords();
+  assert.equal(map.get(storage.BOAT_PREDICTION_STORAGE_KEY), raw);
+});
+
+for (const [name, alter] of [
+  ["combination mismatch", (old, src) => { old.tickets[5].combination = "6-5-4"; }],
+  ["index mismatch", (old, src) => { old.tickets[5].index = "11"; }],
+  ["bet type mismatch", (old, src) => { old.tickets[5].betType = "2連単"; }],
+  ["duplicate key", (old, src) => { old.tickets[5] = { ...old.tickets[6] }; }],
+  ["missing original number", (old, src) => { src.bets[5].index = undefined; }],
+  ["warning parse", (old, src) => { src.parseStatus = "warning"; }],
+  ["invalid rows", (old, src) => { src.invalidRows = ["bad row"]; }],
+  ["duplicate rows", (old, src) => { src.duplicateRows = ["duplicate"]; }],
+  ["no explicit source class", (old, src) => { src.bets = src.bets.map(b => ({ ...b, label: ["中穴", "大穴"].includes(b.label) ? "穴狙い" : b.label })); }],
+]) {
+  test("A4: cannot infer a class from " + name, () => {
+    const old = legacyFixtureRecord(), src = bets.parseBoatBets(old.predictionText);
+    alter(old, src);
+    assert.deepEqual(parser.resolveLegacyPredictionTicketGroups(old.tickets, src), old.tickets);
+  });
+}
+
+test("A4: explicit stored class is not overwritten; reordered tickets match by identity", () => {
+  const old = legacyFixtureRecord(), src = bets.parseBoatBets(old.predictionText);
+  old.tickets[5].group = "大穴";
+  old.tickets.reverse();
+  const resolved = parser.resolveLegacyPredictionTicketGroups(old.tickets, src);
+  assert.equal(resolved.find(t => t.index === "06").group, "大穴");
+  assert.equal(resolved.find(t => t.index === "07").group, "中穴");
+  assert.equal(resolved.find(t => t.index === "10").group, "大穴");
+});
+
+for (const [changed, legacyKey] of [[false, false], [true, false], [false, true]]) {
+  test("A4: Johnson current draft saves only when changed: " + changed + "; legacy key: " + legacyKey, () => {
+    const old = legacyFixtureRecord();
+    if (legacyKey) old.raceKey = storage.buildBoatPredictionRaceKey({ date: old.date, venueName: old.venueName, raceNo: old.raceNo });
+    const draft = changed ? old.predictionText + "\n編集済み" : old.predictionText;
+    let writes = 0, exported;
+    const summary = bets.parseBoatBets(draft);
+    const sync = () => ({ tickets: parser.parseBoatPredictionTickets(draft), betSummary: summary });
+    const handler = pageFunction("saveJohnsonPrediction", {
+      loadBoatPredictionRecords: () => ({ [old.raceKey]: old }), selectedVenue: { venueName: old.venueName, venueCode: old.venueCode },
+      selectedRace: { raceNo: old.raceNo, raceId: old.raceId }, selectedRaceKey: legacyKey ? "boat-prediction:current-key" : old.raceKey, predictionText: draft,
+      buildBoatPredictionRaceKey: storage.buildBoatPredictionRaceKey,
+      activePredictionDate: old.date, setSavedMessage: () => {}, getBoatJohnsonTextIntegrityIssue: () => null,
+      syncPredictionTicketsFromText: sync, savedPracticeResultRecord: null, isInvestmentAmountManual: false,
+      getCanonicalPredictionValidationIssue: () => null, preserveBoatPredictionMonthlyReviewSnapshot: () => undefined,
+      monthlyReviewSnapshot: undefined, upsertBoatPredictionRecord: next => { writes++; assert.equal(next.predictionText, draft); return { [old.raceKey]: next }; },
+      setSavedPredictionRecord: () => {}, setInvestmentAmount: () => {}, setIsBetAutoApplied: () => {},
+      getSavedBoatJohnsonTextIntegrityIssue: () => null, loadBoatJohnsonPredictionRecords: () => ({}), loadBoatPracticeResultRecords: () => ({}),
+      buildBoatJohnsonRecordsFromPredictionRecords: johnson.buildBoatJohnsonRecordsFromPredictionRecords,
+      pruneBoatJohnsonPredictionRecordsByDate: johnson.pruneBoatJohnsonPredictionRecordsByDate,
+      saveBoatJohnsonPredictionRecords: records => ({ ok: true, records }), buildBoatJohnsonGeneratedPayload: johnson.buildBoatJohnsonGeneratedPayload,
+      buildDownloadableJohnsonPayloadText: payload => { exported = payload; return JSON.stringify(payload); }, setPredictionRecordsVersion: () => {},
+    });
+    handler({ includeCurrentDraft: true });
+    assert.equal(writes, changed ? 1 : 0);
+    assert.deepEqual(countGroups(exported.records[0].tickets), expected);
+    if (!changed) assert.equal(exported.records[0].sourceRecordSavedAt, old.savedAt);
   });
 }
