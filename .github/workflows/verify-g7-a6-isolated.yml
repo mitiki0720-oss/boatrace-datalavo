@@ -1,0 +1,42 @@
+name: G7 A6 isolated regression
+on:
+  push:
+    branches:
+      - verify/g7-a5-prediction-groups-20261211
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/verify/g7-a5-prediction-groups-20261211'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run all Node regression tests
+        run: node --test scripts/*.test.mjs
+      - name: Prediction and storage contract checks
+        if: ${{ !cancelled() }}
+        run: |
+          set -e
+          npm run check:boat-bet-parser
+          node scripts/checkBoatPredictionCanonicalFormat.mjs
+          npm run check:boat-prediction-outcome
+          npm run check:boat-operational-storage-prune
+          node scripts/checkBoatJohnsonPredictionsJsonFixtures.mjs
+      - name: Typecheck
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+      - name: Build (no deployment)
+        if: ${{ !cancelled() }}
+        run: npm run build
