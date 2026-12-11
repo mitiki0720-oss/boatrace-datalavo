@@ -63,7 +63,7 @@ import {
 	getBoatPredictionRangePurposeLabel,
 	getBoatPredictionVenueTimeKind,
 } from "../lib/boatPredictionGptCopy";
-import { parseBoatPredictionTickets } from "../lib/boatPredictionParser";
+import { parseBoatPredictionTickets, predictionTicketFromParsedBet, resolveLegacyPredictionTicketGroups, resolveLegacyPredictionBetGroups } from "../lib/boatPredictionParser";
 import {
 	findBoatRaceResultForPractice,
 	settleBoatPredictionResult,
@@ -278,12 +278,7 @@ const getVenueRaces = (venue: BoatPredictionVenue | undefined): BoatPredictionRa
 	toArray<BoatPredictionRace>((venue as { races?: unknown } | undefined)?.races);
 
 const toPredictionTickets = (bets: ReturnType<typeof parseBoatBets>["bets"]): BoatPredictionTicket[] =>
-	bets.map((bet, index) => ({
-		index: bet.index ?? String(index + 1).padStart(2, "0"),
-		betType: bet.type === "trifecta" ? "3連単" : bet.type === "exacta" ? "2連単" : bet.label,
-		combination: bet.normalized,
-		note: bet.sourceLine,
-	}));
+	bets.map(predictionTicketFromParsedBet);
 
 const inferParsedBetTypeFromTicket = (ticket: BoatPredictionTicket): ParsedBoatBet["type"] | null => {
 	const normalizedType = normalizeBoatBetType(ticket.betType);
@@ -1283,7 +1278,7 @@ const buildPracticeFallbackRaceKey = (params: {
 			(ticketsFromText.length <= 0 || preferredTickets.length >= ticketsFromText.length),
 		);
 		const nextTickets = shouldUsePreferredTickets
-			? preferredTickets
+			? resolveLegacyPredictionTicketGroups(preferredTickets, parsedBetSummaryFromText)
 			: ticketsFromText;
 		const preferredBetCount = Math.max(
 			preferredBetSummary?.totalBets ?? 0,
@@ -1299,7 +1294,7 @@ const buildPracticeFallbackRaceKey = (params: {
 			(parsedBetCount <= 0 || preferredBetCount >= parsedBetCount),
 		);
 		const nextBetSummary: ParsedBoatBetSummary = shouldUsePreferredBetSummary && preferredBetSummary
-			? preferredBetSummary
+			? { ...preferredBetSummary, bets: resolveLegacyPredictionBetGroups(preferredBetSummary.bets, parsedBetSummaryFromText) }
 			: parsedBetSummaryFromText.totalBets > 0
 				? parsedBetSummaryFromText
 				: buildParsedBetSummaryFromTickets(nextTickets);
@@ -2896,37 +2891,49 @@ const handleSelectRace = (raceId: string) => {
 				setSavedMessage(canonicalValidationIssue);
 				return;
 			}
-			const savedAt = new Date().toISOString();
-			const predictionRecord: BoatPredictionRecord = {
-				raceKey: selectedRaceKey,
-				raceId: selectedRace.raceId,
-				venueCode: selectedVenue.venueCode,
-				venueName: selectedVenue.venueName,
-				date: activePredictionDate,
-				raceNo: selectedRace.raceNo,
-				predictionText,
-				rawPredictionText: predictionText,
-				betSectionText: synced.betSectionText,
-				tickets: synced.tickets,
-				parsedBets: synced.betSummary.bets,
-				betSummary: synced.betSummary,
-				parseWarnings: synced.parseWarnings,
-				parseStatus: synced.parseStatus,
-				parsedAt: synced.parsedAt,
-				parserVersion: synced.parserVersion,
-				invalidBetRows: synced.invalidBetRows,
-				duplicateBetRows: synced.duplicateBetRows,
-				totalStakeYen: synced.betSummary.totalStakeYen,
-				monthlyReviewContext: preserveBoatPredictionMonthlyReviewSnapshot(
-					predictionRecords[selectedRaceKey]?.monthlyReviewContext,
-					monthlyReviewSnapshot,
-				),
-				updatedAt: savedAt,
-				savedAt,
-			};
+			const existingPrediction = predictionRecords[selectedRaceKey] ?? predictionRecords[buildBoatPredictionRaceKey({
+				date: activePredictionDate, venueName: selectedVenue.venueName, raceNo: Number(selectedRace.raceNo),
+			})];
+			const unchanged = existingPrediction &&
+				existingPrediction.date === activePredictionDate &&
+				existingPrediction.venueName === selectedVenue.venueName &&
+				Number(existingPrediction.raceNo) === Number(selectedRace.raceNo) &&
+				(!existingPrediction.raceId || !selectedRace.raceId || existingPrediction.raceId === selectedRace.raceId) &&
+				existingPrediction.predictionText === predictionText &&
+				(existingPrediction.rawPredictionText ?? existingPrediction.predictionText) === predictionText;
+			if (!unchanged) {
+				const savedAt = new Date().toISOString();
+				const predictionRecord: BoatPredictionRecord = {
+					raceKey: selectedRaceKey,
+					raceId: selectedRace.raceId,
+					venueCode: selectedVenue.venueCode,
+					venueName: selectedVenue.venueName,
+					date: activePredictionDate,
+					raceNo: selectedRace.raceNo,
+					predictionText,
+					rawPredictionText: predictionText,
+					betSectionText: synced.betSectionText,
+					tickets: synced.tickets,
+					parsedBets: synced.betSummary.bets,
+					betSummary: synced.betSummary,
+					parseWarnings: synced.parseWarnings,
+					parseStatus: synced.parseStatus,
+					parsedAt: synced.parsedAt,
+					parserVersion: synced.parserVersion,
+					invalidBetRows: synced.invalidBetRows,
+					duplicateBetRows: synced.duplicateBetRows,
+					totalStakeYen: synced.betSummary.totalStakeYen,
+					monthlyReviewContext: preserveBoatPredictionMonthlyReviewSnapshot(
+						predictionRecords[selectedRaceKey]?.monthlyReviewContext,
+						monthlyReviewSnapshot,
+					),
+					updatedAt: savedAt,
+					savedAt,
+				};
 
-			predictionRecords = upsertBoatPredictionRecord(predictionRecord);
-			setSavedPredictionRecord(predictionRecord);
+				predictionRecords = upsertBoatPredictionRecord(predictionRecord);
+				setSavedPredictionRecord(predictionRecord);
+			}
 
 			if (synced.betSummary.totalStakeYen > 0 && !isInvestmentAmountManual) {
 				setInvestmentAmount(synced.betSummary.totalStakeYen);

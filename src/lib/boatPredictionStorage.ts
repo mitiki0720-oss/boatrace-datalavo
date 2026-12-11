@@ -278,10 +278,7 @@ export function loadBoatPredictionRecords(): BoatPredictionRecordMap {
 			return acc;
 		}, {});
 
-		if (JSON.stringify(parsed) !== JSON.stringify(records)) {
-			saveBoatPredictionRecords(records);
-		}
-
+		// Loading is a read operation; never persist normalization during a read.
 		return records;
 	} catch {
 		return {};
