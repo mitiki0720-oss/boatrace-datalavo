@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "kind": "boatrace-ex-venue-evidence",
   "date": "2026-12-12",
-  "generatedAt": "2026-12-12T07:42:01.576Z",
+  "generatedAt": "2026-12-12T11:02:24.081Z",
   "sourceFiles": [
     {
       "sourceName": "boatrace-ex-history-races",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/history/races/2026-12-12.json",
-      "generatedAt": "2026-12-12T07:42:01.165Z",
+      "generatedAt": "2026-12-12T11:02:23.431Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -16,7 +16,7 @@
       "sourceName": "boatrace-ex-coverage",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/coverage/2026-12-12.json",
-      "generatedAt": "2026-12-12T07:42:01.165Z",
+      "generatedAt": "2026-12-12T11:02:23.431Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     }
@@ -515,19 +515,23 @@
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 3,
-        "payoutAvailableCount": 3,
+        "trifectaAvailableCount": 10,
+        "payoutAvailableCount": 10,
         "winningTechniqueCounts": {
-          "逃げ": 1,
-          "まくり": 1
+          "逃げ": 5,
+          "まくり": 2,
+          "まくり差し": 1,
+          "抜き": 1
         },
         "courseWinCounts": {
-          "1": 1,
-          "2": 1
+          "1": 5,
+          "2": 2,
+          "5": 1,
+          "6": 1
         },
-        "averageTrifectaPayout": 1430,
-        "maxTrifectaPayout": 2720,
-        "highPayoutRaceCount": 0
+        "averageTrifectaPayout": 24956,
+        "maxTrifectaPayout": 128290,
+        "highPayoutRaceCount": 4
       },
       "exhibitionEvidence": {
         "availableCount": 12,
@@ -535,32 +539,32 @@
         "topExhibitionTimeFrames": [
           {
             "frame": 2,
-            "averageExhibitionTime": 6.82
+            "averageExhibitionTime": 6.84
           },
           {
             "frame": 1,
-            "averageExhibitionTime": 6.83
+            "averageExhibitionTime": 6.85
           },
           {
             "frame": 5,
-            "averageExhibitionTime": 6.83
+            "averageExhibitionTime": 6.86
           }
         ],
         "averageExhibitionTimeByFrame": {
-          "1": 6.83,
-          "2": 6.82,
+          "1": 6.85,
+          "2": 6.84,
           "3": 6.87,
-          "4": 6.85,
-          "5": 6.83,
-          "6": 6.84
+          "4": 6.88,
+          "5": 6.86,
+          "6": 6.86
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
         "windSpeedAverageMps": 2.08,
-        "windSpeedMaxMps": 3,
-        "waveHeightAverageCm": 1,
-        "waveHeightMaxCm": 1
+        "windSpeedMaxMps": 4,
+        "waveHeightAverageCm": 1.08,
+        "waveHeightMaxCm": 2
       },
       "derivedReadiness": {
         "venueBias": {
@@ -963,7 +967,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "partial",
+        "exhibition": "available",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -972,56 +976,58 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 6,
+        "officialExhibitionCount": 12,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 3,
-        "payoutAvailableCount": 3,
+        "trifectaAvailableCount": 10,
+        "payoutAvailableCount": 10,
         "winningTechniqueCounts": {
-          "まくり": 1,
-          "逃げ": 2
+          "まくり": 2,
+          "逃げ": 7,
+          "まくり差し": 1
         },
         "courseWinCounts": {
-          "1": 2,
-          "3": 1
+          "1": 7,
+          "2": 1,
+          "3": 2
         },
-        "averageTrifectaPayout": 2646.67,
-        "maxTrifectaPayout": 3240,
-        "highPayoutRaceCount": 0
+        "averageTrifectaPayout": 2743,
+        "maxTrifectaPayout": 11400,
+        "highPayoutRaceCount": 1
       },
       "exhibitionEvidence": {
-        "availableCount": 6,
-        "missingCount": 6,
+        "availableCount": 12,
+        "missingCount": 0,
         "topExhibitionTimeFrames": [
           {
             "frame": 1,
-            "averageExhibitionTime": 6.74
+            "averageExhibitionTime": 6.72
           },
           {
-            "frame": 6,
-            "averageExhibitionTime": 6.79
+            "frame": 2,
+            "averageExhibitionTime": 6.76
           },
           {
-            "frame": 3,
-            "averageExhibitionTime": 6.8
+            "frame": 4,
+            "averageExhibitionTime": 6.76
           }
         ],
         "averageExhibitionTimeByFrame": {
-          "1": 6.74,
-          "2": 6.81,
-          "3": 6.8,
-          "4": 6.82,
-          "5": 6.83,
-          "6": 6.79
+          "1": 6.72,
+          "2": 6.76,
+          "3": 6.77,
+          "4": 6.76,
+          "5": 6.77,
+          "6": 6.76
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 3.17,
+        "windSpeedAverageMps": 2.5,
         "windSpeedMaxMps": 4,
-        "waveHeightAverageCm": 3.17,
+        "waveHeightAverageCm": 2.5,
         "waveHeightMaxCm": 4
       },
       "derivedReadiness": {
@@ -1055,7 +1061,7 @@
       "coverage": {
         "race": "available",
         "result": "available",
-        "exhibition": "partial",
+        "exhibition": "available",
         "weather": "available",
         "motor": "available",
         "boat": "available",
@@ -1064,56 +1070,58 @@
       "availability": {
         "officialRaceCount": 12,
         "officialResultCount": 12,
-        "officialExhibitionCount": 5,
+        "officialExhibitionCount": 12,
         "weatherCount": 12
       },
       "resultEvidence": {
         "resultAvailableCount": 12,
-        "trifectaAvailableCount": 3,
-        "payoutAvailableCount": 3,
+        "trifectaAvailableCount": 10,
+        "payoutAvailableCount": 10,
         "winningTechniqueCounts": {
-          "逃げ": 2,
-          "まくり": 1
+          "逃げ": 7,
+          "まくり": 1,
+          "差し": 2
         },
         "courseWinCounts": {
-          "1": 2,
+          "1": 7,
+          "2": 2,
           "3": 1
         },
-        "averageTrifectaPayout": 946.67,
-        "maxTrifectaPayout": 1460,
+        "averageTrifectaPayout": 1604,
+        "maxTrifectaPayout": 6820,
         "highPayoutRaceCount": 0
       },
       "exhibitionEvidence": {
-        "availableCount": 5,
-        "missingCount": 7,
+        "availableCount": 12,
+        "missingCount": 0,
         "topExhibitionTimeFrames": [
           {
-            "frame": 2,
+            "frame": 3,
             "averageExhibitionTime": 6.83
           },
           {
-            "frame": 3,
+            "frame": 6,
             "averageExhibitionTime": 6.84
           },
           {
-            "frame": 4,
-            "averageExhibitionTime": 6.86
+            "frame": 2,
+            "averageExhibitionTime": 6.85
           }
         ],
         "averageExhibitionTimeByFrame": {
-          "1": 6.87,
-          "2": 6.83,
-          "3": 6.84,
-          "4": 6.86,
-          "5": 6.89,
-          "6": 6.86
+          "1": 6.86,
+          "2": 6.85,
+          "3": 6.83,
+          "4": 6.87,
+          "5": 6.87,
+          "6": 6.84
         }
       },
       "weatherEvidence": {
         "availableCount": 12,
-        "windSpeedAverageMps": 3.67,
+        "windSpeedAverageMps": 2.17,
         "windSpeedMaxMps": 4,
-        "waveHeightAverageCm": 3.67,
+        "waveHeightAverageCm": 2.17,
         "waveHeightMaxCm": 4
       },
       "derivedReadiness": {
@@ -1135,7 +1143,6 @@
         }
       },
       "warnings": [
-        "officialExhibition is not complete for all races",
         "officialResult is not complete for all races"
       ]
     },

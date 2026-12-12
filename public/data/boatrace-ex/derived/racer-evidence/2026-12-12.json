@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "kind": "boatrace-ex-racer-evidence",
   "date": "2026-12-12",
-  "generatedAt": "2026-12-12T07:42:23.298Z",
+  "generatedAt": "2026-12-12T11:03:00.733Z",
   "sourceFiles": [
     {
       "sourceName": "boatrace-ex-history-races",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/history/races/2026-12-12.json",
-      "generatedAt": "2026-12-12T07:42:13.488Z",
+      "generatedAt": "2026-12-12T11:02:44.633Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -16,7 +16,7 @@
       "sourceName": "boatrace-ex-coverage",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/coverage/2026-12-12.json",
-      "generatedAt": "2026-12-12T07:42:01.165Z",
+      "generatedAt": "2026-12-12T11:02:23.431Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     },
@@ -24,7 +24,7 @@
       "sourceName": "boatrace-ex-venue-evidence",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/derived/venue-evidence/2026-12-12.json",
-      "generatedAt": "2026-12-12T07:42:01.576Z",
+      "generatedAt": "2026-12-12T11:02:24.081Z",
       "sourceStatus": "available",
       "coverageStatus": "partial",
       "note": "Optional venue context source for racer evidence v0."
@@ -33,7 +33,7 @@
       "sourceName": "registered-racers.generated.json",
       "sourceType": "derived",
       "sourcePath": "public/data/boatrace-ex/identity/registered-racers.generated.json",
-      "generatedAt": "2026-12-12T07:42:22.917Z",
+      "generatedAt": "2026-12-12T11:03:00.187Z",
       "sourceStatus": "available",
       "coverageStatus": "partial"
     }
@@ -3284,7 +3284,7 @@
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -3315,26 +3315,26 @@
           "raceKey": "2026-12-12:20:07",
           "frameNo": 2,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.12,
+          "exhibitionTime": 6.87,
           "motorNo": "33",
           "boatNo": "45",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.18,
-        "minST": 0.18,
+        "availableCount": 2,
+        "averageST": 0.15,
+        "minST": 0.12,
         "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.92,
-        "bestExhibitionTime": 6.92,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.895,
+        "bestExhibitionTime": 6.87,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -3421,13 +3421,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -3438,9 +3438,9 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:20:05",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.21,
+          "exhibitionTime": 6.89,
           "motorNo": "35",
           "boatNo": "17",
           "sourceStatus": "available"
@@ -3453,27 +3453,27 @@
           "raceKey": "2026-12-12:20:10",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.22,
+          "exhibitionTime": 6.81,
           "motorNo": "35",
           "boatNo": "17",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.215,
+        "minST": 0.21,
+        "maxST": 0.22,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.85,
+        "bestExhibitionTime": 6.81,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -3484,11 +3484,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -5661,8 +5663,8 @@
         },
         "5": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -5687,26 +5689,26 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:12:06",
           "frameNo": 5,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.22,
+          "exhibitionTime": 6.86,
           "motorNo": "68",
           "boatNo": "52",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.15,
+        "availableCount": 2,
+        "averageST": 0.185,
         "minST": 0.15,
-        "maxST": 0.15,
+        "maxST": 0.22,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.79,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.825,
         "bestExhibitionTime": 6.79,
         "sourceStatus": "partial"
       },
@@ -5719,11 +5721,12 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
-          "1": 1
+          "1": 1,
+          "2": 1
         },
-        "top3Count": 1,
+        "top3Count": 2,
         "winCount": 1,
         "sourceStatus": "partial"
       },
@@ -5941,8 +5944,8 @@
         },
         "6": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -5967,26 +5970,26 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:12:09",
           "frameNo": 6,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.19,
+          "exhibitionTime": 6.91,
           "motorNo": "13",
           "boatNo": "11",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.11,
+        "availableCount": 2,
+        "averageST": 0.15,
         "minST": 0.11,
-        "maxST": 0.11,
+        "maxST": 0.19,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.84,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.875,
         "bestExhibitionTime": 6.84,
         "sourceStatus": "partial"
       },
@@ -5999,12 +6002,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
+          "1": 1,
           "3": 1
         },
-        "top3Count": 1,
-        "winCount": 0,
+        "top3Count": 2,
+        "winCount": 1,
         "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
@@ -6362,7 +6366,7 @@
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -6388,26 +6392,26 @@
           "raceKey": "2026-12-12:19:09",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.11,
+          "exhibitionTime": 6.72,
           "motorNo": "56",
           "boatNo": "29",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.15,
-        "minST": 0.15,
+        "availableCount": 2,
+        "averageST": 0.13,
+        "minST": 0.11,
         "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.77,
-        "bestExhibitionTime": 6.77,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.745,
+        "bestExhibitionTime": 6.72,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -6776,8 +6780,8 @@
       "frames": {
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
@@ -6793,9 +6797,9 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:12:08",
           "frameNo": 3,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.89,
           "motorNo": "39",
           "boatNo": "27",
           "sourceStatus": "available"
@@ -6816,19 +6820,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.18,
+        "minST": 0.18,
+        "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.89,
+        "bestExhibitionTime": 6.89,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -6839,11 +6843,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -6920,7 +6926,7 @@
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -6947,7 +6953,7 @@
           "frameNo": 5,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.7,
           "motorNo": "63",
           "boatNo": "43",
           "sourceStatus": "available"
@@ -6963,9 +6969,9 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.79,
-        "bestExhibitionTime": 6.79,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.745,
+        "bestExhibitionTime": 6.7,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -7055,7 +7061,7 @@
         "1": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "3": {
           "count": 1,
@@ -7087,7 +7093,7 @@
           "frameNo": 1,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.78,
           "motorNo": "18",
           "boatNo": "68",
           "sourceStatus": "available"
@@ -7103,7 +7109,7 @@
         "sourceStatus": "missing"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "averageExhibitionTime": 6.78,
         "bestExhibitionTime": 6.78,
         "sourceStatus": "partial"
@@ -7338,7 +7344,7 @@
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -7364,25 +7370,25 @@
           "raceKey": "2026-12-12:20:05",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.86,
           "motorNo": "31",
           "boatNo": "53",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.13,
+        "availableCount": 2,
+        "averageST": 0.155,
         "minST": 0.13,
-        "maxST": 0.13,
+        "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.84,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.85,
         "bestExhibitionTime": 6.84,
         "sourceStatus": "partial"
       },
@@ -7610,13 +7616,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -7627,8 +7633,8 @@
           "raceNo": 3,
           "raceKey": "2026-12-12:12:03",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 1,
+          "startTiming": 0.08,
           "exhibitionTime": 6.81,
           "motorNo": "50",
           "boatNo": "60",
@@ -7642,25 +7648,25 @@
           "raceKey": "2026-12-12:12:08",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.86,
           "motorNo": "50",
           "boatNo": "60",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.11,
+        "minST": 0.08,
+        "maxST": 0.14,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.81,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.835,
         "bestExhibitionTime": 6.81,
         "sourceStatus": "partial"
       },
@@ -7673,11 +7679,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -7748,8 +7756,8 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
@@ -7765,9 +7773,9 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:20:06",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.11,
+          "exhibitionTime": 6.91,
           "motorNo": "29",
           "boatNo": "59",
           "sourceStatus": "available"
@@ -7788,19 +7796,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.11,
+        "minST": 0.11,
+        "maxST": 0.11,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.91,
+        "bestExhibitionTime": 6.91,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -7811,11 +7819,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -8027,12 +8037,12 @@
         "1": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -8044,8 +8054,8 @@
           "raceKey": "2026-12-12:12:06",
           "frameNo": 1,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.85,
           "motorNo": "84",
           "boatNo": "68",
           "sourceStatus": "available"
@@ -8059,26 +8069,26 @@
           "frameNo": 4,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.95,
           "motorNo": "84",
           "boatNo": "68",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.14,
+        "minST": 0.14,
+        "maxST": 0.14,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.9,
+        "bestExhibitionTime": 6.85,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -8584,12 +8594,12 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -8601,8 +8611,8 @@
           "raceKey": "2026-12-12:19:06",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.74,
           "motorNo": "65",
           "boatNo": "22",
           "sourceStatus": "available"
@@ -8615,27 +8625,27 @@
           "raceKey": "2026-12-12:19:10",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.72,
           "motorNo": "65",
           "boatNo": "22",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.16,
+        "minST": 0.14,
+        "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.73,
+        "bestExhibitionTime": 6.72,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -8867,7 +8877,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -8879,7 +8889,7 @@
           "raceKey": "2026-12-12:12:04",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.2,
           "exhibitionTime": 6.84,
           "motorNo": "34",
           "boatNo": "15",
@@ -8894,24 +8904,24 @@
           "frameNo": 6,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.94,
           "motorNo": "34",
           "boatNo": "15",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.2,
+        "minST": 0.2,
+        "maxST": 0.2,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.84,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.89,
         "bestExhibitionTime": 6.84,
         "sourceStatus": "partial"
       },
@@ -9145,7 +9155,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -9172,7 +9182,7 @@
           "frameNo": 6,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.82,
           "motorNo": "23",
           "boatNo": "11",
           "sourceStatus": "available"
@@ -9188,9 +9198,9 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.83,
-        "bestExhibitionTime": 6.83,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.825,
+        "bestExhibitionTime": 6.82,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -9280,7 +9290,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
@@ -9297,7 +9307,7 @@
           "raceKey": "2026-12-12:12:03",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.19,
           "exhibitionTime": 6.82,
           "motorNo": "53",
           "boatNo": "56",
@@ -9312,24 +9322,24 @@
           "frameNo": 3,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.95,
           "motorNo": "53",
           "boatNo": "56",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.19,
+        "minST": 0.19,
+        "maxST": 0.19,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.82,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.885,
         "bestExhibitionTime": 6.82,
         "sourceStatus": "partial"
       },
@@ -10112,7 +10122,7 @@
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
@@ -10143,25 +10153,25 @@
           "raceKey": "2026-12-12:20:06",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.15,
+          "exhibitionTime": 6.86,
           "motorNo": "45",
           "boatNo": "20",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.21,
-        "minST": 0.21,
+        "availableCount": 2,
+        "averageST": 0.18,
+        "minST": 0.15,
         "maxST": 0.21,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.85,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.855,
         "bestExhibitionTime": 6.85,
         "sourceStatus": "partial"
       },
@@ -11226,13 +11236,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -11243,9 +11253,9 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:19:05",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.11,
+          "exhibitionTime": 6.72,
           "motorNo": "45",
           "boatNo": "17",
           "sourceStatus": "available"
@@ -11258,27 +11268,27 @@
           "raceKey": "2026-12-12:19:10",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.08,
+          "exhibitionTime": 6.68,
           "motorNo": "45",
           "boatNo": "17",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.095,
+        "minST": 0.08,
+        "maxST": 0.11,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.7,
+        "bestExhibitionTime": 6.68,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -11289,11 +11299,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -11924,8 +11936,8 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "3": {
           "count": 1,
@@ -11955,27 +11967,27 @@
           "raceNo": 10,
           "raceKey": "2026-12-12:20:10",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.85,
           "motorNo": "5",
           "boatNo": "14",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.19,
-        "minST": 0.19,
+        "availableCount": 2,
+        "averageST": 0.185,
+        "minST": 0.18,
         "maxST": 0.19,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.88,
-        "bestExhibitionTime": 6.88,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.865,
+        "bestExhibitionTime": 6.85,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -11987,12 +11999,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
+          "1": 1,
           "2": 1
         },
-        "top3Count": 1,
-        "winCount": 0,
+        "top3Count": 2,
+        "winCount": 1,
         "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
@@ -12210,7 +12223,7 @@
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -12237,7 +12250,7 @@
           "frameNo": 5,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.78,
           "motorNo": "25",
           "boatNo": "49",
           "sourceStatus": "available"
@@ -12253,9 +12266,9 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.84,
-        "bestExhibitionTime": 6.84,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.81,
+        "bestExhibitionTime": 6.78,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -12907,7 +12920,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -12933,25 +12946,25 @@
           "raceKey": "2026-12-12:12:08",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.21,
+          "exhibitionTime": 6.89,
           "motorNo": "33",
           "boatNo": "64",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.22,
-        "minST": 0.22,
+        "availableCount": 2,
+        "averageST": 0.215,
+        "minST": 0.21,
         "maxST": 0.22,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.85,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.87,
         "bestExhibitionTime": 6.85,
         "sourceStatus": "partial"
       },
@@ -13182,12 +13195,12 @@
         "1": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -13198,9 +13211,9 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:19:07",
           "frameNo": 6,
-          "finishOrder": null,
+          "finishOrder": 2,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.68,
           "motorNo": "67",
           "boatNo": "58",
           "sourceStatus": "available"
@@ -13214,7 +13227,7 @@
           "frameNo": 1,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.66,
           "motorNo": "67",
           "boatNo": "58",
           "sourceStatus": "available"
@@ -13230,10 +13243,10 @@
         "sourceStatus": "missing"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.67,
+        "bestExhibitionTime": 6.66,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -13244,11 +13257,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -14159,12 +14174,12 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -14175,9 +14190,9 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:19:06",
           "frameNo": 5,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.19,
+          "exhibitionTime": 6.77,
           "motorNo": "55",
           "boatNo": "56",
           "sourceStatus": "available"
@@ -14191,26 +14206,26 @@
           "frameNo": 3,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.79,
           "motorNo": "55",
           "boatNo": "56",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.19,
+        "minST": 0.19,
+        "maxST": 0.19,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.78,
+        "bestExhibitionTime": 6.77,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -14221,11 +14236,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -14296,13 +14313,13 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -14313,9 +14330,9 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:19:06",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.24,
+          "exhibitionTime": 6.81,
           "motorNo": "29",
           "boatNo": "72",
           "sourceStatus": "available"
@@ -14328,27 +14345,27 @@
           "raceKey": "2026-12-12:19:10",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.76,
           "motorNo": "29",
           "boatNo": "72",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.21,
+        "minST": 0.18,
+        "maxST": 0.24,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.785,
+        "bestExhibitionTime": 6.76,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -14359,11 +14376,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -16391,12 +16410,12 @@
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -16407,9 +16426,9 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:20:07",
           "frameNo": 5,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.09,
+          "exhibitionTime": 6.87,
           "motorNo": "43",
           "boatNo": "51",
           "sourceStatus": "available"
@@ -16423,26 +16442,26 @@
           "frameNo": 4,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.9,
           "motorNo": "43",
           "boatNo": "51",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.09,
+        "minST": 0.09,
+        "maxST": 0.09,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.885,
+        "bestExhibitionTime": 6.87,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -16453,11 +16472,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -16672,7 +16693,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -16698,25 +16719,25 @@
           "raceKey": "2026-12-12:20:10",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.25,
+          "exhibitionTime": 6.91,
           "motorNo": "52",
           "boatNo": "15",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.21,
+        "availableCount": 2,
+        "averageST": 0.23,
         "minST": 0.21,
-        "maxST": 0.21,
+        "maxST": 0.25,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.77,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.84,
         "bestExhibitionTime": 6.77,
         "sourceStatus": "partial"
       },
@@ -16952,8 +16973,8 @@
         },
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -16978,27 +16999,27 @@
           "raceNo": 10,
           "raceKey": "2026-12-12:19:10",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.13,
+          "exhibitionTime": 6.65,
           "motorNo": "17",
           "boatNo": "60",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.08,
+        "availableCount": 2,
+        "averageST": 0.105,
         "minST": 0.08,
-        "maxST": 0.08,
+        "maxST": 0.13,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.74,
-        "bestExhibitionTime": 6.74,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.695,
+        "bestExhibitionTime": 6.65,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -17010,11 +17031,12 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
-          "1": 1
+          "1": 1,
+          "2": 1
         },
-        "top3Count": 1,
+        "top3Count": 2,
         "winCount": 1,
         "sourceStatus": "partial"
       },
@@ -17088,7 +17110,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
@@ -17105,7 +17127,7 @@
           "raceKey": "2026-12-12:12:03",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.19,
           "exhibitionTime": 6.85,
           "motorNo": "19",
           "boatNo": "88",
@@ -17119,25 +17141,25 @@
           "raceKey": "2026-12-12:12:09",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.24,
+          "exhibitionTime": 6.93,
           "motorNo": "19",
           "boatNo": "88",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.215,
+        "minST": 0.19,
+        "maxST": 0.24,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.85,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.89,
         "bestExhibitionTime": 6.85,
         "sourceStatus": "partial"
       },
@@ -17788,7 +17810,7 @@
         },
         "6": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         }
       },
@@ -17800,8 +17822,8 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:12:04",
           "frameNo": 6,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 3,
+          "startTiming": 0.13,
           "exhibitionTime": 6.83,
           "motorNo": "63",
           "boatNo": "14",
@@ -17823,13 +17845,13 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.13,
+        "minST": 0.13,
+        "maxST": 0.13,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
         "availableCount": 1,
@@ -17846,11 +17868,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -19460,13 +19484,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         },
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -19477,7 +19501,7 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:19:04",
           "frameNo": 1,
-          "finishOrder": null,
+          "finishOrder": 1,
           "startTiming": null,
           "exhibitionTime": 6.73,
           "motorNo": "57",
@@ -19491,25 +19515,25 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:19:09",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.08,
+          "exhibitionTime": 6.73,
           "motorNo": "57",
           "boatNo": "14",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.08,
+        "minST": 0.08,
+        "maxST": 0.08,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "averageExhibitionTime": 6.73,
         "bestExhibitionTime": 6.73,
         "sourceStatus": "partial"
@@ -19523,11 +19547,14 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "finishCounts": {
+          "1": 1,
+          "3": 1
+        },
+        "top3Count": 2,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -19598,8 +19625,8 @@
       "frames": {
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
@@ -19629,27 +19656,27 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:20:08",
           "frameNo": 3,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.21,
+          "exhibitionTime": 6.78,
           "motorNo": "25",
           "boatNo": "47",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.23,
-        "minST": 0.23,
+        "availableCount": 2,
+        "averageST": 0.22,
+        "minST": 0.21,
         "maxST": 0.23,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.83,
-        "bestExhibitionTime": 6.83,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.805,
+        "bestExhibitionTime": 6.78,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -19661,11 +19688,11 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
-          "3": 1
+          "3": 2
         },
-        "top3Count": 1,
+        "top3Count": 2,
         "winCount": 0,
         "sourceStatus": "partial"
       },
@@ -20295,7 +20322,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -20326,26 +20353,26 @@
           "raceKey": "2026-12-12:20:07",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.88,
           "motorNo": "56",
           "boatNo": "35",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.25,
-        "minST": 0.25,
+        "availableCount": 2,
+        "averageST": 0.195,
+        "minST": 0.14,
         "maxST": 0.25,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.93,
-        "bestExhibitionTime": 6.93,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.905,
+        "bestExhibitionTime": 6.88,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -20433,7 +20460,7 @@
         "1": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -20450,7 +20477,7 @@
           "raceKey": "2026-12-12:12:03",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.19,
           "exhibitionTime": 6.78,
           "motorNo": "32",
           "boatNo": "20",
@@ -20464,25 +20491,25 @@
           "raceKey": "2026-12-12:12:07",
           "frameNo": 1,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.21,
+          "exhibitionTime": 6.82,
           "motorNo": "32",
           "boatNo": "20",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.2,
+        "minST": 0.19,
+        "maxST": 0.21,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.78,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.8,
         "bestExhibitionTime": 6.78,
         "sourceStatus": "partial"
       },
@@ -21683,12 +21710,12 @@
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -21699,9 +21726,9 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:20:05",
           "frameNo": 4,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.15,
+          "exhibitionTime": 6.85,
           "motorNo": "28",
           "boatNo": "46",
           "sourceStatus": "available"
@@ -21715,26 +21742,26 @@
           "frameNo": 2,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.83,
           "motorNo": "28",
           "boatNo": "46",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.15,
+        "minST": 0.15,
+        "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.84,
+        "bestExhibitionTime": 6.83,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -21745,11 +21772,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -23080,8 +23109,8 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
@@ -23111,26 +23140,26 @@
           "raceNo": 10,
           "raceKey": "2026-12-12:20:10",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.17,
+          "exhibitionTime": 6.86,
           "motorNo": "9",
           "boatNo": "30",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.21,
-        "minST": 0.21,
+        "availableCount": 2,
+        "averageST": 0.19,
+        "minST": 0.17,
         "maxST": 0.21,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.81,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.835,
         "bestExhibitionTime": 6.81,
         "sourceStatus": "partial"
       },
@@ -23143,11 +23172,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -23916,13 +23947,13 @@
       "frames": {
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -23933,8 +23964,8 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:20:04",
           "frameNo": 3,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 3,
+          "startTiming": 0.1,
           "exhibitionTime": 6.88,
           "motorNo": "40",
           "boatNo": "66",
@@ -23948,26 +23979,26 @@
           "raceKey": "2026-12-12:20:10",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.81,
           "motorNo": "40",
           "boatNo": "66",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.14,
+        "minST": 0.1,
+        "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.88,
-        "bestExhibitionTime": 6.88,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.845,
+        "bestExhibitionTime": 6.81,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -23979,11 +24010,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -24333,7 +24366,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -24364,26 +24397,26 @@
           "raceKey": "2026-12-12:12:05",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.1,
+          "exhibitionTime": 6.82,
           "motorNo": "12",
           "boatNo": "65",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.23,
-        "minST": 0.23,
+        "availableCount": 2,
+        "averageST": 0.165,
+        "minST": 0.1,
         "maxST": 0.23,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.83,
-        "bestExhibitionTime": 6.83,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.825,
+        "bestExhibitionTime": 6.82,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -24476,7 +24509,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -24488,8 +24521,8 @@
           "raceKey": "2026-12-12:12:06",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.19,
+          "exhibitionTime": 6.82,
           "motorNo": "21",
           "boatNo": "63",
           "sourceStatus": "available"
@@ -24510,19 +24543,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.19,
+        "minST": 0.19,
+        "maxST": 0.19,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.82,
+        "bestExhibitionTime": 6.82,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -25312,7 +25345,7 @@
         },
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         }
       },
@@ -25324,8 +25357,8 @@
           "raceNo": 3,
           "raceKey": "2026-12-12:12:03",
           "frameNo": 3,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 2,
+          "startTiming": 0.16,
           "exhibitionTime": 6.82,
           "motorNo": "71",
           "boatNo": "90",
@@ -25347,13 +25380,13 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.16,
+        "minST": 0.16,
+        "maxST": 0.16,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
         "availableCount": 1,
@@ -25370,11 +25403,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -27396,8 +27431,8 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -27413,9 +27448,9 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:12:05",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.08,
+          "exhibitionTime": 6.81,
           "motorNo": "69",
           "boatNo": "86",
           "sourceStatus": "available"
@@ -27436,19 +27471,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.08,
+        "minST": 0.08,
+        "maxST": 0.08,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.81,
+        "bestExhibitionTime": 6.81,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -27459,11 +27494,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -27679,8 +27716,8 @@
         },
         "4": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -27705,9 +27742,9 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:19:08",
           "frameNo": 4,
-          "finishOrder": null,
+          "finishOrder": 3,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.64,
           "motorNo": "53",
           "boatNo": "37",
           "sourceStatus": "available"
@@ -27723,9 +27760,9 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.7,
-        "bestExhibitionTime": 6.7,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.67,
+        "bestExhibitionTime": 6.64,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -27737,11 +27774,12 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
-          "1": 1
+          "1": 1,
+          "3": 1
         },
-        "top3Count": 1,
+        "top3Count": 2,
         "winCount": 1,
         "sourceStatus": "partial"
       },
@@ -27970,7 +28008,7 @@
           "raceKey": "2026-12-12:20:04",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.09,
           "exhibitionTime": 6.89,
           "motorNo": "49",
           "boatNo": "63",
@@ -27992,13 +28030,13 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.09,
+        "minST": 0.09,
+        "maxST": 0.09,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
         "availableCount": 1,
@@ -30893,7 +30931,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -30919,26 +30957,26 @@
           "raceKey": "2026-12-12:19:09",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.77,
           "motorNo": "52",
           "boatNo": "28",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.09,
+        "availableCount": 2,
+        "averageST": 0.115,
         "minST": 0.09,
-        "maxST": 0.09,
+        "maxST": 0.14,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.78,
-        "bestExhibitionTime": 6.78,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.775,
+        "bestExhibitionTime": 6.77,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -31446,7 +31484,7 @@
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
@@ -31478,7 +31516,7 @@
           "frameNo": 2,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.74,
           "motorNo": "24",
           "boatNo": "46",
           "sourceStatus": "available"
@@ -31494,9 +31532,9 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.79,
-        "bestExhibitionTime": 6.79,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.765,
+        "bestExhibitionTime": 6.74,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -31722,7 +31760,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
@@ -31753,26 +31791,26 @@
           "raceKey": "2026-12-12:20:09",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.12,
+          "exhibitionTime": 6.84,
           "motorNo": "61",
           "boatNo": "36",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.15,
-        "minST": 0.15,
+        "availableCount": 2,
+        "averageST": 0.135,
+        "minST": 0.12,
         "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.9,
-        "bestExhibitionTime": 6.9,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.87,
+        "bestExhibitionTime": 6.84,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -32138,13 +32176,13 @@
       "frames": {
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -32155,9 +32193,9 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:19:05",
           "frameNo": 3,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.72,
           "motorNo": "59",
           "boatNo": "55",
           "sourceStatus": "available"
@@ -32169,28 +32207,28 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:19:09",
           "frameNo": 4,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.07,
+          "exhibitionTime": 6.74,
           "motorNo": "59",
           "boatNo": "55",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.105,
+        "minST": 0.07,
+        "maxST": 0.14,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.73,
+        "bestExhibitionTime": 6.72,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -32201,11 +32239,14 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "finishCounts": {
+          "1": 1,
+          "2": 1
+        },
+        "top3Count": 2,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -32276,8 +32317,8 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -32293,9 +32334,9 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:20:08",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.13,
+          "exhibitionTime": 6.89,
           "motorNo": "41",
           "boatNo": "48",
           "sourceStatus": "available"
@@ -32316,19 +32357,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.13,
+        "minST": 0.13,
+        "maxST": 0.13,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.89,
+        "bestExhibitionTime": 6.89,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -32339,11 +32380,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -32561,7 +32604,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -32587,26 +32630,26 @@
           "raceKey": "2026-12-12:20:08",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.25,
+          "exhibitionTime": 6.82,
           "motorNo": "14",
           "boatNo": "40",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.18,
+        "availableCount": 2,
+        "averageST": 0.215,
         "minST": 0.18,
-        "maxST": 0.18,
+        "maxST": 0.25,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.84,
-        "bestExhibitionTime": 6.84,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.83,
+        "bestExhibitionTime": 6.82,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -33254,13 +33297,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -33271,8 +33314,8 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:12:04",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 1,
+          "startTiming": 0.15,
           "exhibitionTime": 6.82,
           "motorNo": "30",
           "boatNo": "26",
@@ -33286,25 +33329,25 @@
           "raceKey": "2026-12-12:12:09",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.2,
+          "exhibitionTime": 6.91,
           "motorNo": "30",
           "boatNo": "26",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.175,
+        "minST": 0.15,
+        "maxST": 0.2,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.82,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.865,
         "bestExhibitionTime": 6.82,
         "sourceStatus": "partial"
       },
@@ -33317,11 +33360,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -35208,8 +35253,8 @@
         },
         "4": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -35220,9 +35265,9 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:20:07",
           "frameNo": 4,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.05,
+          "exhibitionTime": 6.87,
           "motorNo": "47",
           "boatNo": "74",
           "sourceStatus": "available"
@@ -35243,19 +35288,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.05,
+        "minST": 0.05,
+        "maxST": 0.05,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.87,
+        "bestExhibitionTime": 6.87,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -35266,11 +35311,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -35342,12 +35389,12 @@
         "1": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -35358,9 +35405,9 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:20:06",
           "frameNo": 3,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.11,
+          "exhibitionTime": 6.82,
           "motorNo": "30",
           "boatNo": "50",
           "sourceStatus": "available"
@@ -35374,26 +35421,26 @@
           "frameNo": 1,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.87,
           "motorNo": "30",
           "boatNo": "50",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.11,
+        "minST": 0.11,
+        "maxST": 0.11,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.845,
+        "bestExhibitionTime": 6.82,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -35404,11 +35451,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -35620,13 +35669,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -35637,8 +35686,8 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:20:04",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 2,
+          "startTiming": 0.13,
           "exhibitionTime": 6.9,
           "motorNo": "12",
           "boatNo": "72",
@@ -35652,26 +35701,26 @@
           "raceKey": "2026-12-12:20:08",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.23,
+          "exhibitionTime": 6.85,
           "motorNo": "12",
           "boatNo": "72",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.18,
+        "minST": 0.13,
+        "maxST": 0.23,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.9,
-        "bestExhibitionTime": 6.9,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.875,
+        "bestExhibitionTime": 6.85,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -35683,11 +35732,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -36179,8 +36230,8 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
@@ -36210,26 +36261,26 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:19:09",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.09,
+          "exhibitionTime": 6.73,
           "motorNo": "69",
           "boatNo": "59",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.11,
-        "minST": 0.11,
+        "availableCount": 2,
+        "averageST": 0.1,
+        "minST": 0.09,
         "maxST": 0.11,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.7,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.715,
         "bestExhibitionTime": 6.7,
         "sourceStatus": "partial"
       },
@@ -36242,11 +36293,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -36741,7 +36794,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -36753,8 +36806,8 @@
           "raceKey": "2026-12-12:12:05",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.1,
+          "exhibitionTime": 6.84,
           "motorNo": "61",
           "boatNo": "54",
           "sourceStatus": "available"
@@ -36775,19 +36828,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.1,
+        "minST": 0.1,
+        "maxST": 0.1,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.84,
+        "bestExhibitionTime": 6.84,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -37017,7 +37070,7 @@
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -37044,7 +37097,7 @@
           "frameNo": 4,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.67,
           "motorNo": "15",
           "boatNo": "25",
           "sourceStatus": "available"
@@ -37060,9 +37113,9 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.81,
-        "bestExhibitionTime": 6.81,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.74,
+        "bestExhibitionTime": 6.67,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -38406,8 +38459,8 @@
       "frames": {
         "4": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
@@ -38437,26 +38490,26 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:12:08",
           "frameNo": 4,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.91,
           "motorNo": "15",
           "boatNo": "39",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.17,
+        "availableCount": 2,
+        "averageST": 0.175,
         "minST": 0.17,
-        "maxST": 0.17,
+        "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.81,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.86,
         "bestExhibitionTime": 6.81,
         "sourceStatus": "partial"
       },
@@ -38469,11 +38522,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -38683,13 +38738,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -38700,9 +38755,9 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:19:07",
           "frameNo": 1,
-          "finishOrder": null,
+          "finishOrder": 1,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.7,
           "motorNo": "14",
           "boatNo": "34",
           "sourceStatus": "available"
@@ -38716,7 +38771,7 @@
           "frameNo": 2,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.69,
           "motorNo": "14",
           "boatNo": "34",
           "sourceStatus": "available"
@@ -38732,10 +38787,10 @@
         "sourceStatus": "missing"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.695,
+        "bestExhibitionTime": 6.69,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -38746,11 +38801,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -39241,8 +39298,8 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -39258,9 +39315,9 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:19:08",
           "frameNo": 2,
-          "finishOrder": null,
+          "finishOrder": 1,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.75,
           "motorNo": "19",
           "boatNo": "36",
           "sourceStatus": "available"
@@ -39290,10 +39347,10 @@
         "sourceStatus": "missing"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.75,
+        "bestExhibitionTime": 6.75,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -39304,11 +39361,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -40082,7 +40141,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -40094,8 +40153,8 @@
           "raceKey": "2026-12-12:12:07",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.15,
+          "exhibitionTime": 6.86,
           "motorNo": "16",
           "boatNo": "36",
           "sourceStatus": "available"
@@ -40116,19 +40175,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.15,
+        "minST": 0.15,
+        "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.86,
+        "bestExhibitionTime": 6.86,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -40219,8 +40278,8 @@
         },
         "5": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -40245,26 +40304,26 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:12:07",
           "frameNo": 5,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.9,
           "motorNo": "56",
           "boatNo": "13",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.2,
-        "minST": 0.2,
+        "availableCount": 2,
+        "averageST": 0.17,
+        "minST": 0.14,
         "maxST": 0.2,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.86,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.88,
         "bestExhibitionTime": 6.86,
         "sourceStatus": "partial"
       },
@@ -40277,11 +40336,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -40499,7 +40560,7 @@
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -40526,7 +40587,7 @@
           "frameNo": 5,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.92,
           "motorNo": "62",
           "boatNo": "64",
           "sourceStatus": "available"
@@ -40542,8 +40603,8 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.89,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.905,
         "bestExhibitionTime": 6.89,
         "sourceStatus": "partial"
       },
@@ -40911,12 +40972,12 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         }
       },
@@ -40928,7 +40989,7 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:19:04",
           "frameNo": 6,
-          "finishOrder": null,
+          "finishOrder": 3,
           "startTiming": null,
           "exhibitionTime": 6.75,
           "motorNo": "26",
@@ -40942,27 +41003,27 @@
           "raceNo": 10,
           "raceKey": "2026-12-12:19:10",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.15,
+          "exhibitionTime": 6.68,
           "motorNo": "26",
           "boatNo": "66",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.15,
+        "minST": 0.15,
+        "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.75,
-        "bestExhibitionTime": 6.75,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.715,
+        "bestExhibitionTime": 6.68,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -40974,11 +41035,14 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "finishCounts": {
+          "1": 1,
+          "3": 1
+        },
+        "top3Count": 2,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -42029,8 +42093,8 @@
       "frames": {
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -42060,27 +42124,27 @@
           "raceNo": 10,
           "raceKey": "2026-12-12:19:10",
           "frameNo": 3,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.11,
+          "exhibitionTime": 6.67,
           "motorNo": "62",
           "boatNo": "18",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.09,
+        "availableCount": 2,
+        "averageST": 0.1,
         "minST": 0.09,
-        "maxST": 0.09,
+        "maxST": 0.11,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.74,
-        "bestExhibitionTime": 6.74,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.705,
+        "bestExhibitionTime": 6.67,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -42092,11 +42156,12 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
-          "2": 1
+          "2": 1,
+          "3": 1
         },
-        "top3Count": 1,
+        "top3Count": 2,
         "winCount": 0,
         "sourceStatus": "partial"
       },
@@ -43848,7 +43913,7 @@
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -43874,26 +43939,26 @@
           "raceKey": "2026-12-12:19:06",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.73,
           "motorNo": "36",
           "boatNo": "33",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.26,
-        "minST": 0.26,
+        "availableCount": 2,
+        "averageST": 0.22,
+        "minST": 0.18,
         "maxST": 0.26,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.81,
-        "bestExhibitionTime": 6.81,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.77,
+        "bestExhibitionTime": 6.73,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -43980,8 +44045,8 @@
       "frames": {
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -44011,9 +44076,9 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:19:07",
           "frameNo": 3,
-          "finishOrder": null,
+          "finishOrder": 3,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.77,
           "motorNo": "68",
           "boatNo": "15",
           "sourceStatus": "available"
@@ -44029,9 +44094,9 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.8,
-        "bestExhibitionTime": 6.8,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.785,
+        "bestExhibitionTime": 6.77,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -44043,11 +44108,12 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
-          "2": 1
+          "2": 1,
+          "3": 1
         },
-        "top3Count": 1,
+        "top3Count": 2,
         "winCount": 0,
         "sourceStatus": "partial"
       },
@@ -45239,12 +45305,12 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         }
       },
@@ -45256,8 +45322,8 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:20:04",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 1,
+          "startTiming": 0.15,
           "exhibitionTime": 6.81,
           "motorNo": "13",
           "boatNo": "39",
@@ -45270,26 +45336,26 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:20:09",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.08,
+          "exhibitionTime": 6.83,
           "motorNo": "13",
           "boatNo": "39",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.115,
+        "minST": 0.08,
+        "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.81,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.82,
         "bestExhibitionTime": 6.81,
         "sourceStatus": "partial"
       },
@@ -45302,11 +45368,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "finishCounts": {
+          "1": 2
+        },
+        "top3Count": 2,
+        "winCount": 2,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -45800,8 +45868,8 @@
         },
         "6": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -45826,26 +45894,26 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:12:07",
           "frameNo": 6,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.2,
+          "exhibitionTime": 6.9,
           "motorNo": "82",
           "boatNo": "16",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 1,
-        "averageST": 0.23,
-        "minST": 0.23,
+        "availableCount": 2,
+        "averageST": 0.215,
+        "minST": 0.2,
         "maxST": 0.23,
         "lateStartCount": null,
         "flyingOrLateCount": null,
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.88,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.89,
         "bestExhibitionTime": 6.88,
         "sourceStatus": "partial"
       },
@@ -45858,11 +45926,12 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 1,
+        "availableCount": 2,
         "finishCounts": {
+          "2": 1,
           "3": 1
         },
-        "top3Count": 1,
+        "top3Count": 2,
         "winCount": 0,
         "sourceStatus": "partial"
       },
@@ -46073,13 +46142,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -46090,9 +46159,9 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:20:06",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.12,
+          "exhibitionTime": 6.79,
           "motorNo": "20",
           "boatNo": "37",
           "sourceStatus": "available"
@@ -46104,28 +46173,28 @@
           "raceNo": 10,
           "raceKey": "2026-12-12:20:10",
           "frameNo": 3,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.16,
+          "exhibitionTime": 6.83,
           "motorNo": "20",
           "boatNo": "37",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.14,
+        "minST": 0.12,
+        "maxST": 0.16,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.81,
+        "bestExhibitionTime": 6.79,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -46136,11 +46205,14 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "finishCounts": {
+          "1": 1,
+          "3": 1
+        },
+        "top3Count": 2,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -46212,7 +46284,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
@@ -46229,7 +46301,7 @@
           "raceKey": "2026-12-12:20:04",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.14,
           "exhibitionTime": 6.91,
           "motorNo": "48",
           "boatNo": "69",
@@ -46244,25 +46316,25 @@
           "frameNo": 3,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.85,
           "motorNo": "48",
           "boatNo": "69",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.14,
+        "minST": 0.14,
+        "maxST": 0.14,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.91,
-        "bestExhibitionTime": 6.91,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.88,
+        "bestExhibitionTime": 6.85,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -47752,12 +47824,12 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -47769,8 +47841,8 @@
           "raceKey": "2026-12-12:19:05",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.08,
+          "exhibitionTime": 6.78,
           "motorNo": "61",
           "boatNo": "42",
           "sourceStatus": "available"
@@ -47783,27 +47855,27 @@
           "raceKey": "2026-12-12:19:09",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.06,
+          "exhibitionTime": 6.74,
           "motorNo": "61",
           "boatNo": "42",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.07,
+        "minST": 0.06,
+        "maxST": 0.08,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.76,
+        "bestExhibitionTime": 6.74,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -48863,13 +48935,13 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -48880,9 +48952,9 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:20:05",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.12,
+          "exhibitionTime": 6.95,
           "motorNo": "55",
           "boatNo": "34",
           "sourceStatus": "available"
@@ -48895,27 +48967,27 @@
           "raceKey": "2026-12-12:20:09",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.11,
+          "exhibitionTime": 6.89,
           "motorNo": "55",
           "boatNo": "34",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 2,
+        "averageST": 0.115,
+        "minST": 0.11,
+        "maxST": 0.12,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.92,
+        "bestExhibitionTime": 6.89,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -48926,11 +48998,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -51370,13 +51444,13 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -51387,9 +51461,9 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:19:06",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.16,
+          "exhibitionTime": 6.73,
           "motorNo": "32",
           "boatNo": "35",
           "sourceStatus": "available"
@@ -51403,26 +51477,26 @@
           "frameNo": 6,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.81,
           "motorNo": "32",
           "boatNo": "35",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.16,
+        "minST": 0.16,
+        "maxST": 0.16,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 2,
+        "averageExhibitionTime": 6.77,
+        "bestExhibitionTime": 6.73,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -51433,11 +51507,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -53183,8 +53259,8 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "6": {
           "count": 1,
@@ -53200,9 +53276,9 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:12:07",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.2,
+          "exhibitionTime": 6.87,
           "motorNo": "72",
           "boatNo": "66",
           "sourceStatus": "available"
@@ -53223,19 +53299,19 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.2,
+        "minST": 0.2,
+        "maxST": 0.2,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.87,
+        "bestExhibitionTime": 6.87,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -53246,11 +53322,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -53879,8 +53957,8 @@
       "frames": {
         "3": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         },
         "5": {
           "count": 1,
@@ -53910,9 +53988,9 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:19:08",
           "frameNo": 3,
-          "finishOrder": null,
+          "finishOrder": 2,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.8,
           "motorNo": "43",
           "boatNo": "23",
           "sourceStatus": "available"
@@ -53928,9 +54006,9 @@
         "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 1,
-        "averageExhibitionTime": 6.88,
-        "bestExhibitionTime": 6.88,
+        "availableCount": 2,
+        "averageExhibitionTime": 6.84,
+        "bestExhibitionTime": 6.8,
         "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
@@ -53942,11 +54020,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -54017,7 +54097,7 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         },
         "6": {
@@ -54034,8 +54114,8 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:12:04",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 2,
+          "startTiming": 0.18,
           "exhibitionTime": 6.84,
           "motorNo": "67",
           "boatNo": "74",
@@ -54057,13 +54137,13 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.18,
+        "minST": 0.18,
+        "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
         "availableCount": 1,
@@ -54080,11 +54160,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -54398,7 +54480,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -54410,27 +54492,27 @@
           "raceKey": "2026-12-12:12:06",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.28,
+          "exhibitionTime": 6.82,
           "motorNo": "17",
           "boatNo": "37",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.28,
+        "minST": 0.28,
+        "maxST": 0.28,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.82,
+        "bestExhibitionTime": 6.82,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -55716,7 +55798,7 @@
       "frames": {
         "5": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         }
       },
@@ -55728,7 +55810,7 @@
           "raceNo": 4,
           "raceKey": "2026-12-12:19:04",
           "frameNo": 5,
-          "finishOrder": null,
+          "finishOrder": 2,
           "startTiming": null,
           "exhibitionTime": 6.88,
           "motorNo": "20",
@@ -55760,11 +55842,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -55967,7 +56051,7 @@
           "raceKey": "2026-12-12:12:04",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.2,
           "exhibitionTime": 6.85,
           "motorNo": "14",
           "boatNo": "21",
@@ -55975,13 +56059,13 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.2,
+        "minST": 0.2,
+        "maxST": 0.2,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
         "availableCount": 1,
@@ -56195,7 +56279,7 @@
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -56207,27 +56291,27 @@
           "raceKey": "2026-12-12:12:07",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.88,
           "motorNo": "25",
           "boatNo": "57",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.18,
+        "minST": 0.18,
+        "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.88,
+        "bestExhibitionTime": 6.88,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -57154,8 +57238,8 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -57166,28 +57250,28 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:20:09",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.09,
+          "exhibitionTime": 6.83,
           "motorNo": "46",
           "boatNo": "65",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.09,
+        "minST": 0.09,
+        "maxST": 0.09,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.83,
+        "bestExhibitionTime": 6.83,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -57198,11 +57282,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -58118,8 +58204,8 @@
       "frames": {
         "4": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -58130,28 +58216,28 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:12:06",
           "frameNo": 4,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.24,
+          "exhibitionTime": 6.84,
           "motorNo": "62",
           "boatNo": "29",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.24,
+        "minST": 0.24,
+        "maxST": 0.24,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.84,
+        "bestExhibitionTime": 6.84,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -58162,11 +58248,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -58237,8 +58325,8 @@
       "frames": {
         "4": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -58249,28 +58337,28 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:12:05",
           "frameNo": 4,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.88,
           "motorNo": "28",
           "boatNo": "18",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.14,
+        "minST": 0.14,
+        "maxST": 0.14,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.88,
+        "bestExhibitionTime": 6.88,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -58281,11 +58369,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -60155,8 +60245,8 @@
       "frames": {
         "5": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -60167,28 +60257,28 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:20:09",
           "frameNo": 5,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.11,
+          "exhibitionTime": 6.84,
           "motorNo": "7",
           "boatNo": "41",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.11,
+        "minST": 0.11,
+        "maxST": 0.11,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.84,
+        "bestExhibitionTime": 6.84,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -60199,11 +60289,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -60515,7 +60607,7 @@
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -60528,7 +60620,7 @@
           "frameNo": 2,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.95,
           "motorNo": "81",
           "boatNo": "87",
           "sourceStatus": "available"
@@ -60544,10 +60636,10 @@
         "sourceStatus": "missing"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.95,
+        "bestExhibitionTime": 6.95,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -61233,7 +61325,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -61245,27 +61337,27 @@
           "raceKey": "2026-12-12:20:06",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.22,
+          "exhibitionTime": 6.85,
           "motorNo": "44",
           "boatNo": "73",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.22,
+        "minST": 0.22,
+        "maxST": 0.22,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.85,
+        "bestExhibitionTime": 6.85,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -61352,7 +61444,7 @@
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -61364,27 +61456,27 @@
           "raceKey": "2026-12-12:12:08",
           "frameNo": 2,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.2,
+          "exhibitionTime": 6.77,
           "motorNo": "75",
           "boatNo": "19",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.2,
+        "minST": 0.2,
+        "maxST": 0.2,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.77,
+        "bestExhibitionTime": 6.77,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -62667,7 +62759,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -62679,27 +62771,27 @@
           "raceKey": "2026-12-12:19:05",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.14,
+          "exhibitionTime": 6.75,
           "motorNo": "21",
           "boatNo": "40",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.14,
+        "minST": 0.14,
+        "maxST": 0.14,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.75,
+        "bestExhibitionTime": 6.75,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -65660,7 +65752,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -65672,27 +65764,27 @@
           "raceKey": "2026-12-12:19:06",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.26,
+          "exhibitionTime": 6.73,
           "motorNo": "12",
           "boatNo": "64",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.26,
+        "minST": 0.26,
+        "maxST": 0.26,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.73,
+        "bestExhibitionTime": 6.73,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -67458,7 +67550,7 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
+          "resultAvailableCount": 1,
           "exhibitionAvailableCount": 1
         }
       },
@@ -67470,8 +67562,8 @@
           "raceNo": 3,
           "raceKey": "2026-12-12:12:03",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
+          "finishOrder": 3,
+          "startTiming": 0.15,
           "exhibitionTime": 6.81,
           "motorNo": "77",
           "boatNo": "75",
@@ -67479,13 +67571,13 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.15,
+        "minST": 0.15,
+        "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
         "availableCount": 1,
@@ -67502,11 +67594,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -68058,7 +68152,7 @@
         "4": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -68070,27 +68164,27 @@
           "raceKey": "2026-12-12:20:08",
           "frameNo": 4,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.19,
+          "exhibitionTime": 6.89,
           "motorNo": "6",
           "boatNo": "25",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.19,
+        "minST": 0.19,
+        "maxST": 0.19,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.89,
+        "bestExhibitionTime": 6.89,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -69015,8 +69109,8 @@
       "frames": {
         "5": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -69027,28 +69121,28 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:12:05",
           "frameNo": 5,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.11,
+          "exhibitionTime": 6.89,
           "motorNo": "26",
           "boatNo": "89",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.11,
+        "minST": 0.11,
+        "maxST": 0.11,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.89,
+        "bestExhibitionTime": 6.89,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -69059,11 +69153,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -69374,8 +69470,8 @@
       "frames": {
         "4": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -69386,28 +69482,28 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:12:09",
           "frameNo": 4,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.17,
+          "exhibitionTime": 6.88,
           "motorNo": "60",
           "boatNo": "34",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.17,
+        "minST": 0.17,
+        "maxST": 0.17,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.88,
+        "bestExhibitionTime": 6.88,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -69418,11 +69514,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -70694,7 +70792,7 @@
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -70706,27 +70804,27 @@
           "raceKey": "2026-12-12:12:05",
           "frameNo": 2,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.09,
+          "exhibitionTime": 6.87,
           "motorNo": "59",
           "boatNo": "12",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.09,
+        "minST": 0.09,
+        "maxST": 0.09,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.87,
+        "bestExhibitionTime": 6.87,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -71664,7 +71762,7 @@
           "raceKey": "2026-12-12:20:04",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.11,
           "exhibitionTime": 6.86,
           "motorNo": "42",
           "boatNo": "55",
@@ -71672,13 +71770,13 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.11,
+        "minST": 0.11,
+        "maxST": 0.11,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
         "availableCount": 1,
@@ -72493,7 +72591,7 @@
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -72505,27 +72603,27 @@
           "raceKey": "2026-12-12:19:05",
           "frameNo": 2,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.16,
+          "exhibitionTime": 6.77,
           "motorNo": "71",
           "boatNo": "13",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.16,
+        "minST": 0.16,
+        "maxST": 0.16,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.77,
+        "bestExhibitionTime": 6.77,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -73335,8 +73433,8 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -73347,28 +73445,28 @@
           "raceNo": 6,
           "raceKey": "2026-12-12:12:06",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.19,
+          "exhibitionTime": 6.81,
           "motorNo": "78",
           "boatNo": "77",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.19,
+        "minST": 0.19,
+        "maxST": 0.19,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.81,
+        "bestExhibitionTime": 6.81,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -73379,11 +73477,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -74171,7 +74271,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -74183,27 +74283,27 @@
           "raceKey": "2026-12-12:20:05",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.16,
+          "exhibitionTime": 6.79,
           "motorNo": "26",
           "boatNo": "16",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.16,
+        "minST": 0.16,
+        "maxST": 0.16,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.79,
+        "bestExhibitionTime": 6.79,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -74650,8 +74750,8 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -74662,28 +74762,28 @@
           "raceNo": 9,
           "raceKey": "2026-12-12:12:09",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.24,
+          "exhibitionTime": 6.86,
           "motorNo": "73",
           "boatNo": "78",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.24,
+        "minST": 0.24,
+        "maxST": 0.24,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.86,
+        "bestExhibitionTime": 6.86,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -74694,11 +74794,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -76216,7 +76318,7 @@
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -76229,7 +76331,7 @@
           "frameNo": 5,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.87,
           "motorNo": "52",
           "boatNo": "53",
           "sourceStatus": "available"
@@ -76245,10 +76347,10 @@
         "sourceStatus": "missing"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.87,
+        "bestExhibitionTime": 6.87,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -77175,8 +77277,8 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -77187,28 +77289,28 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:12:08",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.23,
+          "exhibitionTime": 6.91,
           "motorNo": "23",
           "boatNo": "80",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.23,
+        "minST": 0.23,
+        "maxST": 0.23,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.91,
+        "bestExhibitionTime": 6.91,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -77219,11 +77321,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -77535,7 +77639,7 @@
         "5": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -77547,27 +77651,27 @@
           "raceKey": "2026-12-12:20:06",
           "frameNo": 5,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.13,
+          "exhibitionTime": 6.84,
           "motorNo": "59",
           "boatNo": "29",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.13,
+        "minST": 0.13,
+        "maxST": 0.13,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.84,
+        "bestExhibitionTime": 6.84,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -78382,7 +78486,7 @@
           "raceKey": "2026-12-12:12:04",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
+          "startTiming": 0.2,
           "exhibitionTime": 6.86,
           "motorNo": "65",
           "boatNo": "62",
@@ -78390,13 +78494,13 @@
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.2,
+        "minST": 0.2,
+        "maxST": 0.2,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
         "availableCount": 1,
@@ -79088,7 +79192,7 @@
         "1": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -79101,7 +79205,7 @@
           "frameNo": 1,
           "finishOrder": null,
           "startTiming": null,
-          "exhibitionTime": null,
+          "exhibitionTime": 6.95,
           "motorNo": "37",
           "boatNo": "61",
           "sourceStatus": "available"
@@ -79117,10 +79221,10 @@
         "sourceStatus": "missing"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.95,
+        "bestExhibitionTime": 6.95,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -79563,8 +79667,8 @@
       "frames": {
         "2": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -79575,28 +79679,28 @@
           "raceNo": 8,
           "raceKey": "2026-12-12:20:08",
           "frameNo": 2,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 2,
+          "startTiming": 0.18,
+          "exhibitionTime": 6.79,
           "motorNo": "15",
           "boatNo": "71",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.18,
+        "minST": 0.18,
+        "maxST": 0.18,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.79,
+        "bestExhibitionTime": 6.79,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -79607,11 +79711,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "2": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -79802,7 +79908,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -79814,27 +79920,27 @@
           "raceKey": "2026-12-12:20:07",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.24,
+          "exhibitionTime": 6.85,
           "motorNo": "8",
           "boatNo": "19",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.24,
+        "minST": 0.24,
+        "maxST": 0.24,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.85,
+        "bestExhibitionTime": 6.85,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -80636,8 +80742,8 @@
       "frames": {
         "1": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -80648,28 +80754,28 @@
           "raceNo": 7,
           "raceKey": "2026-12-12:20:07",
           "frameNo": 1,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 1,
+          "startTiming": 0.04,
+          "exhibitionTime": 6.86,
           "motorNo": "18",
           "boatNo": "27",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.04,
+        "minST": 0.04,
+        "maxST": 0.04,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.86,
+        "bestExhibitionTime": 6.86,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -80680,11 +80786,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
-        "winCount": 0,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "finishCounts": {
+          "1": 1
+        },
+        "top3Count": 1,
+        "winCount": 1,
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -80875,7 +80983,7 @@
         "3": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -80887,27 +80995,27 @@
           "raceKey": "2026-12-12:20:05",
           "frameNo": 3,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.15,
+          "exhibitionTime": 6.78,
           "motorNo": "10",
           "boatNo": "13",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.15,
+        "minST": 0.15,
+        "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.78,
+        "bestExhibitionTime": 6.78,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -81353,7 +81461,7 @@
         "2": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -81365,27 +81473,27 @@
           "raceKey": "2026-12-12:12:09",
           "frameNo": 2,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.21,
+          "exhibitionTime": 6.85,
           "motorNo": "27",
           "boatNo": "70",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.21,
+        "minST": 0.21,
+        "maxST": 0.21,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.85,
+        "bestExhibitionTime": 6.85,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -81471,8 +81579,8 @@
       "frames": {
         "5": {
           "count": 1,
-          "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "resultAvailableCount": 1,
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -81483,28 +81591,28 @@
           "raceNo": 5,
           "raceKey": "2026-12-12:19:05",
           "frameNo": 5,
-          "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "finishOrder": 3,
+          "startTiming": 0.15,
+          "exhibitionTime": 6.78,
           "motorNo": "40",
           "boatNo": "71",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.15,
+        "minST": 0.15,
+        "maxST": 0.15,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.78,
+        "bestExhibitionTime": 6.78,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
@@ -81515,11 +81623,13 @@
         "note": "Final course / exhibition course comparison is only populated when source-backed course data exists."
       },
       "resultEvidence": {
-        "availableCount": 0,
-        "finishCounts": {},
-        "top3Count": 0,
+        "availableCount": 1,
+        "finishCounts": {
+          "3": 1
+        },
+        "top3Count": 1,
         "winCount": 0,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "motorBoatEvidence": {
         "motorNos": [
@@ -81712,7 +81822,7 @@
         "6": {
           "count": 1,
           "resultAvailableCount": 0,
-          "exhibitionAvailableCount": 0
+          "exhibitionAvailableCount": 1
         }
       },
       "raceEvidence": [
@@ -81724,27 +81834,27 @@
           "raceKey": "2026-12-12:20:09",
           "frameNo": 6,
           "finishOrder": null,
-          "startTiming": null,
-          "exhibitionTime": null,
+          "startTiming": 0.17,
+          "exhibitionTime": 6.81,
           "motorNo": "57",
           "boatNo": "18",
           "sourceStatus": "available"
         }
       ],
       "startEvidence": {
-        "availableCount": 0,
-        "averageST": null,
-        "minST": null,
-        "maxST": null,
+        "availableCount": 1,
+        "averageST": 0.17,
+        "minST": 0.17,
+        "maxST": 0.17,
         "lateStartCount": null,
         "flyingOrLateCount": null,
-        "sourceStatus": "missing"
+        "sourceStatus": "partial"
       },
       "exhibitionEvidence": {
-        "availableCount": 0,
-        "averageExhibitionTime": null,
-        "bestExhibitionTime": null,
-        "sourceStatus": "missing"
+        "availableCount": 1,
+        "averageExhibitionTime": 6.81,
+        "bestExhibitionTime": 6.81,
+        "sourceStatus": "partial"
       },
       "courseChangeEvidence": {
         "availableCount": 0,
