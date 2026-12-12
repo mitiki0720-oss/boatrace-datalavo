@@ -8,22 +8,22 @@
 
 ## Summary
 
-- registeredAppearanceCount: 98772
+- registeredAppearanceCount: 98988
 - uniqueRegistrationNoCount: 1635
 - uniqueNormalizedRacerNameCount: 1635
-- validRegistrationNoCount: 98772
+- validRegistrationNoCount: 98988
 - invalidRegistrationNoCount: 0
 - duplicateRegistrationNoCount: 1634
 - sameRegistrationNoMultipleNameCount: 0
 - sameNameMultipleRegistrationNoCount: 0
 - raceLevelDuplicateRegistrationNoCount: 0
 - raceLevelDuplicateBoatNoCount: 0
-- provenanceCompleteCount: 98772
+- provenanceCompleteCount: 98988
 - provenanceMissingCount: 0
 - collisionCount: 0
 - aliasCandidateCount: 0
 - safeRegisteredIdentityCount: 1635
-- racerEvidenceMatchedRegistrationCount: 61416
+- racerEvidenceMatchedRegistrationCount: 61548
 - racerEvidenceMismatchCount: 0
 
 ## Classification
@@ -35,7 +35,7 @@
 
 ## Provenance
 
-- official-derived: 98772
+- official-derived: 98988
 
 ## Safety
 

@@ -1,7 +1,7 @@
 # Boat EX Racer Evidence Registry Linkage (2026-12-12)
 
 - registry identities: 1635
-- official registrationNo linked: 61416
+- official registrationNo linked: 61548
 - exact unique name-linked: 0
 - exact unique name-linked appearances: 0
 - unlinkedRegistered: 0
