@@ -34,7 +34,7 @@ function browserDriver(){
    win().__s3copy="";const second=await wait(()=>doc().querySelector('button[data-range-key="7r12r"]'),"back range");second.click();const back=await wait(()=>win().__s3copy,"back copy");
    yes(front!==back&&front.includes("COPY RANGE")&&back.includes("COPY RANGE"),"front/back text");results.push("actual Copy Range front/back");
    const ta=doc().querySelector(".boat-prediction-paste-textarea");
-   Object.getOwnPropertyDescriptor(win().HTMLTextAreaElement.prototype,"value").set.call(ta,txt);ta.dispatchEvent(new win().Event("input",{bubbles:true}));
+   Object.getOwnPropertyDescriptor(win().HTMLTextAreaElement.prototype,"value").set.call(ta,txt);ta.dispatchEvent(new (win().Event)("input",{bubbles:true}));
    await sleep(400);button(doc(),"保存").click();
    await wait(()=>doc().body.innerText.includes("予想を保存しました"),"durable save");results.push("Prediction UI save");
    const old=doc();win().location.reload();
