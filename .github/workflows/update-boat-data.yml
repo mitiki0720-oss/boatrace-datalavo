@@ -11,6 +11,7 @@ on:
         options:
           - initial
           - active
+          - delta
           - results
           - final
       targetSession:
@@ -42,15 +43,17 @@ on:
         required: false
         default: "false"
   schedule:
-    # 00:05, 06:05, 08:00, 09:43-21:43 hourly, and 23:30 JST. Schedules are UTC.
-    # 06:05 JST refreshes all official pre-race material once after morning publication.
-    # 08:00 JST retries initial official data without the legacy EX pipeline.
-    # 23:30 JST runs final mode for official results and exhibition backfill.
-    # Legacy EX generation is manual opt-in only; no scheduled runs.
+    # JST 00:05, 06:05, 08:00 initial; 07:13-23:13 every 30 min (UTC cron).
+    # 12:43 and 21:43 use existing broad results recovery; other slots use bounded delta.
+    # 23:30 final retains all-race result and exhibition backfill.
+    # Event status (:00/:30) and midnight (:20/:50) keep their separate schedules.
+    # Legacy EX remains manual opt-in only.
     - cron: "5 15 * * *"
     - cron: "5 21 * * *"
     - cron: "0 23 * * *"
-    - cron: "43 0-12 * * *"
+    - cron: "13 0-14,22-23 * * *"
+    - cron: "43 0-2,4-11,13,22-23 * * *"
+    - cron: "43 3,12 * * *"
     - cron: "30 14 * * *"
 
 concurrency:
@@ -100,21 +103,16 @@ jobs:
           MODE="$REQUESTED_MODE"
           CURRENT_JST_DATE="$(TZ=Asia/Tokyo date +%F)"
           SCHEDULED_INTENDED_DATE=""
-          if [ "$EVENT_SCHEDULE" = "43 0-12 * * *" ]; then
-            MODE="results"
-          fi
-          if [ "$EVENT_SCHEDULE" = "0 23 * * *" ]; then
-            MODE="initial"
-          fi
-          if [ "$EVENT_SCHEDULE" = "30 14 * * *" ]; then
-            MODE="final"
-            SCHEDULED_INTENDED_DATE="$(node scripts/boatUpdateScheduleDate.mjs --schedule "$EVENT_SCHEDULE")"
+          if [ -n "$EVENT_SCHEDULE" ]; then
+            SLOT="$(node scripts/boatUpdateScheduleDate.mjs --schedule "$EVENT_SCHEDULE" --slot)"
+            read -r MODE SCHEDULED_INTENDED_DATE SCHEDULED_AT <<< "$SLOT"
             TARGET_DATE="$SCHEDULED_INTENDED_DATE"
+            echo "[update-boat-data] inferred scheduled slot=$SCHEDULED_AT"
           fi
 
           RESOLVED_TARGET_DATE="${TARGET_DATE:-$CURRENT_JST_DATE}"
           echo "[update-boat-data] mode=$MODE"
-          echo "[update-boat-data] scheduled intended date=${SCHEDULED_INTENDED_DATE:-not-scheduled-final}"
+          echo "[update-boat-data] scheduled intended date=${SCHEDULED_INTENDED_DATE:-manual}"
           echo "[update-boat-data] current JST date=$CURRENT_JST_DATE"
           echo "[update-boat-data] resolved target date=$RESOLVED_TARGET_DATE"
 
@@ -124,7 +122,7 @@ jobs:
 
           source scripts/boatTodayPublicationGuard.sh
           boat_publication_guard --phase start --target-date "$RESOLVED_TARGET_DATE" --plan "$RUNNER_TEMP/boat-publication.json"
-          if [ "$MODE" = "results" ]; then
+          if [[ "$MODE" == "results" || "$MODE" == "delta" ]]; then
             node scripts/ensureBoatResultsInputs.mjs --target-date "$RESOLVED_TARGET_DATE" --target-session "${{ inputs.targetSession || 'auto' }}"
           fi
           node scripts/updateBoatData.mjs "${ARGS[@]}"
