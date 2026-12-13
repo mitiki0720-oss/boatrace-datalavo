@@ -16,6 +16,7 @@ function transpileTsModule(relativePath) {
 	const outputPath = path.join(tempDir, path.basename(relativePath).replace(/\.ts$/, ".mjs"));
 	const source = fs.readFileSync(sourcePath, "utf8");
 	const transpiled = ts.transpileModule(source, {
+		fileName: sourcePath,
 		compilerOptions: {
 			module: ts.ModuleKind.ESNext,
 			target: ts.ScriptTarget.ES2022,
