@@ -20,6 +20,7 @@ on:
       - 'scripts/updateBoatVenueEventStatuses.mjs'
       - 'scripts/checkBoatVenueEventStatusLive.mjs'
       - 'scripts/boatVenueEventStatus.mjs'
+      - 'scripts/checkBoatEventStatusSnapshot.test.mjs'
 permissions:
   contents: read
 jobs:
@@ -44,6 +45,7 @@ jobs:
           node scripts/checkBoatPredictionWeatherTiming.mjs
           node --test scripts/checkBoatReviewLiveResults.test.mjs
           node scripts/checkBoatVenueEventStatusLive.mjs --fixtures-only --target-date 2026-09-21
+          node --test scripts/checkBoatEventStatusSnapshot.test.mjs
       - name: Existing Copy Range and build
         run: |
           node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs

@@ -56,10 +56,10 @@ export function applyVenueEventStatusUpdates(feed, officialStatuses, { targetDat
 	return { feed: nextFeed, changedVenues };
 }
 
-export async function main(rawOptions = {}) {
+export async function main(rawOptions = {}, dependencies = {}) {
 	const targetDate = resolveJstTargetDate(rawOptions.targetDate);
 	const outputDir = path.resolve(projectRoot, rawOptions.outputDir ?? "public/data/boatrace");
-	const official = await fetchOfficialVenueEventStatuses({ targetDate });
+	const official = await (dependencies.fetchOfficialVenueEventStatuses ?? fetchOfficialVenueEventStatuses)({ targetDate });
 	if (official.date !== targetDate || !Array.isArray(official.statuses) || !official.statuses.length || official.statuses.some((item) => item.date !== targetDate || !/^\d{2}$/.test(item.venueCode) || !["normal", "cancelled", "postponed"].includes(item.eventStatus)) || new Set(official.statuses.map((item) => item.venueCode)).size !== official.statuses.length) {
 		throw new Error("Invalid official event status snapshot");
 	}
