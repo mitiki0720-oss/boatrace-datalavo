@@ -1,0 +1,26 @@
+name: Boat storage S1 isolated migration
+on:
+  push:
+    branches: [boat-storage-s1-migration]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Native Chromium IndexedDB migration and integrity tests
+        run: |
+          google-chrome --version
+          node scripts/checkBoatIndexedDbMigration.mjs
+      - name: Existing prediction and Review regressions
+        run: |
+          node scripts/checkBoatPredictionBetParser.mjs
+          node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatReviewLiveResults.test.mjs
+          npm run build
