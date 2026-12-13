@@ -1,4 +1,5 @@
 import { isBoatIdbActive, readBoatIdbMap, getBoatIdbBytes } from "./boatIndexedDbEngine";
+import { BOAT_MIGRATION_KEYS } from "./boatIndexedDbMigration";
 import {
 	loadBoatPredictionRecords,
 	pruneBoatPredictionRecordsByDate,
@@ -126,10 +127,9 @@ export function getBoatLocalStorageUsageBytes(): number {
 	}
 
 	let bytes = 0;
-	for (let index = 0; index < window.localStorage.length; index += 1) {
-		const key = window.localStorage.key(index);
-		if (!key) continue;
-		bytes += new Blob([key, window.localStorage.getItem(key) ?? ""]).size;
+	for (const key of Object.values(BOAT_MIGRATION_KEYS)) {
+		const value=window.localStorage.getItem(key);
+		if(value!==null)bytes+=(key.length+value.length)*2;
 	}
 	return bytes;
 }

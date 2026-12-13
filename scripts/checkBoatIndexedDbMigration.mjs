@@ -9,9 +9,13 @@ import ts from "typescript";
 const js=ts.transpileModule(readFileSync("src/lib/boatIndexedDbMigration.ts","utf8"),{
   compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}
 }).outputText;
+const engineJs=ts.transpileModule(readFileSync("src/lib/boatIndexedDbEngine.ts","utf8"),{
+  compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}
+}).outputText.replace('from "./boatIndexedDbMigration"','from "/migration.js"');
 const html="<!doctype html><meta charset=utf-8><script type=module src=/test.js></script>";
 const client=String.raw`
 import {BOAT_MIGRATION_KEYS as K,inspectBoatStorageMigration,stageBoatStorageMigration,verifyBoatStagedMigration} from "/migration.js";
+import {openBoatRecordEngine} from "/engine.js";
 const eq=(a,b,msg)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(msg+" expected "+JSON.stringify(b)+" got "+JSON.stringify(a));};
 const yes=(x,msg)=>{if(!x)throw Error(msg);};
 const reject=async(f,msg)=>{let failed=false;try{await f();}catch{failed=true;}yes(failed,msg);};
@@ -80,6 +84,63 @@ try{
    db.close();
    await reject(()=>verifyBoatStagedMigration(s,indexedDB,dbname(6)),"same-count corruption");
  });
+
+ await test("S2 active store: 288/288/288 plus draft, single-row update and reopen persistence",async()=>{
+   const entries=fixture(288,288,288),source=memoryStorage(entries);
+   const engine=await openBoatRecordEngine(source,indexedDB,dbname(7));
+   for(const kind of ["predictions","practice","johnson","reviewDrafts"]){
+     const expected=JSON.parse(source.getItem(K[kind])),actual=engine.read(kind);
+     eq(Object.keys(actual).length,Object.keys(expected).length,"count "+kind);
+     for(const key of Object.keys(expected))eq(actual[key],expected[key],"exact "+kind);
+   }
+   const original=engine.read("predictions"),next=engine.read("practice");
+   next["boat:0"]={...next["boat:0"],memo:"更新",unknown:[0,false,null]};
+   const result=await engine.write({practice:next});
+   eq([result.ok,result.written,result.deleted,result.revision],[true,1,0,1],"only one row committed");
+   eq(await engine.write({practice:next}),{ok:true,written:0,deleted:0,revision:1},"no-op");
+   eq(engine.read("predictions"),original,"original untouched");
+   engine.close();
+   const again=await openBoatRecordEngine(source,indexedDB,dbname(7));
+   eq(again.read("practice")["boat:0"],next["boat:0"],"durable reload");
+   eq(Object.keys(again.read("practice")).length,288,"all practice retained");
+   eq(entries.map(([k])=>source.getItem(k)),entries.map(([,v])=>v),"legacy untouched");
+   again.close();
+ });
+ await test("S2 same DB concurrent sessions reject stale writer and preserve newer data",async()=>{
+   const source=memoryStorage(fixture(2,2));
+   const a=await openBoatRecordEngine(source,indexedDB,dbname(8));
+   const b=await openBoatRecordEngine(source,indexedDB,dbname(8));
+   const first=a.read("practice"),second=b.read("practice");
+   first["boat:0"].memo="newer";second["boat:0"].memo="stale";
+   const [ra,rb]=await Promise.all([a.write({practice:first}),b.write({practice:second})]);
+   eq(Number(ra.ok)+Number(rb.ok),1,"exactly one writer commits");
+   const winner=ra.ok?"newer":"stale";
+   const reopened=await openBoatRecordEngine(source,indexedDB,dbname(8));
+   eq(reopened.read("practice")["boat:0"].memo,winner,"no stale overwrite");
+   a.close();b.close();reopened.close();
+ });
+ await test("S2 transaction abort never reports success or changes memory; source edit HOLD",async()=>{
+   const source=memoryStorage(fixture(2,2)),e=await openBoatRecordEngine(source,indexedDB,dbname(9));
+   const before=e.read("practice"),changed=e.read("practice");changed["boat:0"].memo="must not commit";
+   const original=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(...args){if(this.name==="records")throw new DOMException("test quota","QuotaExceededError");return original.apply(this,args);};
+   try{eq((await e.write({practice:changed})).ok,false,"abort fails");}finally{IDBObjectStore.prototype.put=original;}
+   eq(e.read("practice"),before,"cache after abort");
+   const again=await openBoatRecordEngine(source,indexedDB,dbname(9));eq(again.read("practice"),before,"disk after abort");again.close();
+   source.setItem(K.predictions,"{}");
+   eq((await e.write({practice:changed})).ok,false,"old app source changed HOLD");
+   e.close();await reject(()=>openBoatRecordEngine(source,indexedDB,dbname(9)),"reopen source mismatch");
+ });
+ await test("S2 explicitly scoped race deletion and no unrelated record changes",async()=>{
+   const source=memoryStorage(fixture(3,3,3)),e=await openBoatRecordEngine(source,indexedDB,dbname(10));
+   const old=e.read("predictions"),practice=e.read("practice"),johnson=e.read("johnson");
+   const next=e.read("predictions");delete next["boat:1"];
+   const r=await e.write({predictions:next});eq([r.ok,r.deleted,r.written],[true,1,0],"one race deleted from test store");
+   eq(e.read("predictions")["boat:0"],old["boat:0"],"other original");
+   eq(e.read("practice"),practice,"practice");eq(e.read("johnson"),johnson,"johnson");
+   eq(JSON.parse(source.getItem(K.predictions))["boat:1"],old["boat:1"],"legacy original still present");e.close();
+ });
+
  await fetch("/result",{method:"POST",body:JSON.stringify({ok:true,tests:testResults})});
 }catch(error){await fetch("/result",{method:"POST",body:JSON.stringify({ok:false,error:String(error),stack:error.stack,tests:testResults})});}
 `;
@@ -92,7 +153,7 @@ try {
     let body="";req.on("data",s=>body+=s);req.on("end",()=>{res.end("ok");try{resolve(JSON.parse(body));}catch(e){reject(e);}});return;
    }
    res.setHeader("content-type",req.url.endsWith(".js")?"text/javascript; charset=utf-8":"text/html; charset=utf-8");
-   res.end(req.url==="/migration.js"?js:req.url==="/test.js"?client:html);
+   res.end(req.url==="/migration.js"?js:req.url==="/engine.js"?engineJs:req.url==="/test.js"?client:html);
   });
   server.listen(0,"127.0.0.1",()=>{
    child=spawn(process.env.CHROME_BIN??"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port],{stdio:["ignore","ignore","ignore"]});

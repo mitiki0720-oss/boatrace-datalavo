@@ -24,5 +24,6 @@ jobs:
           node scripts/checkBoatPredictionBetParser.mjs
           TZ=UTC node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatReviewLiveResults.test.mjs
           TZ=Asia/Tokyo node --test scripts/checkBoatReviewLiveResults.test.mjs
+          node scripts/checkBoatOperationalStoragePrune.mjs
       - name: TypeScript and production build
         run: npm run build

@@ -36,6 +36,8 @@ async function importTsModules(relativePaths, entryPath) {
 }
 
 const modules = [
+	path.join("src", "lib", "boatIndexedDbMigration.ts"),
+	path.join("src", "lib", "boatIndexedDbEngine.ts"),
 	path.join("src", "lib", "assetPath.ts"),
 	path.join("src", "lib", "boatBetParser.ts"),
 	path.join("src", "lib", "boatPredictionParser.ts"),

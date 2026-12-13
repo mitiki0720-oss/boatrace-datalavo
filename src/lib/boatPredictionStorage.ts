@@ -17,7 +17,6 @@ export type BoatPredictionRecordMap = Record<string, BoatPredictionRecord>;
 
 const canUseStorage = () => typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 
-const BOAT_PREDICTION_FALLBACK_KEEP_DAYS = 2;
 
 const isRecordLike = (value: unknown): value is BoatPredictionRecordMap => typeof value === "object" && value !== null && !Array.isArray(value);
 

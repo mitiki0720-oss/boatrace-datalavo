@@ -9,6 +9,7 @@ type Row = {kind:BoatStorageKind;key:string;value:unknown;date:string};
 type Active = {id:"s2-active";version:1;revision:number;sourceHash:string};
 const kinds=Object.keys(BOAT_MIGRATION_KEYS) as BoatStorageKind[];
 const exact=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
+const hasOwn=(o:object,k:PropertyKey)=>Object.prototype.hasOwnProperty.call(o,k);
 const clone=<T>(v:T):T=>structuredClone(v);
 const json=<T>(v:T):T=>JSON.parse(JSON.stringify(v)) as T;
 const empty=()=>Object.fromEntries(kinds.map(k=>[k,{}])) as Maps;
@@ -37,7 +38,7 @@ function open(factory:IDBFactory,name:string){
 function rowsToMaps(rows:Row[]):Maps {
   const maps=empty();
   for(const row of rows){
-    if(!kinds.includes(row.kind)||Object.hasOwn(maps[row.kind],row.key))throw Error("BOAT_STORAGE_HOLD: invalid row");
+    if(!kinds.includes(row.kind)||hasOwn(maps[row.kind],row.key))throw Error("BOAT_STORAGE_HOLD: invalid row");
     Object.defineProperty(maps[row.kind],row.key,{value:row.value,writable:true,enumerable:true,configurable:true});
   }
   return maps;
@@ -93,8 +94,8 @@ export async function openBoatRecordEngine(source:Pick<Storage,"getItem">,factor
       for(const kind of kinds){
         if(!next[kind])continue;
         const desired=json(next[kind]!);
-        for(const key of Object.keys(maps[kind]))if(!Object.hasOwn(desired,key))changes.push({kind,key,remove:true});
-        for(const [key,value] of Object.entries(desired))if(!Object.hasOwn(maps[kind],key)||!exact(maps[kind][key],value)){
+        for(const key of Object.keys(maps[kind]))if(!hasOwn(desired,key))changes.push({kind,key,remove:true});
+        for(const [key,value] of Object.entries(desired))if(!hasOwn(maps[kind],key)||!exact(maps[kind][key],value)){
           row(kind,key,value);changes.push({kind,key,value,remove:false});
         }
       }
@@ -146,7 +147,7 @@ export function readBoatIdbMap<T>(kind:BoatStorageKind):Record<string,T>|undefin
 export async function writeBoatIdbMaps(next:Partial<Maps>){
   if(!active)return {ok:false as const,reason:"unknown" as const};
   const result=await active.write(next);
-  if(!result.ok&&result.reason==="quota-exceeded")capacityWarning="IndexedDBの空き容量不足。元データは保持されています。";
+  if(!result.ok&&result.reason==="quota-exceeded"){capacityWarning="IndexedDBの空き容量不足。元データは保持されています。";window.dispatchEvent(new Event(BOAT_STORAGE_EVENT));}
   void updateBoatCapacityWarning();
   return result;
 }
@@ -157,6 +158,6 @@ export async function updateBoatCapacityWarning(){
   try{
     const estimate=await navigator.storage?.estimate();
     if(estimate?.quota&&typeof estimate.usage==="number"&&estimate.usage/estimate.quota>=0.85)
-      capacityWarning="ブラウザ共有容量の使用率が85%以上です。競艇データは自動削除しません。";
+      {capacityWarning="ブラウザ共有容量の使用率が85%以上です。競艇データは自動削除しません。";window.dispatchEvent(new Event(BOAT_STORAGE_EVENT));}
   }catch{/* estimate unavailable does not mean save failure */}
 }

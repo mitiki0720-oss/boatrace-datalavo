@@ -809,6 +809,7 @@ export function PredictionPage() {
 		warning: "",
 	});
 	const autoSettleRunKeyRef = useRef("");
+	const autoSettleInFlightRef=useRef(false);
 	const autoSettledFingerprintRef = useRef<Set<string>>(new Set());
 
 	const currentJstDate = useMemo(() => getBoatOperationDate(), []);
@@ -1800,6 +1801,9 @@ const practiceSummary = useMemo(() => {
 		reason: string;
 		feed: typeof todayFeed;
 	}) => {
+		if(autoSettleInFlightRef.current)return;
+		autoSettleInFlightRef.current=true;
+		try {
 		const { feed, reason } = params;
 		if (!feed?.date || !Array.isArray(feed.venues) || feed.venues.length === 0) {
 			return;
@@ -1813,7 +1817,7 @@ const practiceSummary = useMemo(() => {
 
 		const localStorageSizeKb = getLocalStorageSizeKb();
 		if ((!isBoatIdbActive() && localStorageSizeKb >= AUTO_SETTLE_STORAGE_LIMIT_KB) || (isBoatIdbActive() && getBoatStorageWarning())) {
-			const warning = "保存容量がいっぱいに近いため、自動照合を一時停止しています。古い実践結果を整理してください。";
+			const warning = getBoatStorageWarning() || "競艇の保存容量が不足しているため、自動照合を一時停止しています。";
 			setAutoSettleState((current) => ({
 				...current,
 				enabled: false,
@@ -1972,7 +1976,7 @@ const practiceSummary = useMemo(() => {
 			try {
 				const saveResult = await upsertBoatPracticeResultRecord(nextRecord);
 				if (!saveResult.ok) {
-					setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。古い結果を整理してください。");
+					setPracticeMessage("実践結果の永続保存に失敗しました。元のデータは保持しています。保存状態を確認してください。");
 					setAutoSettleState((current) => ({
 						...current,
 						enabled: false,
@@ -1989,8 +1993,9 @@ const practiceSummary = useMemo(() => {
 				autoSettledFingerprintRef.current.add(processedFingerprintKey);
 			} catch (error) {
 				console.error("[auto-settle] failed to save practice result", error);
-				setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。古い結果を整理してください。");
-				break;
+				setPracticeMessage("永続保存に失敗しました。元のデータは保持しています。");
+				setAutoSettleState(current=>({...current,enabled:false,warning:"永続保存エラー"}));
+				return;
 			}
 
 			if (practiceRaceKey && raceKey === practiceRaceKey) {
@@ -2015,6 +2020,7 @@ const practiceSummary = useMemo(() => {
 			lastReason: reason,
 			warning: "",
 		});
+		} finally {autoSettleInFlightRef.current=false;}
 	};
 
 	useEffect(() => {
@@ -2504,7 +2510,7 @@ const handleSelectRace = (raceId: string) => {
 		try {
 			const saveResult = await upsertBoatPracticeResultRecord(record);
 			if (!saveResult.ok) {
-				setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。古い結果を整理してください。");
+				setPracticeMessage("実践結果の永続保存に失敗しました。元のデータは保持しています。保存状態を確認してください。");
 				return;
 			}
 
@@ -2516,7 +2522,7 @@ const handleSelectRace = (raceId: string) => {
 			setPracticeMessage(message);
 		} catch (error) {
 			console.error("[practice-results] save failed", error);
-			setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。古い結果を整理してください。");
+			setPracticeMessage("実践結果の永続保存に失敗しました。元のデータは保持しています。保存状態を確認してください。");
 		}
 	};
 
