@@ -87,3 +87,22 @@ test("a saved prediction is evaluated against its matching official race, while 
 	assert.equal(raceMetrics.find((race) => race.raceNo === 2)?.status, "cancelled");
 	assert.equal(raceMetrics.find((race) => race.raceNo === 3)?.status, "pending");
 });
+
+
+test("result summary retains all six official exhibition times without legacy EX or a saved prediction", async (t) => {
+	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-exhibition-"));
+	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
+	t.after(async () => { await server.close(); fs.rmSync(cacheDir, { recursive: true, force: true }); });
+	const { buildLiveBoatReviewVenueGroups, buildBoatResultSummaryText } = await server.ssrLoadModule("/src/lib/boatReviewSummaryBuilder.ts");
+	const date = "2026-11-22";
+	const times = ["6.71", "6.72", "6.73", "6.74", "6.75", "6.76"];
+	const race = { raceNo: 1, raceId: "20261122-venue-14-01", exhibitions: times.map((exhibitionTime, i) => ({ frameNo: i + 1, exhibitionTime })), result: { status: "confirmed", finishOrder: ["1", "2", "4"] } };
+	const feed = { date, venues: [{ venueCode: "14", venueName: "鳴門", date, races: [race] }] };
+	const groups = buildLiveBoatReviewVenueGroups({ date, feed, predictions: [], practiceResults: [] });
+	assert.equal(groups.length, 1);
+	const summary = buildBoatResultSummaryText(groups[0]);
+	assert.match(summary, /展示タイム: 6\/6/);
+	for (const [i, time] of times.entries()) {
+		assert.ok(summary.split("\n").some((line) => line.startsWith(`${i + 1}号艇 `) && line.includes(`展示 ${time} /`)), `missing exhibition for boat ${i + 1}`);
+	}
+});

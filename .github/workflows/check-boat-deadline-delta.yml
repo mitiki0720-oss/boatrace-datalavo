@@ -12,6 +12,10 @@ on:
       - 'scripts/updateBoatTodayRaceDetails.mjs'
       - 'scripts/checkBoatDeadlineDelta.test.mjs'
       - '.github/workflows/check-boat-deadline-delta.yml'
+      - '.github/workflows/update-boat-data.yml'
+      - 'scripts/checkBoatResultUpdateIsolation.test.mjs'
+      - 'scripts/checkBoatReviewLiveResults.test.mjs'
+      - 'src/lib/boatReviewSummaryBuilder.ts'
 permissions:
   contents: read
 jobs:
@@ -34,6 +38,7 @@ jobs:
           node scripts/checkBoatPredictionStartExhibitionConsistency.mjs
           node scripts/checkBoatPredictionResultLeakGuard.mjs
           node scripts/checkBoatPredictionWeatherTiming.mjs
+          node --test scripts/checkBoatReviewLiveResults.test.mjs
       - name: Existing Copy Range and build
         run: |
           node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs
