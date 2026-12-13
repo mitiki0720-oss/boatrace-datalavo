@@ -6,7 +6,7 @@ import { resolveJstTargetDate } from "./boatRaceDate.mjs";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const VALID_MODES = new Set(["initial", "active", "results", "final"]);
+const VALID_MODES = new Set(["initial", "active", "results", "final", "delta"]);
 const VALID_TARGET_SESSIONS = new Set(["auto", "morning", "day", "night"]);
 
 function parseCliArgs(argv = process.argv.slice(2)) {
@@ -211,6 +211,9 @@ export async function main(rawOptions = parseUpdateBoatDataOptions(), runScript 
 	}
 
 	await runScript(appendOutputDir(buildTodayDetailsArgs(options), rawOptions.outputDir));
+	// Delta intentionally avoids full venue extras, schedule, legacy EX and historical checks.
+	// Existing scheduled modes are not changed; activation belongs to a later phase.
+	if (options.mode === "delta") return;
 
 	const venueExtrasArgs = buildVenueExtrasArgs(options);
 	if (venueExtrasArgs) {
