@@ -1,0 +1,39 @@
+name: G7 B2 isolated delta regression
+on:
+  push:
+    branches: [g7-b2-deadline-delta]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/boatDeadlineDelta.mjs'
+      - 'scripts/updateBoatData.mjs'
+      - 'scripts/updateBoatTodayRaceDetails.mjs'
+      - 'scripts/checkBoatDeadlineDelta.test.mjs'
+      - '.github/workflows/check-boat-deadline-delta.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deadline delta unit integration and actual snapshot audit
+        run: node --test scripts/checkBoatDeadlineDelta.test.mjs
+      - name: Existing official data and publication regression
+        run: |
+          node --test scripts/checkBoatResultUpdateIsolation.test.mjs scripts/boatTodayPublicationGuard.test.mjs scripts/ensureBoatResultsInputs.test.mjs
+          node scripts/checkBoatOfficialBeforeInfoParsing.mjs
+          node scripts/checkBoatPredictionStartExhibitionConsistency.mjs
+          node scripts/checkBoatPredictionResultLeakGuard.mjs
+          node scripts/checkBoatPredictionWeatherTiming.mjs
+      - name: Existing Copy Range and build
+        run: |
+          node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs
+          node scripts/checkBoatPredictionBetParser.mjs
+          npm run build
