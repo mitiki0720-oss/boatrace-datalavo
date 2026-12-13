@@ -7,7 +7,8 @@ import { hasOfficialResultIdentity, preserveTodayRaceDetailsFeed } from "./boatE
 import { getJstTimestampParts, normalizeTargetDate, resolveJstTargetDate } from "./boatRaceDate.mjs";
 import { resolveOfficialVenueEventStatus } from "./boatVenueEventStatus.mjs";
 import { enrichBoatRacerRegistrationPeriods } from "./boatRacerRegistrationPeriod.mjs";
-import { planBoatDelta, deadlineEpoch, mergeDeltaRacers, canReplaceDeltaBefore, canReplaceDeltaOdds, isDeltaBeforeCutoff } from "./boatDeadlineDelta.mjs";
+import { planBoatDelta, deadlineEpoch, mergeDeltaRacers, canReplaceDeltaBefore, canReplaceDeltaOdds, isDeltaBeforeCutoff, canReplaceDeltaWeather } from "./boatDeadlineDelta.mjs";
+import { createDeltaHttp } from "./boatDeltaHttp.mjs";
 import { validatePublicFeeds, PUBLIC_FEEDS } from "./boatTodayPublicationGuard.mjs";
 
 export { resolveOfficialVenueEventStatus } from "./boatVenueEventStatus.mjs";
@@ -2412,10 +2413,10 @@ function enrichRaceTitles(races, titleMap) {
 	});
 }
 
-async function fetchRaceTitles(venue, timestamps, raceNumbers = RACE_NUMBERS) {
+async function fetchRaceTitles(venue, timestamps, raceNumbers = RACE_NUMBERS, fetchHtml = fetchOfficialHtml) {
 	const results = await Promise.all(
 		raceNumbers.map(async (raceNo) => {
-			const html = await fetchOfficialHtml(OFFICIAL_ENDPOINTS.venueRaceCard(venue.venueCode, timestamps.dateKey, raceNo));
+			const html = await fetchHtml(OFFICIAL_ENDPOINTS.venueRaceCard(venue.venueCode, timestamps.dateKey, raceNo));
 			if (!html) {
 				return null;
 			}
@@ -2434,11 +2435,11 @@ async function fetchRaceTitles(venue, timestamps, raceNumbers = RACE_NUMBERS) {
 	return results.filter(Boolean);
 }
 
-async function fetchRaceOdds(venue, raceNo, { timestamps, deadlineTime }) {
-	const [trifectaHtml, twoTicketHtml] = await Promise.all([
-		fetchOfficialHtml(OFFICIAL_ENDPOINTS.venueOdds(venue.venueCode, timestamps.dateKey, raceNo)),
-		fetchOfficialHtml(OFFICIAL_ENDPOINTS.venueOdds2tf(venue.venueCode, timestamps.dateKey, raceNo)),
-	]);
+async function fetchRaceOdds(venue, raceNo, { timestamps, deadlineTime, fetchHtml = fetchOfficialHtml, observation }) {
+	const oddsUrls = [OFFICIAL_ENDPOINTS.venueOdds(venue.venueCode, timestamps.dateKey, raceNo), OFFICIAL_ENDPOINTS.venueOdds2tf(venue.venueCode, timestamps.dateKey, raceNo)];
+	const [trifectaHtml, twoTicketHtml] = await Promise.all(oddsUrls.map(url => fetchHtml(url)));
+	// The fast path never combines an old/missing ticket page with fresh timestamps.
+	if (observation && (!trifectaHtml || !twoTicketHtml)) return null;
 
 	if (!trifectaHtml && !twoTicketHtml) {
 		return null;
@@ -2455,6 +2456,14 @@ async function fetchRaceOdds(venue, raceNo, { timestamps, deadlineTime }) {
     const exactaAll = normalizeOddsItems(twoTicket.items.exacta);
     const quinellaAll = normalizeOddsItems(twoTicket.items.quinella);
     const updatedAt = mergeUpdatedAt(trifecta.updatedAt, twoTicket.updatedAt);
+	const sourceObservations = observation ? oddsUrls.map(url=>observation(url)) : undefined;
+	if (observation && (!sourceObservations.every(Boolean) ||
+		![trifecta.updatedAt,twoTicket.updatedAt].every((stamp,i)=>Number.isFinite(Date.parse(stamp??"")) &&
+			Date.parse(stamp)<=Date.parse(sourceObservations[i].fetchedAt) &&
+			Date.parse(stamp)<deadlineEpoch(timestamps.date,deadlineTime)))) return null;
+	if (sourceObservations) sourceObservations.forEach((item,i)=>{
+		sourceObservations[i]={...item,updatedAt:i===0?trifecta.updatedAt:twoTicket.updatedAt};
+	});
 
 return {
 	raceNo,
@@ -2466,6 +2475,7 @@ return {
 		exactaAll,
 		quinellaAll,
 		updatedAt,
+		...(sourceObservations ? { sourceObservations } : {}),
 	},
 };
 }
@@ -2779,9 +2789,9 @@ export function parseVenueWeatherPage(html, { date, requestedRaceNo, weatherKind
 	};
 }
 
-async function fetchRaceBeforeInfo(venue, raceNo, { timestamps, deadlineTime, fallbackUpdatedAt }) {
+async function fetchRaceBeforeInfo(venue, raceNo, { timestamps, deadlineTime, fallbackUpdatedAt, fetchHtml = fetchOfficialHtml }) {
 	const sourceUrl = OFFICIAL_ENDPOINTS.venueBeforeInfo(venue.venueCode, timestamps.dateKey, raceNo);
-	const html = await fetchOfficialHtml(sourceUrl);
+	const html = await fetchHtml(sourceUrl);
 	if (!html) {
 		return null;
 	}
@@ -3243,9 +3253,9 @@ function mergeDetailedResults(resultListRaces, detailedRaceResults, { date, venu
 	return (resultListRaces ?? []).map((race) => ({ ...race, result: mergeRaceResult(race.result, detailedMap.get(race.raceNo), { expectedDate: date, expectedVenueCode: venueCode, expectedRaceNo: race.raceNo }) }));
 }
 
-export async function fetchTodayRaceIndex({ existingFeed, timestamps }) {
+export async function fetchTodayRaceIndex({ existingFeed, timestamps, fetchHtml = fetchOfficialHtml }) {
 	const fallbackVenueByCode = new Map((existingFeed?.venues ?? []).map((venue) => [normalizeVenueCode(venue.venueCode), venue]));
-	const html = await fetchOfficialHtml(OFFICIAL_ENDPOINTS.todayRaceIndex(timestamps.dateKey));
+	const html = await fetchHtml(OFFICIAL_ENDPOINTS.todayRaceIndex(timestamps.dateKey));
 
 	if (html) {
 		const venues = parseIndexVenueRows(html, { date: timestamps.date, dateKey: timestamps.dateKey, fallbackVenueByCode });
@@ -3481,21 +3491,26 @@ export async function writeTodayRaceDetailsJson(feed) {
 
 // Explicit delta mode: uses actual per-request clocks and never mutates unrelated races.
 export async function refreshDeadlineDeltaVenue(venue, prior, {
-	date, now = () => new Date(), targetRaceNumbers = [], request = {}, phase = "all",
+	date, now = () => new Date(), targetRaceNumbers = [], request = {}, phase = "all", http,
 } = {}) {
 	const clock = () => getJstTimestampParts(date, now());
+	const transport = http ?? createDeltaHttp({enabled:ENABLE_REMOTE_FETCH});
+	const report = (status,n,section) => transport.decision(status,{date,venueCode:venue.venueCode,raceNo:n,section});
 	const deps = {
-		cards: (v, numbers, ts) => fetchRaceTitles(v, ts, numbers),
-		before: (v, n, race, ts) => fetchRaceBeforeInfo(v, n, { timestamps: ts, deadlineTime: race.deadlineTime }),
-		odds: (v, n, race, ts) => fetchRaceOdds(v, n, { timestamps: ts, deadlineTime: race.deadlineTime }),
+		cards: (v, numbers, ts) => fetchRaceTitles(v, ts, numbers, url=>transport.get(url)),
+		before: (v, n, race, ts) => fetchRaceBeforeInfo(v, n, { timestamps: ts, deadlineTime: race.deadlineTime,
+			fetchHtml:url=>transport.get(url,{deadline:deadlineEpoch(date,race.deadlineTime)}) }),
+		odds: (v, n, race, ts) => fetchRaceOdds(v, n, { timestamps: ts, deadlineTime: race.deadlineTime,
+			fetchHtml:url=>transport.get(url,{deadline:deadlineEpoch(date,race.deadlineTime)}),
+			observation:transport.observation }),
 		list: async (v, ts) => {
 			const url = OFFICIAL_ENDPOINTS.venueResultList(v.venueCode, ts.dateKey);
-			const html = await fetchOfficialHtml(url);
+			const html = await transport.get(url);
 			return html ? parseResultListPage(html, { sourceUrl: url, fetchedAt: clock().generatedAt }) : [];
 		},
 		result: async (v, n, ts) => {
 			const url = OFFICIAL_ENDPOINTS.venueResult(v.venueCode, ts.dateKey, n);
-			const html = await fetchOfficialHtml(url);
+			const html = await transport.get(url);
 			if (!html) return null;
 			const result = parseDetailedResultPage(html);
 			if (result.finishOrder?.length >= 3) result.status = "confirmed";
@@ -3524,7 +3539,13 @@ export async function refreshDeadlineDeltaVenue(venue, prior, {
 			if (!r) continue;
 			if (Number.isFinite(deadlineEpoch(date, row.deadlineTime))) r.deadlineTime = row.deadlineTime;
 			if (row.title) r.title = row.title;
-			r.racers = mergeDeltaRacers(r.racers, row.racers);
+			const merged = mergeDeltaRacers(r.racers, row.racers);
+			if (merged !== r.racers && (r.racers??[]).some(old=>merged.some(n=>Number(n.frameNo??n.frame)===Number(old.frameNo??old.frame)&&String(n.registrationNo)!==String(old.registrationNo))) &&
+				(r.exhibitions?.length || r.startExhibition?.length || r.oddsPreview?.trifectaAll?.length)) {
+				report("RACER_CHANGE_HOLD",r.raceNo,"cards");
+				throw Error("DELTA_HOLD: racer changed with existing exhibition/odds; initialize first");
+			}
+			r.racers = merged;
 		}
 	}
 	const pre = plan();
@@ -3541,9 +3562,12 @@ export async function refreshDeadlineDeltaVenue(venue, prior, {
 				r.startExhibition = before.startExhibition;
 				r.exhibitionCoverage = buildExhibitionCoverage({ officialBeforeInfo: before, officialExhibitions: before.exhibitions, fallbackRace: r, generatedAt: before.fetchedAt });
 			}
-			const weather = selectRaceWeather(r.weatherActual, before.weatherActual, date, n, r.deadlineTime);
-			if (weather) r.weatherActual = weather;
-		}
+			else report("PRESERVED_PARTIAL_OR_INVALID",n,"exhibition");
+			if (canReplaceDeltaWeather(r.weatherActual,before.weatherActual,date,n,r.deadlineTime,now().getTime())) {
+				const weather = selectRaceWeather(r.weatherActual, before.weatherActual, date, n, r.deadlineTime);
+				if (weather) r.weatherActual = weather;
+			} else report("PRESERVED_WEATHER",n,"weather");
+		} else report("PRESERVED_MISSING_OR_CUTOFF",n,"beforeinfo");
 		if (!plan().odds.includes(n)) continue;
 		stats.odds++;
 		const odds = await deps.odds(venue, n, r, clock());
@@ -3552,7 +3576,7 @@ export async function refreshDeadlineDeltaVenue(venue, prior, {
 			canReplaceDeltaOdds(r.oddsPreview, odds.oddsPreview, fetchedAt, deadlineEpoch(date, r.deadlineTime))) {
 			r.oddsPreview = { ...odds.oddsPreview, fetchedAt,
 				sourceUrl: OFFICIAL_ENDPOINTS.venueOdds(venue.venueCode, date.replaceAll("-", ""), n) };
-		}
+		} else report("PRESERVED_ODDS",n,"odds");
 	}
 	// Result list and detailed result requests are independent from beforeinfo/odds.
 	const after = plan();
@@ -3592,6 +3616,11 @@ export async function refreshDeadlineDeltaVenue(venue, prior, {
 }
 
 async function runDeadlineDelta(options) {
+	const http = createDeltaHttp({enabled:ENABLE_REMOTE_FETCH});
+	try { return await runDeadlineDeltaWithHttp(options,http); }
+	finally { console.log("[boat-delta-http-summary]",JSON.stringify(http.summary())); }
+}
+async function runDeadlineDeltaWithHttp(options,http) {
 	const date = options.targetDate;
 	const start = getJstTimestampParts(date);
 	if (start.generatedAt.slice(0, 10) !== date) throw new Error("DELTA_HOLD: target is not JST today");
@@ -3602,7 +3631,7 @@ async function runDeadlineDelta(options) {
 	const existing = baseline["today-race-details.generated.json"];
 	if (!isDeepStrictEqual(baseline["today.generated.json"], existing))
 		throw new Error("DELTA_HOLD: today/detail differ; initialize first");
-	const raceIndex = await fetchTodayRaceIndex({ existingFeed: existing, timestamps: start });
+	const raceIndex = await fetchTodayRaceIndex({ existingFeed: existing, timestamps: start, fetchHtml:url=>http.get(url) });
 	if (raceIndex.source !== "official:owpc-html") throw new Error("DELTA_HOLD: official index unavailable");
 	const previous = new Map(existing.venues.map(v => [v.venueCode, v]));
 	const current = new Map(raceIndex.venues.map(v => [v.venueCode, v]));
@@ -3620,7 +3649,7 @@ async function runDeadlineDelta(options) {
 	for (const phase of ["pre","results"]) {
 		for (const prior of targets) {
 			const { venue, stats } = await refreshDeadlineDeltaVenue(current.get(prior.venueCode), updated.get(prior.venueCode),
-				{ date, targetRaceNumbers: options.targetRaceNumbers, phase });
+				{ date, targetRaceNumbers: options.targetRaceNumbers, phase, http });
 			updated.set(prior.venueCode, venue);
 			for (const key of Object.keys(totals)) {
 				if (phase === "results" && ["completed","unknown"].includes(key)) continue;
@@ -3642,6 +3671,11 @@ async function runDeadlineDelta(options) {
 		validatePublicFeeds({ ...baseline, "today.generated.json": feed, "today-race-details.generated.json": feed }, baseline, date, new Date());
 		if (changedRacers.length) await enrichBoatRacerRegistrationPeriods({ venues: [{ races: changedRacers }] }, { outputDirectory });
 		validatePublicFeeds({ ...baseline, "today.generated.json": feed, "today-race-details.generated.json": feed }, baseline, date, new Date());
+		for (const name of names) {
+			const current=JSON.parse(await readFile(path.join(outputDirectory,name),"utf8"));
+			if (!isDeepStrictEqual(current,baseline[name])) throw Error("DELTA_HOLD: baseline changed during refresh: "+name);
+		}
+		if (getJstTimestampParts(date).generatedAt.slice(0,10)!==date) throw Error("DELTA_HOLD: JST date changed before write");
 		await writeTodayRaceDetailsJson(feed);
 		console.log("[boat-delta] UPDATED", JSON.stringify(totals));
 	} else console.log("[boat-delta] UNCHANGED", JSON.stringify(totals));
