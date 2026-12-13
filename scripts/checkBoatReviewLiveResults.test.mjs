@@ -125,6 +125,27 @@ test("summary ignores placeholder exhibition times and uses the valid same-race 
 	assert.equal(buildBoatResultSummaryText({...group,resultFileText:"saved summary remains unchanged"}), "saved summary remains unchanged");
 });
 
+test("summary never converts accident or missing rank into a normal finish and retains exhibition F/L/zero", async (t) => {
+	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-b7-"));
+	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
+	t.after(async () => { await server.close(); fs.rmSync(cacheDir, { recursive: true, force: true }); });
+	const { buildLiveBoatReviewVenueGroups, buildBoatResultSummaryText } = await server.ssrLoadModule("/src/lib/boatReviewSummaryBuilder.ts");
+	const date = "2026-11-22";
+	const st = ["F.01","L.02",".00",".11",".12",".13"];
+	const order = [2,1,3,4,6,5];
+	const starts = order.map((frameNo,i)=>({frameNo,course:i+1,startTiming:st[frameNo-1]}));
+	const race = {raceNo:1,raceId:"20261122-venue-14-01",exhibitions:starts.map(row=>({...row,exhibitionTime:"6.70"})),startExhibition:starts,
+		result:{status:"confirmed",finishOrder:["1","2","3"],finishers:[{rank:"1",frameNo:1},{rank:"2",frameNo:2},{rank:"3",frameNo:3},{rank:"4",frameNo:4},{rank:"妨",frameNo:6,name:"事故例"}]}};
+	const feed = {date,venues:[{venueCode:"14",venueName:"鳴門",date,races:[race]}]};
+	const [group] = buildLiveBoatReviewVenueGroups({date,feed,predictions:[],practiceResults:[]});
+	const summary = buildBoatResultSummaryText(group);
+	const ranks = summary.split("【全着順】\n")[1].split("\n\n【払戻】")[0];
+	assert.equal(ranks,"1着: 1\n2着: 2\n3着: 3\n4着: 4\n5着: 未取得\n6着: 未取得\n着順区分: 6 事故例 (妨)");
+	const startLine = summary.split("\n").find(line=>line.startsWith("展示進入: "));
+	for(const row of starts) assert.ok(startLine.includes(`${row.course}コース:${row.frameNo}号艇 ST${row.startTiming}`));
+	assert.equal(buildBoatResultSummaryText({...group,resultFileText:"保存済み原文"}),"保存済み原文");
+});
+
 test("actual committed daily feeds render the same six-boat exhibition times in result summaries", async (t) => {
 	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-daily-"));
 	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
@@ -136,7 +157,7 @@ test("actual committed daily feeds render the same six-boat exhibition times in 
 	assert.equal(extras.date,feed.date);
 	const groups=buildLiveBoatReviewVenueGroups({date:feed.date,feed,predictions:[],practiceResults:[]});
 	assert.equal(groups.length,feed.venues.length);
-	let races=0, confirmed=0, complete=0, boats=0;
+	let races=0, confirmed=0, complete=0, boats=0, startRows=0, fullRankRows=0, incompleteRankRows=0, F=0,L=0,zero=0;
 	const frame=row=>Number(row.frameNo??row.frame??row.lane??row.boatNumber??row.boatNo??row.teiban??row.waku);
 	const validTime=row=>{
 		for(const key of ["exhibitionTime","displayTime","tenjiTime","exhibition","展示","展示タイム"]){
@@ -166,10 +187,30 @@ test("actual committed daily feeds render the same six-boat exhibition times in 
 			assert.ok(section.includes(`展示タイム: ${expected.size}/6`),`${group.venueName} ${entry.raceNo}R coverage`);
 			const exhibition=section.split("【展示詳細】\n")[1]?.split("\n\n【進入・ST】")[0]??"";
 			for(const [n,time] of expected)assert.ok(exhibition.split("\n").some(line=>line.startsWith(`${n}号艇 `)&&line.includes(`展示 ${time} /`)),`${group.venueName} ${entry.raceNo}R boat ${n}`);
-			if(["confirmed","finished"].includes(race.result?.status)){confirmed++;if(expected.size===6)complete++;}
+			const startLine=section.split("\n").find(line=>line.startsWith("展示進入: "))??"";
+			for(const row of race.startExhibition??[]){
+				const n=frame(row), course=Number(row.course??row.entryCourse??row.approachCourse);
+				const st=String(row.stDisplay??row.startTiming??row.st??"");
+				if(n>=1&&n<=6&&course>=1&&course<=6&&/^[FL]?0?\.\d{2}$/.test(st)){
+					assert.ok(startLine.includes(`${course}コース:${n}号艇 ST${st}`),`${group.venueName} ${entry.raceNo}R start boat ${n}`);
+					startRows++;if(st.startsWith("F"))F++;if(st.startsWith("L"))L++;if(/^0?\.00$/.test(st))zero++;
+				}
+			}
+			if(["confirmed","finished"].includes(race.result?.status)){
+				confirmed++;if(expected.size===6)complete++;
+				const rows=race.result?.finishers??[];
+				const ranks=section.split("【全着順】\n")[1]?.split("\n\n【払戻】")[0]??"";
+				for(let n=1;n<=6;n++){
+					const matches=rows.filter(row=>String(row.rank).trim()===String(n));
+					const actual=ranks.split("\n").find(line=>line.startsWith(`${n}着: `));
+					if(!matches.length)assert.equal(actual,`${n}着: 未取得`);
+					else for(const row of matches)assert.ok(actual.includes(String(frame(row))),`${group.venueName} ${entry.raceNo}R rank ${n}`);
+				}
+				if(new Set(rows.map(frame)).size===6)fullRankRows++;else incompleteRankRows++;
+			}
 			boats+=expected.size;
 		}
 	}
 	assert.ok(races>0);
-	console.log("[B4-6 actual result summary audit]",JSON.stringify({date:feed.date,generatedAt:feed.generatedAt,venues:groups.length,races,confirmed,confirmedComplete:complete,boats}));
+	console.log("[B4-6 actual result summary audit]",JSON.stringify({date:feed.date,generatedAt:feed.generatedAt,venues:groups.length,races,confirmed,confirmedComplete:complete,boats,startRows,F,L,zero,fullRankRows,incompleteRankRows}));
 });
