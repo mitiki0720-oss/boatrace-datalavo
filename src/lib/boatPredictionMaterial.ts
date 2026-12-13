@@ -472,12 +472,6 @@ const buildVenueRecordDetailsBlock = (racers: BoatRacerItem[], raceExtra?: BoatV
 		].join("\n");
 	};
 	const blocks = [
-		renderRows("\u7bc0\u9593\u6210\u7e3e", "sectionResults", (row) => [
-			readArrayText(row.raceNumbers) ? `R ${readArrayText(row.raceNumbers)}` : "",
-			readArrayText(row.courses) ? `\u9032\u5165 ${readArrayText(row.courses)}` : "",
-			readArrayText(row.startTimings) ? `ST ${readArrayText(row.startTimings)}` : "",
-			readArrayText(row.finishOrders) ? `\u7740 ${readArrayText(row.finishOrders)}` : "",
-		].filter(Boolean).join(" / ")),
 		renderRows("\u5168\u56fd\u904e\u53bb3\u7bc0", "nationalRecent3", (row) =>
 			toMaterialRecordArray(row.histories)
 				.map((history) => [readMaterialString(history.venueName), readMaterialString(history.grade), readMaterialString(history.dateRange), readMaterialString(history.results)].filter(Boolean).join(" "))
@@ -496,11 +490,6 @@ const buildVenueRecordDetailsBlock = (racers: BoatRacerItem[], raceExtra?: BoatV
 			readArrayText(row.finishHistory) ? `\u7740 ${readArrayText(row.finishHistory)}` : "",
 			readMaterialString(row.frameWinRate) ? `\u7387 ${readMaterialString(row.frameWinRate)}` : "",
 			readMaterialString(row.frameAverageStart) ? `AvgST ${readMaterialString(row.frameAverageStart)}` : "",
-		].filter(Boolean).join(" / ")),
-		renderRows("\u5f97\u70b9\u7387\u65e9\u898b", "scoreRateGuide", (row) => [
-			readMaterialString(row.rank) ? `\u9806\u4f4d ${readMaterialString(row.rank)}` : "",
-			readMaterialString(row.scoreRate) ? `\u5f97\u70b9\u7387 ${readMaterialString(row.scoreRate)}` : "",
-			readMaterialString(row.score) ? `\u5f97\u70b9 ${readMaterialString(row.score)}` : "",
 		].filter(Boolean).join(" / ")),
 	].filter(Boolean);
 
@@ -557,7 +546,7 @@ const buildMotorSummaryBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueEx
 			const evaluation = readMaterialString(row.evaluation) || readMaterialString(row.motorGrade) || readMaterialString(row.rankLabel);
 			const memoParts = [
 				readMaterialString(row.comment),
-				readMaterialString(row.recentResults) ? `最近成績 ${readMaterialString(row.recentResults)}` : "",
+				readMaterialString(row.recentResults) && /^(?:前節|前々節|\d+節前)[：:]/u.test(readMaterialString(row.recentResults)) ? `過去節成績 ${readMaterialString(row.recentResults)}` : "",
 				readMaterialString(row.previousUser) ? `前操者 ${readMaterialString(row.previousUser)}` : "",
 				readMaterialString(row.memo),
 			].filter(Boolean);
@@ -744,48 +733,19 @@ const extraKeyLabels: Record<string, string> = {
 	tideInfo: "潮汐情報",
 };
 
+// Prediction-only allowlist: no result lists, payout rankings, current-series aggregates or undated score guides.
+// Historical datasets retained here are reference material, not independently verified pre-cutoff snapshots.
 const recentPerformanceExtraKeys = [
-	"biwakoSeriesResults",
-	"biwakoScoreRateGuide",
-	"biwakoScoreRanking",
-	"biwakoCurrentSeriesCourseStats",
-	"biwakoCurrentSeriesWinningMethods",
-	"biwakoResultList",
-	"tsuSeriesResults",
 	"tsuNationalRecent3",
 	"tsuLocalRecent3",
-	"tsuScoreRateGuide",
-	"wakamatsuSeriesResults",
 	"wakamatsuNationalRecent3",
 	"wakamatsuLocalRecent3",
-	"wakamatsuScoreRateGuide",
-	"mikuniScoreRateGuide",
-	"fukuokaSeriesResults",
-	"fukuokaScoreRateGuide",
-	"kojimaSeriesResults",
-	"kojimaRecentResults",
-	"kojimaScoreRateGuide",
-	"tamagawaSeriesResults",
-	"tamagawaScoreRateGuide",
 	"omuraPreviousDayResults",
-	"narutoRacerPerformance",
 	"karatsuNationalRecent5",
-	"karatsuCurrentSeriesCourseStats",
-	"karatsuCurrentSeriesWinningMethods",
-	"karatsuScoreRanking",
-	"miyajimaScoreRateGuide",
-	"miyajimaSectionResults",
 	"miyajimaNationalRecent3",
 	"miyajimaLocalRecent3",
-	"scoreRanking",
-	"amagasakiScoreRateGuide",
-	"amagasakiSectionResults",
 	"amagasakiNationalRecent3",
 	"amagasakiLocalRecent3",
-	"amagasakiResultList",
-	"currentSeriesCourseStats",
-	"currentSeriesWinningMethods",
-	"resultList",
 ];
 
 const frameCourseExtraKeys = [
@@ -811,8 +771,6 @@ const frameCourseExtraKeys = [
 	"edogawaRacerCourseStats",
 	"gamagoriCourseStats",
 	"shimonosekiRacerCourseStats",
-	"demeRanking",
-	"highPayoutRanking",
 ];
 
 const motorExtraKeys = [
@@ -831,16 +789,11 @@ const motorExtraKeys = [
 	"motorLotteryAndPrecheck",
 	"amagasakiMotorRanking",
 	"amagasakiBoatData",
-	"amagasakiDemeRanking",
 	"motorRanking",
 	"boatData",
 	"motorSummary",
 	"abilityIndex",
 ];
-
-const isScalarMaterialValue = (value: unknown): value is string | number | boolean => {
-	return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
-};
 
 const formatGenericExtraRow = (row: MaterialRecord, racerNameMap: Map<number, string>): string => {
 	const frameNo = readMaterialNumber(row.frameNo ?? row.frame ?? row.lane ?? row.boatNumber);
@@ -851,7 +804,7 @@ const formatGenericExtraRow = (row: MaterialRecord, racerNameMap: Map<number, st
 		["級別", row.className],
 		["支部", row.branch],
 		["成績", row.result ?? row.results ?? row.seriesResult ?? row.finish],
-		["着順", row.rank ?? row.order ?? row.finishOrder],
+		["順位", row.rank],
 		["日", row.dayLabel],
 		["ST", row.startTiming ?? row.st ?? row.averageStart ?? row.avgSt],
 		["scoreRate", row.scoreRate],
@@ -863,10 +816,6 @@ const formatGenericExtraRow = (row: MaterialRecord, racerNameMap: Map<number, st
 		["entryRate", row.entryRate],
 		["avgST", row.averageStartTiming],
 		["firstRate", row.firstRate],
-		["exacta", row.exacta],
-		["exactaPayout", row.exactaPayout],
-		["trifecta", row.trifecta],
-		["trifectaPayout", row.trifectaPayout],
 		["勝率", row.winRate ?? row.localWinRate],
 		["2連率", row.secondRate ?? row.twoRate ?? row.localSecondRate],
 		["コース", row.course ?? row.entryCourse ?? row.approachCourse],
@@ -894,20 +843,6 @@ const formatGenericExtraRow = (row: MaterialRecord, racerNameMap: Map<number, st
 		})
 		.filter(Boolean);
 
-	if (parts.length === 0) {
-		const genericParts = Object.entries(row)
-			.filter(([key, value]) => {
-				if (["source", "status", "sourceType", "raceNo", "frameNo", "frame", "lane", "boatNumber", "playerName", "name", "racerName", "boatRacerName"].includes(key)) {
-					return false;
-				}
-
-				return isScalarMaterialValue(value) && Boolean(readMaterialString(value));
-			})
-			.slice(0, 7)
-			.map(([key, value]) => `${key}:${readMaterialString(value)}`);
-
-		parts.push(...genericParts);
-	}
 
 	const contextualLabel = [
 		readMaterialString(row.racerName),
@@ -1556,12 +1491,12 @@ export function buildBoatPredictionMaterial(params: {
 	...(hasCompletePredictionExhibition
 		? [
 				"- 公式展示タイム6艇分を取得済みです。展示・進入・モーター・ボート・風・波・公式オッズを総合して予想できます。",
-				"- この素材は予想用のため、着順・払戻・決まり手などの結果情報は含めません。",
+				"- この素材は予想用のため、着順・払戻・決まり手などの結果情報は含めません。対象日を含む今節集計・得点率・結果一覧・出目/高配当集計は締切前の時点証拠がないため出力対象外。過去成績や機力・コメントも対象R締切前に利用可能だったことを確認できる場合のみ予想に使用してください。",
 			]
 		: exhibitionAvailability.status === "partial"
 			? [
 				"- 展示タイム一部取得です。未取得の展示タイムは推測で補完せず、取得済みの展示タイム・出走表・天気・モーター・公式オッズを合わせて判断してください。",
-				"- この素材は予想用のため、着順・払戻・決まり手などの結果情報は含めません。",
+				"- この素材は予想用のため、着順・払戻・決まり手などの結果情報は含めません。対象日を含む今節集計・得点率・結果一覧・出目/高配当集計は締切前の時点証拠がないため出力対象外。過去成績や機力・コメントも対象R締切前に利用可能だったことを確認できる場合のみ予想に使用してください。",
 			]
 			: [
 				"- 出走表・天気・モーター・公式オッズを使って事前予想できます。",
@@ -1570,7 +1505,7 @@ export function buildBoatPredictionMaterial(params: {
 					? ["- 進入・チルト・体重など非タイム項目が含まれていても、展示タイム未取得なら展示反映扱いにしないでください。"]
 					: []),
 				"- 展示取得後は、最新素材を再コピーしてください。",
-				"- この素材は予想用のため、着順・払戻・決まり手などの結果情報は含めません。",
+				"- この素材は予想用のため、着順・払戻・決まり手などの結果情報は含めません。対象日を含む今節集計・得点率・結果一覧・出目/高配当集計は締切前の時点証拠がないため出力対象外。過去成績や機力・コメントも対象R締切前に利用可能だったことを確認できる場合のみ予想に使用してください。",
 			]),
 ].join("\n"),
 		[
