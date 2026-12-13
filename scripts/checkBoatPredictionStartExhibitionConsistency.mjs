@@ -83,4 +83,6 @@ assert.match(todaRows.find(r=>r.frameNo===2).startExhibitionNote,/符号欠落/)
 assert.equal(resolve({raceNo:3},{startExhibition:unsigned}).filter(r=>r.startTiming).length,0);
 const unrelated=unsigned.map(r=>r.frameNo===2?{...r,startTiming:"F.99"}:r);
 assert.equal(resolve(todaActual,{startExhibition:unrelated}).find(r=>r.frameNo===2).startTiming,"");
+const differentMagnitude=unsigned.map(r=>r.frameNo===2?{...r,startTiming:".99"}:r);
+assert.equal(resolve(todaActual,{startExhibition:differentMagnitude}).find(r=>r.frameNo===2).startTiming,"");
 console.log("PASS: measured ST, frame/course separation, 24 venue legacy inverse reconciliation, Toda unsigned evidence, real conflicts and missing evidence preserved");

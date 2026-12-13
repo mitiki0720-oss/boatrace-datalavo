@@ -1175,11 +1175,11 @@ export const resolvePredictionExhibitions = (
 			if (common && (st!==common.st || Number(course)!==common.course)) {
 				addNote(frame,pattern+"（追加ST "+st+"・進入 "+course+"）");
 			}
-		} else if (unsignedToda && !canonical?.some(r=>r.frame===frame && r.st===uniqueField(row,startKeys,normalizeBoatExhibitionST))) {
+		} else if (unsignedToda && !canonical) {
 			addNote(frame,"戸田追加STの符号未確認・単独採用不可");
 		}
 		candidates.push({row,source,allowStart:group.allowStart && !pattern,
-			allowST:group.allowStart && !pattern && (!unsignedToda || Boolean(canonical?.some(r=>r.frame===frame && r.st===uniqueField(row,startKeys,normalizeBoatExhibitionST))))});
+			allowST:group.allowStart && !pattern && (!unsignedToda || Boolean(canonical))});
 		byFrame.set(frame,candidates);
 		}
 	}
