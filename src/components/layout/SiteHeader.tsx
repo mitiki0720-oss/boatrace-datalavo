@@ -14,9 +14,9 @@ const headerStyle = {
 };
 
 const innerStyle = {
-	width: "min(1180px, calc(100% - 32px))",
+	width: "min(1600px, calc(100% - 48px))",
 	margin: "0 auto",
-	padding: "18px 0 14px",
+	padding: "16px 0",
 	display: "flex",
 	alignItems: "center",
 	justifyContent: "space-between",
@@ -30,7 +30,7 @@ const brandBlockStyle = {
 };
 
 const kickerStyle = {
-	fontSize: "0.72rem",
+	fontSize: "12px",
 	letterSpacing: "0.24em",
 	textTransform: "uppercase" as const,
 	color: boatTheme.colors.aquaDeep,
@@ -39,7 +39,7 @@ const kickerStyle = {
 
 const titleStyle = {
 	margin: 0,
-	fontSize: "clamp(1.5rem, 2vw, 2.2rem)",
+	fontSize: "clamp(26px, 2.2vw, 36px)",
 	lineHeight: 1.1,
 	fontWeight: 800,
 	color: boatTheme.colors.navy,
@@ -47,14 +47,14 @@ const titleStyle = {
 
 const sublineStyle = {
 	margin: 0,
-	fontSize: "0.95rem",
+	fontSize: "14px",
 	color: boatTheme.colors.muted,
 };
 
 const navStyle = {
 	display: "flex",
 	alignItems: "center",
-	gap: "8px",
+	gap: "10px",
 	flexWrap: "wrap" as const,
 };
 
@@ -63,8 +63,6 @@ const navItems = [
 	{ label: "Today", hash: "#races-page" },
 	{ label: "Prediction", hash: "#prediction-page" },
 	{ label: "Review", hash: "#review-page" },
-
-
 	{ label: "Mobile", hash: "#mobile-page" },
 ];
 
@@ -87,13 +85,15 @@ export function SiteHeader({ currentHash }: SiteHeaderProps) {
 								key={item.hash}
 								href={item.hash}
 								style={{
-									padding: "9px 12px",
+									padding: "10px 16px",
 									borderRadius: "999px",
 									border: `1px solid ${isActive ? boatTheme.colors.navy : boatTheme.colors.line}`,
 									background: isActive ? boatTheme.colors.navy : "rgba(255, 255, 255, 0.72)",
 									color: isActive ? boatTheme.colors.foam : boatTheme.colors.muted,
-									fontSize: "0.86rem",
-									fontWeight: isActive ? 700 : 600,
+									fontSize: "15px",
+									fontWeight: isActive ? 800 : 700,
+									lineHeight: 1.2,
+									whiteSpace: "nowrap" as const,
 									textDecoration: "none",
 									boxShadow: isActive ? boatTheme.shadow.soft : "none",
 								}}
