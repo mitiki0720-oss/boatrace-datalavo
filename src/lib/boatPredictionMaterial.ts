@@ -369,7 +369,7 @@ const buildOfficialBeforeInfoBlock = (racers: BoatRacerItem[], exhibitions: Boat
 	].join(" ")).join("\n");
 };
 
-const buildVenueStartExhibitionBlock = (racers: BoatRacerItem[], exhibitions: BoatExhibitionItem[]) => {
+const buildVenueStartExhibitionBlock = (racers: BoatRacerItem[], exhibitions: BoatExhibitionItem[], compact = false) => {
 	const names = buildRacerNameMap(racers);
 	const rows = exhibitions.filter(row => row.startTiming || row.course)
 		.sort((a,b) => Number(a.course || 99)-Number(b.course || 99) || a.frameNo-b.frameNo);
@@ -391,12 +391,12 @@ const buildVenueStartExhibitionBlock = (racers: BoatRacerItem[], exhibitions: Bo
 		`展示ST取得: ${rows.filter(row=>row.startTiming).length}/6艇`,
 		`展示進入取得: ${rows.filter(row=>row.course).length}/6艇`,
 		...(confirmed ? ["展示進入順で表示（スロー/ダッシュは別の情報。コース番号のみで確定しない）"] : ["展示進入未確定。艇番・進入予想から実測コースを補完しない。"]),
-		...details,
-		...exhibitions.filter(row=>row.startExhibitionNote).map(row=>`- ${row.frameNo}号艇 確認注意: ${row.startExhibitionNote}`),
+		...(compact ? ["艇別の展示ST・展示進入・取得元・不一致は[F. 展示情報]参照。平均STは[D. 出走表 基本データ]参照。"] : details),
+		...(compact ? [] : exhibitions.filter(row=>row.startExhibitionNote).map(row=>`- ${row.frameNo}号艇 確認注意: ${row.startExhibitionNote}`)),
 	].join("\n");
 };
 
-const buildScoreQuickLookBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null) => {
+const buildScoreQuickLookBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null, compact = false) => {
 	const officialBeforeInfo = readOfficialBeforeInfo(raceExtra ?? undefined);
 	const scoreQuickLookRows = sortByFrameNo(toMaterialRecordArray(officialBeforeInfo?.scoreQuickLook));
 	if (scoreQuickLookRows.length === 0) {
@@ -419,6 +419,13 @@ const buildScoreQuickLookBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenue
 				readMaterialString(abilityIndex?.startPower) ? `ST力 ${readMaterialString(abilityIndex?.startPower)}` : "",
 			].filter(Boolean);
 
+			if (compact) {
+				const basic = racers.find(racer => Number(racer.frameNo) === frameNo);
+				const supplemental = ([["全国勝率", row.winRate, basic?.winRate], ["全国2連率", row.secondRate, basic?.secondRate], ["当地勝率", row.localWinRate, basic?.localWinRate], ["当地2連率", row.localSecondRate, basic?.localSecondRate], ["モーターNo", row.motorNo, basic?.motorNo], ["モーター2連率", row.motorSecondRate, basic?.motorSecondRate]] as const)
+					.filter(([,value,base]) => hasPredictionExhibitionValue(value) && readMaterialString(value) !== readMaterialString(base))
+					.map(([label,value]) => `${label} ${readMaterialString(value)}（公式追加値・Dと照合）`);
+				return [...supplemental,...extras].length ? [`- ${getFrameLabel(frameNo)} ${playerName}`, ...supplemental,...extras].join(" / ") : "";
+			}
 			return [
 				`- ${getFrameLabel(frameNo)} ${playerName}`,
 				`全国勝率 ${toDisplay(readMaterialString(row.winRate), "-")}`,
@@ -430,7 +437,7 @@ const buildScoreQuickLookBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenue
 				...extras,
 			].join(" / ");
 		})
-		.join("\n");
+		.filter(Boolean).join("\n") || buildMissingBlock();
 };
 
 const buildVenueRecordDetailsBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null) => {
@@ -477,7 +484,7 @@ const buildVenueRecordDetailsBlock = (racers: BoatRacerItem[], raceExtra?: BoatV
 	return blocks.length > 0 ? blocks.join("\n\n") : buildMissingBlock();
 };
 
-const buildOriginalExhibitionBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null) => {
+const buildOriginalExhibitionBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null, exhibitions?: BoatExhibitionItem[]) => {
 	const originalExhibitionRows = sortByFrameNo(toMaterialRecordArray(raceExtra?.originalExhibition));
 	if (originalExhibitionRows.length === 0) {
 		return buildMissingBlock();
@@ -498,6 +505,15 @@ const buildOriginalExhibitionBlock = (racers: BoatRacerItem[], raceExtra?: BoatV
 				readMaterialString(abilityIndex?.abilityValue) ? `能力指数 ${readMaterialString(abilityIndex?.abilityValue)}` : "",
 			].filter(Boolean);
 
+			if (exhibitions) {
+				const merged = exhibitions.find(item=>item.frameNo===frameNo);
+				const details = [
+					...([["展示",row.exhibitionTime,merged?.exhibitionTime],["チルト",row.tilt,merged?.tilt]] as const).filter(([,value,base])=>hasPredictionExhibitionValue(value)&&readMaterialString(value)!==readMaterialString(base)).map(([label,value])=>`${label} ${readMaterialString(value)}（Fと照合）`),
+					...([["一周/周回",row.oneLapTime ?? row.lapTime ?? row.oneRoundTime ?? row.halfLapTime],["回り足",row.turnTime ?? row.mawariashi],["直線",row.straightTime]] as const).filter(([label,value])=>hasPredictionExhibitionValue(value)&&!String(merged?.memo??"").split(" / ").includes(`${label} ${readMaterialString(value)}`)).map(([label,value])=>`${label} ${readMaterialString(value)}`),
+					...extras.filter(value=>!value.startsWith("評価 ") || readMaterialString(row.exhibitionEvaluation)!==merged?.evaluation),
+				].filter(Boolean);
+				return details.length ? [`- ${getFrameLabel(frameNo)} ${playerName}`,...details].join(" / ") : "";
+			}
 			return [
 				`- ${getFrameLabel(frameNo)} ${playerName}`,
 				`展示 ${toDisplay(readMaterialString(row.exhibitionTime), "-")}`,
@@ -508,10 +524,10 @@ const buildOriginalExhibitionBlock = (racers: BoatRacerItem[], raceExtra?: BoatV
 				...extras,
 			].join(" / ");
 		})
-		.join("\n");
+		.filter(Boolean).join("\n") || buildMissingBlock();
 };
 
-const buildMotorSummaryBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null) => {
+const buildMotorSummaryBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null, compact = false) => {
 	const motorSummaryRows = sortByFrameNo(toMaterialRecordArray(raceExtra?.motorSummary));
 	if (motorSummaryRows.length === 0) {
 		return buildMissingBlock();
@@ -532,6 +548,16 @@ const buildMotorSummaryBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueEx
 				readMaterialString(row.memo),
 			].filter(Boolean);
 
+			if (compact) {
+				const basic = racers.find(racer => Number(racer.frameNo) === frameNo);
+				const details = [
+					hasPredictionExhibitionValue(row.motorNo) && readMaterialString(row.motorNo) !== readMaterialString(basic?.motorNo) ? `モーターNo ${readMaterialString(row.motorNo)}（Dと照合）` : "",
+					hasPredictionExhibitionValue(motorRate) && motorRate !== readMaterialString(basic?.motorSecondRate) ? `2連率/機力指標 ${motorRate}（Dと照合）` : "",
+					hasPredictionExhibitionValue(evaluation) ? `評価 ${evaluation}` : "",
+					...new Set(memoParts.filter(value => value !== readMaterialString(basic?.comment))),
+				].filter(Boolean);
+				return details.length ? [`- ${getFrameLabel(frameNo)} ${playerName}`,...details].join(" / ") : "";
+			}
 			return [
 				`- ${getFrameLabel(frameNo)} ${playerName}`,
 				`モーターNo ${toDisplay(readMaterialString(row.motorNo), "-")}`,
@@ -540,7 +566,7 @@ const buildMotorSummaryBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueEx
 				`メモ ${toDisplay(memoParts.join(" / "), "-")}`,
 			].join(" / ");
 		})
-		.join("\n");
+		.filter(Boolean).join("\n") || buildMissingBlock();
 };
 
 const buildWaterAndCommentsBlock = (
@@ -984,6 +1010,7 @@ const buildExhibitionBlock = (item: BoatExhibitionItem) => [
 	`- 直前体重: ${toDisplay(item.weight)}`,
 	`- 調整重量: ${toDisplay(item.weightAdjustment)}`,
 	`- チルト: ${toDisplay(item.tilt)}`,
+	`- 部品交換: ${toDisplay(item.partsExchange)}`,
 	`- 展示ST: ${toDisplay(item.startTiming)}`,
 	`- 進入: ${toDisplay(item.course)}`,
 	`- 展示ST source: ${toDisplay(item.startTimingSource)}`,
@@ -1334,7 +1361,7 @@ const formatTrifectaAllOddsRows = (rows: MaterialRecord[]): string[] => {
 const readOddsBetType = (row: MaterialRecord): string =>
 	readFirstMaterialString(row.betType, row.type).replace(/\s+/g, "");
 
-const buildOddsBlock = (race: BoatRaceItem, raceExtra?: BoatVenueExtraRace | null) => {
+const buildOddsBlock = (race: BoatRaceItem, raceExtra?: BoatVenueExtraRace | null, compact = false) => {
 	const raceRecord = race as MaterialRecord;
 	const raceExtraRecord = isMaterialRecord(raceExtra) ? raceExtra : null;
 	const oddsPreview = raceRecord.oddsPreview ?? raceExtraRecord?.oddsPreview;
@@ -1360,6 +1387,25 @@ const buildOddsBlock = (race: BoatRaceItem, raceExtra?: BoatVenueExtraRace | nul
 	const quinellaTopSource = readOddsRows("quinellaTop", "2連複");
 
 	const updatedAt = readMaterialString(oddsRecord?.updatedAt);
+
+	if (compact) {
+		const validTrifecta = (rows: MaterialRecord[]) => rows.filter(row => {
+			const combination = readMaterialString(row.combination);
+			return /^[1-6]-[1-6]-[1-6]$/u.test(combination) && new Set(combination.split("-")).size === 3;
+		});
+		const full = getValidOddsRows(validTrifecta(trifectaAll));
+		const fullKeys = new Set(full.map(row=>readMaterialString(row.combination)));
+		const topOnly = getValidOddsRows(validTrifecta(trifectaTopSource)).filter(row=>!fullKeys.has(readMaterialString(row.combination)));
+		const total = full.length + topOnly.length;
+		return [
+			`公式オッズ更新時刻: ${toDisplay(updatedAt)}`,
+			`公式オッズsource: ${toDisplay(readMaterialString(oddsRecord?.source) || readMaterialString(oddsRecord?.sourceUrl))}`,
+			`取得状況: 3連単 ${total}/120件（全オッズ由来 ${full.length}件）`,
+			"取得時点・欠場・異常値・重複を確認し、確定払戻や結果側オッズは使用しない。",
+			...formatTrifectaAllOddsRows(full),
+			...(topOnly.length ? formatOddsRows("■ 3連単 補足取得分（全オッズに未掲載）",topOnly,120) : []),
+		].join("\n");
+	}
 
 	return [
 		`公式オッズ更新時刻: ${toDisplay(updatedAt)}`,
@@ -1406,14 +1452,16 @@ export function buildBoatPredictionMaterial(params: {
 	venueFeatureNote?: BoatVenueFeatureNote | null;
 	venueFeatureInsights?: BoatVenueUserInsight[];
 	includeVenueContext?: boolean;
+	/** Compact official-material copy; full presentation remains available explicitly. */
+	compact?: boolean;
 }): string {
-	const { venue, race, venueExtra, raceExtra, venueFeatureNote, venueFeatureInsights = [], includeVenueContext = true } = params;
+	const { venue, race, venueExtra, raceExtra, venueFeatureNote, venueFeatureInsights = [], includeVenueContext = true, compact = !includeVenueContext } = params;
 	const racers = toMaterialArray<BoatRacerItem>((race as { racers?: unknown }).racers);
 	const registrationPeriods = buildBoatRegistrationPeriodMap(venueExtra,raceExtra);
 	const exhibitions = resolvePredictionExhibitions(race, raceExtra);
 	const exhibitionAvailability = getBoatPredictionExhibitionAvailability({ race, raceExtra });
 	const hasCompletePredictionExhibition = exhibitionAvailability.status === "complete";
-	const venueStartExhibitionMaterial = buildVenueStartExhibitionBlock(racers, exhibitions);
+	const venueStartExhibitionMaterial = buildVenueStartExhibitionBlock(racers, exhibitions, compact);
 
 	const sections = [
 		[
@@ -1448,7 +1496,7 @@ export function buildBoatPredictionMaterial(params: {
 			"[D. 出走表 基本データ]",
 			racers.length > 0 ? racers.map((racer) => buildRacerBlock(racer, registrationPeriods)).join("\n\n") : "出走表サンプルなし",
 		].join("\n"),
-		[
+		...(compact ? [] : [[
 			"[E. モーター / ボート評価]",
 			racers.length > 0
 				? racers
@@ -1458,7 +1506,7 @@ export function buildBoatPredictionMaterial(params: {
 						)
 						.join("\n")
 				: "モーター / ボート評価サンプルなし",
-		].join("\n"),
+		].join("\n")]),
 		[
 			"[F. 展示情報]",
 			exhibitionAvailability.label,
@@ -1475,9 +1523,14 @@ export function buildBoatPredictionMaterial(params: {
 		].join("\n"),
 		[
 			"[H. 04 Odds Board / 🎯 公式オッズ確認]",
-			buildOddsBlock(race, raceExtra),
+			buildOddsBlock(race, raceExtra, compact),
 		].join("\n"),
-		[
+		...(compact ? [[
+			"[I. 予想時点チェック]",
+			`素材モード: ${hasCompletePredictionExhibition ? "展示反映済み" : exhibitionAvailability.label}`,
+			"展示状態と予想作成時点は別。未取得・不一致は補完しない。",
+			"対象Rの結果・本番ST・確定払戻・結果時気象・未来情報は使用禁止。今節集計等は締切前の時点証拠がないため出力対象外。過去成績・機力・コメントも対象R締切前に利用可能だったことを確認する。",
+		].join("\n")] : [[
 	"[I. 予想時点チェック]",
 	hasCompletePredictionExhibition
 		? "素材モード: 展示反映済み"
@@ -1516,29 +1569,29 @@ export function buildBoatPredictionMaterial(params: {
 	"2連単は使わない。",
 	"オッズではなく展開を重視。",
 	"展開の根拠、危険な人気、穴候補も短く説明してください。",
-].join("\n"),
-		[
+].join("\n")]),
+		...(compact ? [] : [[
 			"[K. 公式直前情報]",
 			buildOfficialBeforeInfoBlock(racers, exhibitions),
 		].join("\n"),
 		[
 			"[L. スタート展示]",
 			venueStartExhibitionMaterial,
-		].join("\n"),
+		].join("\n")]),
 		[
 			"[M. 成績・勝率]",
 			[
-				buildScoreQuickLookBlock(racers, raceExtra),
+				buildScoreQuickLookBlock(racers, raceExtra, compact),
 				buildVenueRecordDetailsBlock(racers, raceExtra),
 			].filter((block) => block !== buildMissingBlock()).join("\n\n") || buildMissingBlock(),
 		].join("\n"),
 		[
 			"[N. 会場独自展示]",
-			buildOriginalExhibitionBlock(racers, raceExtra),
+			buildOriginalExhibitionBlock(racers, raceExtra, compact ? exhibitions : undefined),
 		].join("\n"),
 		[
 			"[O. モーター]",
-			buildMotorSummaryBlock(racers, raceExtra),
+			buildMotorSummaryBlock(racers, raceExtra, compact),
 		].join("\n"),
 		[
 			"[P. 水面・コメント]",
@@ -1558,5 +1611,6 @@ export function buildBoatPredictionMaterial(params: {
 		].join("\n"),
 	];
 
-	return sections.join("\n\n");
+	// Only remove entirely empty optional blocks; required race/entry/exhibition/weather/odds/quality headings stay explicit.
+	return (compact ? sections.filter(section => !/^\[[MNOPQRS]\. [^\n]+\]\n- 未取得$/u.test(section)) : sections).join("\n\n");
 }

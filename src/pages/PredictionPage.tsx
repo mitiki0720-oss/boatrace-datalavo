@@ -33,7 +33,6 @@ import {
 	buildBoatPredictionRaceMaterialSection,
 	buildBoatPredictionRangeMaterial,
 } from "../lib/boatPredictionRangeMaterial";
-import { buildBoatPreRacePredictionSupportBlock } from "../lib/boatPreRacePredictionSupport";
 import {
 	applyBoatPredictionGptCopyTimeLabel,
 	buildBoatPredictionGptCopyRangeInstruction,
@@ -1286,7 +1285,7 @@ const buildPracticeFallbackRaceKey = (params: {
 				return buildBoatPredictionRaceMaterialSection({
 					raceNo: normalizeBoatRaceNo(race.raceNo)!,
 					normalMaterial,
-					preRaceSupport: buildBoatPreRacePredictionSupportBlock({ race, raceExtra, venueExtra: selectedVenueExtra, materialOnly: true }),
+
 
 				});
 			},
@@ -1406,7 +1405,7 @@ const buildPracticeFallbackRaceKey = (params: {
 				return buildBoatPredictionRaceMaterialSection({
 					raceNo: normalizeBoatRaceNo(race.raceNo)!,
 					normalMaterial: currentMaterial,
-					preRaceSupport: buildBoatPreRacePredictionSupportBlock({ race, raceExtra, venueExtra: selectedVenueExtra, materialOnly: true }),
+
 
 				});
 			},

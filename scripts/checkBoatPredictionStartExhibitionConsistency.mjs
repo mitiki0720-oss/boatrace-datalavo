@@ -32,7 +32,7 @@ assert.ok(material.includes("展示進入並び: 1-2-4-3-5-6"));
 assert.ok(material.includes("展示ST取得: 6/6艇"));
 assert.ok(material.includes("展示進入取得: 6/6艇"));
 assert.ok(!material.includes("ST .99"));
-assert.equal((material.match(/展示進入並び: 1-2-4-3-5-6/g)||[]).length,2);
+assert.equal((material.match(/展示進入並び: 1-2-4-3-5-6/g)||[]).length,1);
 const partial={raceNo:3,exhibitions:[{frameNo:1,exhibitionTime:"6.70",startTiming:"未取得",course:""}]};
 rows=resolve(partial,{officialBeforeInfo:{startExhibition:[{frameNo:1,startTiming:".09",course:2},{frameNo:2,startTiming:"F.02",course:1}]}});
 assert.equal(rows[0].startTiming,".09");

@@ -173,7 +173,7 @@ test("real race material is retained byte-for-byte after the prefix", async () =
 		}), copy.getBoatPredictionRaceTimeLabel(copy.getBoatPredictionVenueTimeKind(venue, venue.races), race));
 		assert.ok(out.text.includes(original));
 	}
-	for (const token of ["41.25", "32.15", "6.71", "0.12", "-0.5", "12.3", "source"]) {
+	for (const token of ["41.25", "32.15", "6.71", ".12", "-0.5", "12.3", "source"]) {
 		assert.ok(out.text.includes(token), "Missing existing material " + token);
 	}
 });

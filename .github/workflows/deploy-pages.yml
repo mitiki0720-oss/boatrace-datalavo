@@ -66,6 +66,10 @@ jobs:
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: node scripts/checkBoatPredictionStartExhibitionConsistency.mjs
 
+      - name: Check compact prediction material
+        if: ${{ steps.publication.outputs.status == 'READY' }}
+        run: node scripts/checkBoatPredictionCompactMaterial.mjs
+
       - name: Build site
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: npm run build
