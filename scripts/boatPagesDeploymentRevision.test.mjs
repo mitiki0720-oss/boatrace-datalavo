@@ -59,11 +59,12 @@ test('workflow preserves current-JST and stale-source guards and gates expensive
   const workflow = readFileSync('.github/workflows/deploy-pages.yml', 'utf8').replace(/\r\n/g, '\n');
   assert.match(workflow, /workflow_run:\n    branches: \[main\]/);
   assert.match(workflow, /cancel-in-progress: false/);
+  assert.match(workflow, /conclusion != 'success'.*deploy-pages-ignored-/);
   assert.ok(workflow.indexOf('--phase inspect --target-date auto') < workflow.indexOf('boatPagesDeploymentRevision.mjs check'));
   assert.ok(workflow.indexOf('boatPagesDeploymentRevision.mjs check') < workflow.indexOf('run: npm ci'));
   const jobs = workflow.split('\n  deploy:\n');
   const gated = jobs[0].match(/steps\.revision\.outputs\.needed == 'true'/g) ?? [];
-  assert.equal(gated.length, 10);
+  assert.equal(gated.length, 11);
   assert.match(jobs[1], /needs\.build\.outputs\.deployment_needed == 'true'/);
   assert.match(jobs[1], /CURRENT_SHA.*!=.*BUILT_SHA/);
   assert.match(jobs[1], /--phase inspect --target-date auto --remote-ref FETCH_HEAD/);
