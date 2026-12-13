@@ -18,6 +18,8 @@ function parseArgs(argv = process.argv.slice(2)) {
 	for (let index = 0; index < argv.length; index += 1) {
 		if (argv[index] === "--target-date") options.targetDate = argv[++index];
 		if (argv[index] === "--feed-dir") options.feedDir = argv[++index];
+		if (argv[index] === "--snapshot-file") options.snapshotFile = argv[++index];
+		if (argv[index] === "--fixtures-only") options.fixturesOnly = true;
 	}
 	return options;
 }
@@ -65,6 +67,15 @@ assert.deepEqual(
 	"lightweight refresh must not change non-status venue data",
 );
 
+const unchanged = applyVenueEventStatusUpdates(fixtureUpdate.feed, fixtures, { targetDate: "2026-09-21" });
+assert.equal(unchanged.changedVenues.length, 0);
+assert.deepEqual(unchanged.feed, fixtureUpdate.feed);
+const restored = applyVenueEventStatusUpdates(fixtureUpdate.feed, [{ venueCode: "02", eventStatus: "normal", eventStatusText: "" }], { targetDate: "2026-09-21" });
+assert.equal(restored.changedVenues.length, 1);
+assert.equal(restored.feed.venues[0].eventStatus, "normal");
+assert.deepEqual(restored.feed.venues[1], fixtureUpdate.feed.venues[1]);
+assert.throws(() => applyVenueEventStatusUpdates(sourceFeed, fixtures, { targetDate: "2026-09-22" }), /feed date mismatch/);
+
 const options = parseArgs();
 const targetDate = resolveJstTargetDate(options.targetDate ?? getTodayIsoJst());
 const heavyUpdaterSource = await readFile(path.join(projectRoot, "scripts/updateBoatTodayRaceDetails.mjs"), "utf8");
@@ -74,13 +85,22 @@ const componentSource = await readFile(path.join(projectRoot, "src/components/bo
 assert.match(heavyUpdaterSource, /todayRaceIndex: \(dateKey\).*\?hd=\$\{dateKey\}/u);
 assert.match(heavyUpdaterSource, /const statusCell = venueCell\.next\("td"\)/u);
 assert.match(lightweightUpdaterSource, /return \{ \.\.\.venue, eventStatus, eventStatusText \}/u);
-assert.match(workflowSource, /cron: "\*\/15 21-23 \* \* \*"/u);
-assert.match(workflowSource, /cron: "\*\/15 0-12 \* \* \*"/u);
+assert.match(workflowSource, /cron: "\*\/30 21-23 \* \* \*"/u);
+assert.match(workflowSource, /cron: "\*\/30 0-12 \* \* \*"/u);
 assert.match(workflowSource, /node scripts\/updateBoatVenueEventStatuses\.mjs/u);
 assert.doesNotMatch(workflowSource, /node scripts\/updateBoatData\.mjs/u);
 assert.match(workflowSource, /git add -- \\\s*\n\s+public\/data\/boatrace\/today\.generated\.json \\\s*\n\s+public\/data\/boatrace\/today-race-details\.generated\.json/u);
 assert.match(componentSource, /公式発表/u);
-const live = await fetchOfficialVenueEventStatuses({ targetDate });
+assert.match(workflowSource, /--snapshot-file "\$SNAPSHOT"/u);
+const live = options.fixturesOnly
+	? { date: targetDate, url: "fixture", statuses: fixtures.map((item) => ({ ...item, date: targetDate })) }
+	: options.snapshotFile
+		? JSON.parse(await readFile(options.snapshotFile, "utf8"))
+		: await fetchOfficialVenueEventStatuses({ targetDate });
+assert.equal(live.date, targetDate);
+assert.ok(Array.isArray(live.statuses) && live.statuses.length > 0);
+assert.ok(live.statuses.every((item) => item.date === targetDate && /^\d{2}$/.test(item.venueCode) && ["normal", "cancelled", "postponed"].includes(item.eventStatus)));
+assert.equal(new Set(live.statuses.map((item) => item.venueCode)).size, live.statuses.length);
 const liveByCode = new Map(live.statuses.map((item) => [item.venueCode, item]));
 
 if (targetDate === "2026-09-21") {
@@ -132,7 +152,7 @@ console.log(JSON.stringify({
 		postponementWinsForWholeDayText: true,
 		partialCancellationWinsOverPostponementSuffix: true,
 		lightweightStatusOnlyUpdate: true,
-		fifteenMinuteLightweightWorkflow: true,
+		thirtyMinuteLightweightWorkflow: true,
 		protectedExplicitStageAllowlist: true,
 		rawStatusUiDetail: true,
 		liveRequiredCases: targetDate !== "2026-09-21" || liveCases.every((item) => item.uiLabel),

@@ -14,6 +14,7 @@ function parseArgs(argv = process.argv.slice(2)) {
 		const token = argv[index];
 		if (token === "--target-date") options.targetDate = argv[++index];
 		if (token === "--output-dir") options.outputDir = argv[++index];
+		if (token === "--snapshot-file") options.snapshotFile = argv[++index];
 	}
 	return options;
 }
@@ -59,6 +60,9 @@ export async function main(rawOptions = {}) {
 	const targetDate = resolveJstTargetDate(rawOptions.targetDate);
 	const outputDir = path.resolve(projectRoot, rawOptions.outputDir ?? "public/data/boatrace");
 	const official = await fetchOfficialVenueEventStatuses({ targetDate });
+	if (official.date !== targetDate || !Array.isArray(official.statuses) || !official.statuses.length || official.statuses.some((item) => item.date !== targetDate || !/^\d{2}$/.test(item.venueCode) || !["normal", "cancelled", "postponed"].includes(item.eventStatus)) || new Set(official.statuses.map((item) => item.venueCode)).size !== official.statuses.length) {
+		throw new Error("Invalid official event status snapshot");
+	}
 	const results = [];
 
 	for (const fileName of FEED_FILES) {
@@ -69,6 +73,10 @@ export async function main(rawOptions = {}) {
 			await writeFile(filePath, `${JSON.stringify(result.feed, null, 2)}\n`, "utf8");
 		}
 		results.push({ fileName, changedVenues: result.changedVenues });
+	}
+
+	if (rawOptions.snapshotFile) {
+		await writeFile(rawOptions.snapshotFile, `${JSON.stringify(official, null, 2)}\n`, "utf8");
 	}
 
 	console.log(JSON.stringify({
