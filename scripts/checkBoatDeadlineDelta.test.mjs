@@ -61,6 +61,28 @@ test("response crossing cutoff never replaces valid pre-race snapshot",async()=>
  const out=await refreshDeadlineDeltaVenue(v,v,{date,now:()=>now,request:req,targetRaceNumbers:[3]});
  assert.deepEqual(out.venue.races[2],v.races[2]);assert.equal(out.stats.odds,0);
 });
+test("successful pre-race observation and valid result update remain disjoint",async()=>{
+ const v=venue(); const prior=structuredClone(v);
+ const fetchedAt=date+"T12:00:00+09:00";
+ const weather={weather:"晴",windSpeed:"0",weatherKind:"race-beforeinfo",weatherDate:date,requestedRaceNo:3,referenceRaceNo:3,fetchedAt};
+ const calls=[];
+ const request={
+  cards:async()=>[],
+  before:async(_,n)=>{calls.push(["before",n]);return {raceNo:n,exhibitions:rows,startExhibition:starts,fetchedAt,source:"official:owpc-html+beforeinfo",sourceUrl:"https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=3&jcd=01&hd=20261213",weatherActual:weather};},
+  odds:async(_,n)=>({raceNo:n,oddsPreview:{trifectaAll:[{combination:"1-2-3",odds:"3.0"}],updatedAt:fetchedAt}}),
+  list:async()=>{calls.push(["list"]);return [];},
+  result:async(_,n)=>({status:"confirmed",finishOrder:["1","2","3"],source:"official:owpc-html+raceresult",fetchedAt}),
+ };
+ const pre=await refreshDeadlineDeltaVenue(v,prior,{date,now:()=>at,request,phase:"pre",targetRaceNumbers:[1,3]});
+ assert.equal(pre.stats.lists,0);assert.deepEqual(pre.venue.races[2].startExhibition,starts);
+ assert.equal(pre.venue.races[2].weatherActual.windSpeed,"0");
+ assert.equal(pre.venue.races[2].oddsPreview.fetchedAt,fetchedAt);
+ assert.equal(pre.venue.races[2].result.status,"pending");assert.deepEqual(pre.venue.races[0],prior.races[0]);
+ const after=await refreshDeadlineDeltaVenue(v,pre.venue,{date,now:()=>at,request,phase:"results",targetRaceNumbers:[1,3]});
+ assert.equal(after.stats.before,0);assert.equal(after.stats.cards,0);assert.equal(after.venue.races[0].result.status,"confirmed");
+ assert.deepEqual(after.venue.races[2],pre.venue.races[2]);assert.deepEqual(v,prior);
+});
+
 test("explicit delta orchestrator never invokes extras, EX or upcoming schedule",async()=>{
  const calls=[];
  await update({mode:"delta",targetDate:date,outputDir:"isolated"},async args=>calls.push(args));

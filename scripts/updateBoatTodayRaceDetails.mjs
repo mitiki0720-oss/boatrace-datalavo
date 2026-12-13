@@ -3481,7 +3481,7 @@ export async function writeTodayRaceDetailsJson(feed) {
 
 // Explicit delta mode: uses actual per-request clocks and never mutates unrelated races.
 export async function refreshDeadlineDeltaVenue(venue, prior, {
-	date, now = () => new Date(), targetRaceNumbers = [], request = {},
+	date, now = () => new Date(), targetRaceNumbers = [], request = {}, phase = "all",
 } = {}) {
 	const clock = () => getJstTimestampParts(date, now());
 	const deps = {
@@ -3511,12 +3511,12 @@ export async function refreshDeadlineDeltaVenue(venue, prior, {
 	};
 	// New/missing venue initialization is intentionally not done in this lightweight path.
 	const out = buildFilteredFallbackVenue(venue, prior, clock(), prior.source);
-	out.races = prior.races.map(r => ({ ...r }));
+	out.races = structuredClone(prior.races);
 	const byNo = new Map(out.races.map(r => [r.raceNo, r]));
 	const plan = () => planBoatDelta(out, { date, now: now(), isComplete: r => shouldSkipRaceUpdate(r, "results"), targetRaceNumbers });
 	const first = plan();
 	const stats = { cards: 0, before: 0, odds: 0, lists: 0, results: 0, completed: first.completed.length, unknown: first.unknown.length };
-	if (first.cards.length) {
+	if (phase !== "results" && first.cards.length) {
 		stats.cards = first.cards.length;
 		for (const row of await deps.cards(venue, first.cards, clock())) {
 			if (!first.cards.includes(row.raceNo)) continue;
@@ -3528,7 +3528,7 @@ export async function refreshDeadlineDeltaVenue(venue, prior, {
 		}
 	}
 	const pre = plan();
-	for (const n of pre.before) {
+	for (const n of phase === "results" ? [] : pre.before) {
 		const r = byNo.get(n);
 		if (!r || !plan().before.includes(n)) continue;
 		stats.before++;
@@ -3556,20 +3556,33 @@ export async function refreshDeadlineDeltaVenue(venue, prior, {
 	}
 	// Result list and detailed result requests are independent from beforeinfo/odds.
 	const after = plan();
-	if (after.results.length) {
+	if (phase !== "pre" && after.results.length) {
 		stats.lists++;
 		const rows = await deps.list(venue, clock());
 		const candidates = new Map(rows.filter(row => after.results.includes(row.raceNo)).map(row => [row.raceNo, row.result]));
 		const accept = (r, candidate) => {
 			if (!candidate || !["confirmed","finished","cancelled"].includes(candidate.status) ||
-				!isRaceDeadlinePassed(r.deadlineTime, clock())) return;
+				!isRaceDeadlinePassed(r.deadlineTime, clock()) ||
+				!Number.isFinite(Date.parse(candidate.fetchedAt ?? "")) ||
+				Date.parse(candidate.fetchedAt) < deadlineEpoch(date, r.deadlineTime) ||
+				Date.parse(candidate.fetchedAt) > now().getTime()) return;
+			const oldAt = Date.parse(r.result?.fetchedAt ?? "");
+			if (Number.isFinite(oldAt) && Date.parse(candidate.fetchedAt) < oldAt) return;
 			const merged = mergeRaceResult(r.result, candidate, { expectedDate: date, expectedVenueCode: venue.venueCode, expectedRaceNo: r.raceNo });
 			r.result = normalizeResult(merged, candidate.fetchedAt);
 			r.status = inferRaceStatus(r.raceNo, venue, r.result, r.status, r.deadlineTime, clock());
 		};
-		for (const n of after.results) accept(byNo.get(n), candidates.get(n));
-		// Oldest missing result first; bound detailed requests per venue per cycle.
-		for (const n of plan().results.slice(0, 3)) {
+		for (const n of after.results) {
+			const r = byNo.get(n);
+			// A list summary must not downgrade a previously confirmed detail source.
+			if (!["confirmed","finished"].includes(r.result?.status)) accept(r, candidates.get(n));
+		}
+		// Reserve one oldest slot and prioritize two recently closed races. Bound detailed
+		// requests without starving current results because of a persistent old gap.
+		const due = plan().results;
+		const recent = due.filter(n => now().getTime() - deadlineEpoch(date, byNo.get(n).deadlineTime) <= 60 * 60000);
+		const targets = [...new Set([...due.slice(0,1), ...recent.slice(-2), ...due])].slice(0,3);
+		for (const n of targets) {
 			const r = byNo.get(n);
 			stats.results++;
 			accept(r, await deps.result(venue, n, clock()));
@@ -3596,25 +3609,38 @@ async function runDeadlineDelta(options) {
 	if ([...current.keys()].some(key => !previous.has(key)) ||
 		existing.venues.some(v => v.races?.length !== 12 || !current.has(v.venueCode)))
 		throw new Error("DELTA_HOLD: venue roster/race slots changed; initialize first");
-	const updated = [];
+	const updated = new Map(existing.venues.map(v => [v.venueCode, v]));
 	const totals = { cards: 0, before: 0, odds: 0, lists: 0, results: 0, completed: 0, unknown: 0 };
-	for (const prior of existing.venues) {
-		const v = current.get(prior.venueCode);
-		if (!venueMatchesTarget(v, prior, options.targetVenues)) { updated.push(prior); continue; }
-		// Session auto must not select only one time band. Delta covers all current venues.
-		const { venue, stats } = await refreshDeadlineDeltaVenue(v, prior, { date, targetRaceNumbers: options.targetRaceNumbers });
-		updated.push(venue);
-		for (const key of Object.keys(totals)) totals[key] += stats[key];
+	// Pre-race requests across every venue take precedence over detailed results.
+	// Select by actual cutoff, not a single time band; preserve the published venue order.
+	const targets = existing.venues.filter(prior => venueMatchesTarget(current.get(prior.venueCode), prior, options.targetVenues));
+	const imminent = v => Math.min(Infinity, ...v.races.map(r => deadlineEpoch(date, r.deadlineTime))
+		.filter(t => Number.isFinite(t) && t > Date.parse(start.generatedAt)));
+	targets.sort((a,b) => imminent(a) - imminent(b));
+	for (const phase of ["pre","results"]) {
+		for (const prior of targets) {
+			const { venue, stats } = await refreshDeadlineDeltaVenue(current.get(prior.venueCode), updated.get(prior.venueCode),
+				{ date, targetRaceNumbers: options.targetRaceNumbers, phase });
+			updated.set(prior.venueCode, venue);
+			for (const key of Object.keys(totals)) {
+				if (phase === "results" && ["completed","unknown"].includes(key)) continue;
+				totals[key] += stats[key];
+			}
+		}
 	}
 	const end = getJstTimestampParts(date);
 	if (end.generatedAt.slice(0, 10) !== date) throw new Error("DELTA_HOLD: JST date changed");
-	const feed = { ...existing, venues: updated };
+	const feed = { ...existing, venues: existing.venues.map(v => updated.get(v.venueCode)) };
 	// No-op updates must not publish a fresh wrapper clock without new data.
 	if (!isDeepStrictEqual(existing, feed)) {
 		feed.generatedAt = end.generatedAt;
 		preserveTodayRaceDetailsFeed(feed, existing, { generatedAt: end.generatedAt });
-		// Profile cache only; no full profile crawl on this fast path.
-		await enrichBoatRacerRegistrationPeriods(feed, { outputDirectory });
+		// Profile cache only, and only on refreshed racer rows. Never mutate the
+		// baseline or a skipped venue just to refresh its registration evidence.
+		const changedRacers = feed.venues.flatMap(v => v.races.filter(r =>
+			!isDeepStrictEqual(r.racers, previous.get(v.venueCode).races.find(old => old.raceNo === r.raceNo)?.racers)));
+		validatePublicFeeds({ ...baseline, "today.generated.json": feed, "today-race-details.generated.json": feed }, baseline, date, new Date());
+		if (changedRacers.length) await enrichBoatRacerRegistrationPeriods({ venues: [{ races: changedRacers }] }, { outputDirectory });
 		validatePublicFeeds({ ...baseline, "today.generated.json": feed, "today-race-details.generated.json": feed }, baseline, date, new Date());
 		await writeTodayRaceDetailsJson(feed);
 		console.log("[boat-delta] UPDATED", JSON.stringify(totals));
