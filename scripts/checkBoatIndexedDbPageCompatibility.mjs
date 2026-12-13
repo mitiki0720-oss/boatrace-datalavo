@@ -1,0 +1,141 @@
+import assert from "node:assert/strict";
+import {readFileSync,mkdtempSync,rmSync,existsSync,statSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join,resolve,extname} from "node:path";
+import {createServer} from "node:http";
+import {spawn} from "node:child_process";
+const dist=resolve("dist"),prefix="/boatrace-datalavo/";
+const feed=JSON.parse(readFileSync(join(dist,"data/boatrace/today.generated.json"),"utf8"));
+const fixed=Date.parse(feed.generatedAt||feed.date+"T12:00:00+09:00");
+assert.ok(feed.venues?.length&&Number.isFinite(fixed),"valid committed fixture");
+const injected="<script>(()=>{const RealDate=Date,fixed="+fixed+";class TestDate extends RealDate{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}window.Date=TestDate;window.__s3copy='';window.__s3downloads=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__s3copy=t}}});const create=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{if(b instanceof Blob)b.text().then(t=>window.__s3downloads.push(t));return create(b)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)return;return click.call(this)};})();</script>";
+function browserDriver(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
+ const yes=(v,m)=>{if(!v)throw Error(m)};
+ const frame=document.createElement("iframe");frame.style="width:1280px;height:900px";document.body.append(frame);
+ const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
+ const wait=async(f,label,timeout=30000)=>{const end=Date.now()+timeout;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error("timeout "+label+" "+(doc()?.body?.innerText||"").slice(-4000))};
+ const K={predictions:"kurari-boat-data-labo-prediction-records",practice:"kurari-boat-data-labo-practice-results",johnson:"kurari-boat-data-labo-johnson-predictions",reviewDrafts:"kurari-boat-data-labo-review-summary-drafts"};
+ const base="/boatrace-datalavo/?boatStorageS2=1";
+ const txt=["【展開予想】","S3原文保持🐟","【買い目📝】","厚め2点","01 1-2-3","02 1-3-2","本線3点","03 1-2-4","04 1-3-4","05 1-4-2","中穴3点","06 2-1-3","07 2-1-4","08 3-1-2","大穴2点","09 4-1-2","10 5-1-2","【設計メモ】","原文保持"].join("\n");
+ const route=async(hash,selector,phrase)=>{win().location.hash=hash;await wait(()=>{const e=doc().querySelector(selector);return e&&(!phrase||e.textContent.includes(phrase))},hash);results.push(hash+" render")};
+ const button=(container,label)=>Array.from(container.querySelectorAll("button")).find(b=>b.textContent.trim()===label&&!b.disabled);
+ async function run(){
+  try{
+   localStorage.setItem(K.predictions,"{}");localStorage.setItem(K.practice,"{}");localStorage.setItem(K.johnson,"{}");localStorage.setItem(K.reviewDrafts,JSON.stringify({"s3-draft":"既存下書き🐟"}));
+   localStorage.setItem("unrelated-s3-sentinel","untouched");
+   const original=Object.fromEntries(Object.values(K).map(k=>[k,localStorage.getItem(k)]));
+   frame.src=base+"#dashboard-page";
+   await wait(()=>doc().querySelector("h2")?.textContent.includes("Fresh water insights"),"Dashboard");results.push("Dashboard render");
+   await route("#races-page","main","今日のレース");
+   await route("#prediction-page",".boat-prediction-paste-textarea");
+   const first=await wait(()=>doc().querySelector('button[data-range-key="1r6r"]'),"front range");
+   first.click();const front=await wait(()=>win().__s3copy,"front copy");
+   win().__s3copy="";const second=await wait(()=>doc().querySelector('button[data-range-key="7r12r"]'),"back range");second.click();const back=await wait(()=>win().__s3copy,"back copy");
+   yes(front!==back&&front.includes("COPY RANGE")&&back.includes("COPY RANGE"),"front/back text");results.push("actual Copy Range front/back");
+   const ta=doc().querySelector(".boat-prediction-paste-textarea");
+   ta.focus();ta.select();yes(doc().execCommand("insertText",false,txt),"native editor insertion");
+   await wait(()=>ta.value===txt&&doc().body.innerText.includes(txt.split("\n").length+"行"),"React editor state");
+   results.push("native input and React editor state");button(doc(),"保存").click();
+   await wait(()=>Array.from(doc().querySelectorAll(".boat-prediction-paste-status article")).some(e=>e.textContent.includes("保存済み")),"saved status");
+   const readRows=()=>new Promise((resolve,reject)=>{
+     const request=indexedDB.open("kurari-boatrace-storage-s2-test-v1",1);
+     request.onerror=()=>reject(request.error);
+     request.onupgradeneeded=()=>{request.transaction.abort();};
+     request.onsuccess=()=>{const db=request.result;const tx=db.transaction("records","readonly");const q=tx.objectStore("records").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close();tx.onabort=()=>{db.close();reject(tx.error)};};
+   });
+   const rows=await readRows();
+   const saved=rows.filter(x=>x.kind==="predictions"&&x.value.rawPredictionText===txt&&x.value.predictionText===txt);
+   yes(saved.length===1,"one durable IDB record with exact prediction and raw text");
+   results.push("Prediction UI save: exact committed IDB record");
+   
+   const old=doc();win().location.reload();
+   await wait(()=>doc()!==old&&doc().querySelector(".boat-prediction-paste-textarea"),"reload editor");
+   const record=saved[0].value;
+   const venueButton=Array.from(doc().querySelectorAll("button")).find(b=>b.innerText.split("\n").some(t=>t.trim()===record.venueName));
+   if(venueButton)venueButton.click();
+   const raceButton=await wait(()=>Array.from(doc().querySelectorAll("button")).find(b=>b.innerText.split("\n").some(t=>t.trim()===record.raceNo+"R")),"saved race button");
+   raceButton.click();
+   await wait(()=>doc().querySelector(".boat-prediction-paste-textarea")?.value===txt,"reopen exact text");
+   yes((await readRows()).some(x=>x.kind==="predictions"&&x.key===saved[0].key&&x.value.rawPredictionText===txt),"exact persisted raw after reload");results.push("Prediction reload exact raw text");
+   await route("#review-page","main","今日の結果整理");
+   const card=await wait(()=>Array.from(doc().querySelectorAll(".boat-review-copy-card")).find(x=>x.textContent.includes("RESULT COPY")&&button(x,"コピー")),"Review result export");
+   win().__s3copy="";button(card,"コピー").click();const summary=await wait(()=>win().__s3copy,"Review result copy");yes(summary.includes("【全着順】"),"result rank section");
+   button(card,"TXT").click();await wait(()=>win().__s3downloads.some(x=>x===summary||x==="\uFEFF"+summary),"Review TXT bytes");results.push("Review result clipboard/TXT parity");
+   await route("#mobile-page","h1","Mobile Race Deck");
+   await route("#dashboard-page","h2","Fresh water insights");
+   for(const [k,v] of Object.entries(original))yes(localStorage.getItem(k)===v,"legacy source changed "+k);
+   yes(localStorage.getItem("unrelated-s3-sentinel")==="untouched","unrelated storage changed");results.push("legacy and unrelated storage unchanged");
+   await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
+  }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error),stack:error.stack})})}
+ }
+ void run();
+}
+function browserS4Driver(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
+ const yes=(v,m)=>{if(!v)throw Error(m)};
+ const frame=document.createElement("iframe");frame.style="width:1100px;height:900px";document.body.append(frame);
+ const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
+ const wait=async(f,label)=>{const end=Date.now()+25000;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error(label)};
+ const K={predictions:"kurari-boat-data-labo-prediction-records",practice:"kurari-boat-data-labo-practice-results",johnson:"kurari-boat-data-labo-johnson-predictions",reviewDrafts:"kurari-boat-data-labo-review-summary-drafts"};
+ const raw={predictions:JSON.stringify({"fixture-p":{predictionText:"S4原文🐟",rawPredictionText:"S4原文🐟",unknown:{zero:0}}}),practice:JSON.stringify({"fixture-r":{memo:"改行\r\n保持",date:"2026-12-13"}}),johnson:JSON.stringify({"fixture-j":{johnsonText:"原文"}}),reviewDrafts:JSON.stringify({"draft":"下書き🐟"})};
+ const button=(label)=>Array.from(doc().querySelectorAll("button")).find(b=>b.textContent.trim()===label);
+ const status=()=>doc().querySelector("[data-s4-status]")?.textContent||"";
+ const verifyRaw=()=>Object.entries(K).every(([k,v])=>localStorage.getItem(v)===raw[k]);
+ async function run(){try{
+  for(const [k,v] of Object.entries(K))localStorage.setItem(v,raw[k]);localStorage.setItem("unrelated-s4","sentinel");
+  frame.src="/boatrace-datalavo/?boatStorageS4=verify";
+  await wait(()=>status().includes("未検査"),"initial page");
+  yes(!(await indexedDB.databases()).some(x=>x.name?.includes("kurari-boatrace-storage")),"no automatic DB creation");
+  yes(verifyRaw(),"opening must not modify legacy");
+  results.push("no automatic migration on opening");
+  button("1. 旧データを確認").click();await wait(()=>status().includes("確認完了"),"inspection");
+  yes(button("3. コピーと完全一致検証").disabled,"explicit backup confirmation required");
+  button("2. 原本バックアップをダウンロード").click();
+  const backup=await wait(()=>win().__s3downloads[0],"backup blob");
+  yes(JSON.stringify(JSON.parse(backup).raw)===JSON.stringify(raw),"backup exact raw strings");
+  await wait(()=>!doc().querySelector('input[type="checkbox"]').disabled,"backup confirmation enabled");
+  doc().querySelector('input[type="checkbox"]').click();
+  await wait(()=>!button("3. コピーと完全一致検証").disabled,"copy enabled");button("3. コピーと完全一致検証").click();
+  await wait(()=>status().includes("VERIFIED_COPY_NOT_ACTIVE"),"stage verification");
+  const report=JSON.parse(doc().querySelector("textarea").value);
+  yes(report.expectedRecords===4&&report.verifiedRecords===4&&report.active===false&&report.legacyUnchanged,"complete match report");
+  yes(!JSON.stringify(report).includes("S4原文"),"no raw prediction text in report");
+  yes(verifyRaw()&&localStorage.getItem("unrelated-s4")==="sentinel","source unchanged");
+  results.push("backup exact; four records verified; not active");
+  await wait(()=>!button("既存コピーを再検証").disabled,"reverify enabled");button("既存コピーを再検証").click();await wait(()=>!button("既存コピーを再検証").disabled&&status().includes("VERIFIED_COPY_NOT_ACTIVE")&&doc().querySelector("textarea"),"repeat verification");
+  localStorage.setItem(K.predictions,"{}");
+  button("3. コピーと完全一致検証").click();
+  await wait(()=>status().startsWith("HOLD"),"changed source HOLD");
+  yes(localStorage.getItem(K.predictions)==="{}"&&localStorage.getItem("unrelated-s4")==="sentinel","no rollback overwrite");
+  results.push("changed source HOLD without overwrite");
+  await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
+ }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error)})})}}
+ void run();
+}
+
+const driver="("+(process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
+const profile=mkdtempSync(join(tmpdir(),"boat-storage-s3-"));
+const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg"};
+let server,child,timer;
+try{
+ const result=await new Promise((done,fail)=>{
+  server=createServer((req,res)=>{
+   const path=new URL(req.url,"http://127.0.0.1").pathname;
+   if(path==="/s3-result"&&req.method==="POST"){let body="";req.on("data",x=>body+=x);req.on("end",()=>{res.end("ok");try{done(JSON.parse(body))}catch(e){fail(e)}});return}
+   if(path==="/s3-test"){res.setHeader("content-type","text/html; charset=utf-8");res.end("<!doctype html><meta charset=utf-8><script type=module src=/s3-driver.js></script>");return}
+   if(path==="/s3-driver.js"){res.setHeader("content-type","text/javascript; charset=utf-8");res.end(driver);return}
+   if(!path.startsWith(prefix)){res.statusCode=404;res.end();return}
+   const file=resolve(dist,path.slice(prefix.length)||"index.html");
+   if(!file.startsWith(dist+"/")||!existsSync(file)||!statSync(file).isFile()){res.statusCode=404;res.end();return}
+   res.setHeader("content-type",mime[extname(file)]||"application/octet-stream");
+   if(file.endsWith("/index.html"))res.end(readFileSync(file,"utf8").replace("<head>","<head>"+injected));else res.end(readFileSync(file));
+  });
+  server.listen(0,"127.0.0.1",()=>{
+   child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-background-networking","--no-first-run","--user-data-dir="+profile,"http://127.0.0.1:"+server.address().port+"/s3-test"],{stdio:["ignore","ignore","ignore"]});
+   child.on("error",fail);child.on("exit",c=>fail(Error("Chrome exited "+c)));
+  });
+  timer=setTimeout(()=>fail(Error("S3 browser timeout")),180000);
+ });
+ console.log("[boat-s3-page-compatibility]",JSON.stringify(result,null,2));assert.equal(result.ok,true,result.error);
+}finally{clearTimeout(timer);child?.kill();server?.close();try{rmSync(profile,{recursive:true,force:true})}catch{}}
