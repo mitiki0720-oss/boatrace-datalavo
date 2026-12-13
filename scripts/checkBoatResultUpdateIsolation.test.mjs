@@ -6,6 +6,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { main as updateBoatData } from "./updateBoatData.mjs";
+import { BOAT_UPDATE_SCHEDULES, resolveScheduledBoatSlot, resolveScheduledBoatTargetDate } from "./boatUpdateScheduleDate.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const normal = fs.readFileSync(path.join(root, ".github/workflows/update-boat-data.yml"), "utf8");
@@ -19,11 +20,39 @@ const step = (name) => {
 	return normal.slice(start, next < 0 ? undefined : next);
 };
 
-test("hourly result slots preserve morning and final slots", () => {
-	const crons = [...normal.matchAll(/^\s+- cron: "([^"]+)"$/gm)].map((match) => match[1]);
-	assert.deepEqual(crons, ["5 15 * * *", "5 21 * * *", "0 23 * * *", "43 0-12 * * *", "30 14 * * *"]);
-	assert.match(step("Update BOATRACE generated data"), /if \[ "\$EVENT_SCHEDULE" = "43 0-12 \* \* \*" \]; then\s+MODE="results"/);
-	assert.match(step("Update BOATRACE generated data"), /ARGS\+=\(--target-date "\$RESOLVED_TARGET_DATE"\)/);
+test("half-hour schedule preserves initial and final slots and two broad recovery windows", () => {
+ const crons = [...normal.matchAll(/^\s+- cron: "([^"]+)"$/gm)].map(m=>m[1]);
+ assert.deepEqual(crons, Object.keys(BOAT_UPDATE_SCHEDULES));
+ const slots = crons.flatMap(cron=>BOAT_UPDATE_SCHEDULES[cron].hours.flatMap(h=>BOAT_UPDATE_SCHEDULES[cron].minutes.map(m=>({
+   time: ((h+9)%24)*60+m, mode:BOAT_UPDATE_SCHEDULES[cron].mode,
+ }))));
+ assert.equal(slots.length,37);
+ assert.equal(new Set(slots.map(s=>s.time)).size,37);
+ const regular=slots.filter(s=>["delta","results"].includes(s.mode)).sort((a,b)=>a.time-b.time);
+ assert.deepEqual(regular.map(s=>s.time),Array.from({length:33},(_,i)=>7*60+13+30*i));
+ assert.deepEqual(regular.filter(s=>s.mode==="results").map(s=>s.time),[12*60+43,21*60+43]);
+ assert.deepEqual(slots.filter(s=>s.mode==="initial").map(s=>s.time),[5,365,480]);
+ assert.deepEqual(slots.filter(s=>s.mode==="final").map(s=>s.time),[23*60+30]);
+ const update=step("Update BOATRACE generated data");
+ assert.match(update,/boatUpdateScheduleDate\.mjs --schedule "\$EVENT_SCHEDULE" --slot/);
+ assert.match(update,/TARGET_DATE="\$SCHEDULED_INTENDED_DATE"/);
+ assert.match(update,/ARGS\+=\(--target-date "\$RESOLVED_TARGET_DATE"\)/);
+ assert.match(update,/\[\[ "\$MODE" == "results" \|\| "\$MODE" == "delta" \]\]/);
+ assert.ok(update.indexOf("boat_publication_guard --phase start")<update.indexOf("node scripts/ensureBoatResultsInputs.mjs"));
+ assert.ok(update.indexOf("node scripts/ensureBoatResultsInputs.mjs")<update.indexOf('node scripts/updateBoatData.mjs "${ARGS[@]}"'));
+});
+test("scheduled UTC slots map to intended JST day across both midnight boundaries",()=>{
+ const slot=(cron,time)=>resolveScheduledBoatSlot(cron,new Date(time));
+ assert.deepEqual(slot("13 0-14,22-23 * * *","2026-12-12T22:14:00Z"),{mode:"delta",targetDate:"2026-12-13",scheduledAt:"2026-12-12T22:13:00.000Z"});
+ assert.equal(slot("43 0-2,4-11,13,22-23 * * *","2026-12-13T15:08:00Z").targetDate,"2026-12-13");
+ assert.equal(slot("13 0-14,22-23 * * *","2026-12-13T15:08:00Z").targetDate,"2026-12-13");
+ assert.equal(slot("43 3,12 * * *","2026-12-13T15:08:00Z").mode,"results");
+ assert.equal(slot("43 3,12 * * *","2026-12-13T15:08:00Z").targetDate,"2026-12-13");
+ assert.equal(slot("5 15 * * *","2026-12-13T15:06:00Z").targetDate,"2026-12-14");
+ assert.equal(slot("5 21 * * *","2026-12-13T21:10:00Z").targetDate,"2026-12-14");
+ assert.equal(slot("0 23 * * *","2026-12-13T23:05:00Z").targetDate,"2026-12-14");
+ assert.equal(resolveScheduledBoatTargetDate("30 14 * * *",new Date("2026-12-13T15:15:00Z")),"2026-12-13");
+ assert.equal(resolveScheduledBoatTargetDate("not-a-cron"),null);
 });
 
 test("official data is validated and published before any EX generation", () => {
@@ -45,7 +74,7 @@ test("legacy EX is manual opt-in only; official final exhibition backfill remain
 	assert.match(normal, /run_boatrace_ex:\s*description:[^\n]*\s*required: false\s*default: "false"/);
 	assert.match(step("Run BOATRACE EX daily pipeline"), /steps\.ex_prepare\.outcome == 'success' && steps\.ex_prepare\.outputs\.ready == 'true'/);
 	assert.match(step("Commit verified BOATRACE EX data"), /steps\.ex_prepare\.outcome == 'success' && steps\.ex_daily\.outcome == 'success'/);
-	assert.match(step("Update BOATRACE generated data"), /if \[ "\$EVENT_SCHEDULE" = "30 14 \* \* \*" \]; then\s+MODE="final"/);
+	assert.equal(BOAT_UPDATE_SCHEDULES["30 14 * * *"].mode,"final");
 });
 
 test("auxiliary failure stays visible after official data publication", () => {

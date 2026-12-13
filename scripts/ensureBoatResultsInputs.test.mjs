@@ -220,7 +220,7 @@ test("existing publication guard still rejects incomplete recovery", async (t) =
 	assert.equal(outcome.allowed, false);
 	assert.equal(outcome.status, "PUBLICATION_ERROR");
 });
-test("workflow uses recovery between the unchanged start and check guards, only for results", async () => {
+test("workflow uses recovery between the unchanged start and check guards, only for results and delta", async () => {
 	const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 	const source = await fs.readFile(path.join(root, ".github/workflows/update-boat-data.yml"), "utf8");
 	const start = source.indexOf("boat_publication_guard --phase start");
@@ -228,5 +228,5 @@ test("workflow uses recovery between the unchanged start and check guards, only 
 	const ordinary = source.indexOf('node scripts/updateBoatData.mjs "$' + '{ARGS[@]}"');
 	const check = source.indexOf("boat_publication_guard --phase check", ordinary);
 	assert.ok(start >= 0 && recovery > start && ordinary > recovery && check > ordinary);
-	assert.ok(source.slice(start, recovery).includes('if [ "$MODE" = "results" ]; then'));
+	assert.ok(source.slice(start, recovery).includes('if [[ "$MODE" == "results" || "$MODE" == "delta" ]]; then'));
 });
