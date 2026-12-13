@@ -12,6 +12,22 @@ on:
       - 'scripts/updateBoatTodayRaceDetails.mjs'
       - 'scripts/checkBoatDeadlineDelta.test.mjs'
       - '.github/workflows/check-boat-deadline-delta.yml'
+      - '.github/workflows/update-boat-data.yml'
+      - 'scripts/checkBoatResultUpdateIsolation.test.mjs'
+      - 'scripts/checkBoatReviewLiveResults.test.mjs'
+      - 'src/lib/boatReviewSummaryBuilder.ts'
+      - '.github/workflows/update-boat-event-status.yml'
+      - 'scripts/updateBoatVenueEventStatuses.mjs'
+      - 'scripts/checkBoatVenueEventStatusLive.mjs'
+      - 'scripts/boatVenueEventStatus.mjs'
+      - 'scripts/checkBoatEventStatusSnapshot.test.mjs'
+      - '.github/workflows/update-boat-midnight-venues.yml'
+      - 'scripts/updateBoatMidnightVenues.mjs'
+      - 'scripts/updateBoatMidnightVenues.test.mjs'
+      - 'scripts/checkBoatMidnightVenueUpdate.mjs'
+      - 'scripts/boatTodayPublicationGuard.mjs'
+      - 'scripts/boatTodayPublicationGuard.test.mjs'
+      - '.github/workflows/notify-boat-slack-hits.yml'
 permissions:
   contents: read
 jobs:
@@ -34,6 +50,18 @@ jobs:
           node scripts/checkBoatPredictionStartExhibitionConsistency.mjs
           node scripts/checkBoatPredictionResultLeakGuard.mjs
           node scripts/checkBoatPredictionWeatherTiming.mjs
+          node --test scripts/checkBoatReviewLiveResults.test.mjs
+          node scripts/checkBoatVenueEventStatusLive.mjs --fixtures-only --target-date 2026-09-21
+          node --test scripts/checkBoatEventStatusSnapshot.test.mjs scripts/updateBoatMidnightVenues.test.mjs
+      - name: Registration, compact material and daily prediction audit
+        run: |
+          node scripts/checkBoatRacerRegistrationPeriods.mjs
+          node scripts/checkBoatPredictionCompactMaterial.mjs
+          node scripts/auditBoatDailyPredictionMaterial.mjs
+      - name: Existing storage and date cutover regression
+        run: |
+          node scripts/checkBoatMidnightCutover.mjs
+          node scripts/checkBoatOperationalStoragePrune.mjs
       - name: Existing Copy Range and build
         run: |
           node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs

@@ -183,3 +183,59 @@ test("filesystem mock remote retains bytes on holds and advances only accepted f
 	assert.equal(publish(x).status, "READY"); assert.deepEqual(fs.readdirSync(remote).sort(), PUBLIC_FEEDS.slice().sort());
 	assert.equal(publish(x).status, "READY");
 });
+
+test("partial exhibition response cannot erase a valid boat time, F/L or .00", () => {
+	const x = fixture();
+	const rows = Array.from({length: 6}, (_,i) => ({ frameNo: i+1, exhibitionTime: "6.71", startTiming: [".00","F.01","L.02",".12",".15",".19"][i], course: String(i+1) }));
+	both(x, r => { r.exhibitions = copy(rows); r.startExhibition = copy(rows); });
+	for (const n of PUBLIC_FEEDS.slice(0,2)) x.baseline[n] = copy(x.feeds[n]);
+	both(x, r => { r.exhibitions[5].exhibitionTime = "未取得"; r.startExhibition[5].exhibitionTime = ""; });
+	assert.match(evaluatePublication(x).reason, /exhibition regression boat 6\/time/);
+	both(x, r => { r.exhibitions = copy(rows); r.startExhibition = copy(rows); r.exhibitions[0].startTiming = ""; r.startExhibition[0].startTiming = ""; });
+	assert.match(evaluatePublication(x).reason, /exhibition regression boat 1\/ST/);
+	both(x, r => { r.exhibitions = copy(rows); r.startExhibition = copy(rows); r.exhibitions[1].startTiming = "-"; r.startExhibition[1].startTiming = "-"; });
+	assert.match(evaluatePublication(x).reason, /exhibition regression boat 2\/ST/);
+	both(x, r => { r.exhibitions = copy(rows); r.startExhibition = copy(rows); r.exhibitions[2].startTiming = "未取得"; r.startExhibition[2].startTiming = ""; });
+	assert.match(evaluatePublication(x).reason, /exhibition regression boat 3\/ST/);
+	both(x, r => { r.exhibitions = copy(rows); r.startExhibition = copy(rows); r.exhibitions[0].exhibitionTime = "6.70"; });
+	assert.equal(evaluatePublication(x).status, "READY");
+});
+test("venue extras partial loss and divergent public mirrors are rejected", () => {
+	const x = fixture(), n = PUBLIC_FEEDS[2];
+	x.baseline[n].venues[0].races[0].officialBeforeInfo = { exhibitionRows: [{frameNo: 2, exhibitionTime: "6.75"}] };
+	x.feeds[n].venues[0].races[0].officialBeforeInfo = { exhibitionRows: [{frameNo: 1, exhibitionTime: "6.76"}] };
+	assert.match(evaluatePublication(x).reason, /exhibition regression boat 2\/time/);
+	const y = fixture();
+	y.feeds[PUBLIC_FEEDS[0]].venues[0].races[0].exhibitions = [{frameNo: 1, exhibitionTime: "6.75"}];
+	assert.match(evaluatePublication(y).reason, /exhibition snapshots differ/);
+});
+test("new official identity does not excuse missing confirmed payout, ST or finish order", () => {
+	for (const field of ["payout3tan", "startInfos", "finishOrder"]) {
+		const x = fixture();
+		both(x, r => { delete r.result[field]; r.result.fetchedAt = "2026-12-01T11:29:00Z"; });
+		assert.match(evaluatePublication(x).reason, /confirmed field loss/);
+	}
+	const x = fixture();
+	both(x, r => { r.result.status = "scheduled"; r.result.fetchedAt = "2026-12-01T11:29:00Z"; });
+	assert.match(evaluatePublication(x).reason, /confirmed regression/);
+});
+test("explicit fresh official invalidation remains possible; status alone is insufficient", () => {
+	const x = fixture();
+	both(x, r => { r.result.status = "cancelled"; r.result.fetchedAt = "2026-12-01T11:29:00Z"; r.result.notes = "不成立"; r.result.finishOrder = []; delete r.result.payout3tan; });
+	assert.equal(evaluatePublication(x).status, "READY");
+	both(x, r => { r.result.notes = ""; });
+	assert.match(evaluatePublication(x).reason, /confirmed regression/);
+});
+
+test("manual EX never rebases stale derived data and Slack writes share the outer queue", () => {
+	const normal = fs.readFileSync(path.join(root, ".github/workflows/update-boat-data.yml"), "utf8");
+	const ex = normal.split("- name: Commit verified BOATRACE EX data")[1];
+	assert.match(ex, /EX_BASE_SHA="\$\(git rev-parse HEAD\)"/);
+	assert.match(ex, /git fetch origin main\s+if \[\[ "\$\(git rev-parse FETCH_HEAD\)" != "\$EX_BASE_SHA"/);
+	assert.doesNotMatch(ex, /pull --rebase/);
+	const slack = fs.readFileSync(path.join(root, ".github/workflows/notify-boat-slack-hits.yml"), "utf8");
+	assert.match(slack, /concurrency:\s+group: boat-race-generated-data-main\s+cancel-in-progress: false\s+queue: max/);
+	assert.match(slack, /group: boatrace-slack-hit-state/);
+	const event = fs.readFileSync(path.join(root, ".github/workflows/update-boat-event-status.yml"), "utf8");
+	assert.match(event, /uses: actions\/checkout@v4\s+with:\s+ref: main\s+fetch-depth: 0/);
+});

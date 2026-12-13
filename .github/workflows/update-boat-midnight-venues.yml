@@ -9,8 +9,8 @@ on:
         default: "auto"
         type: string
   schedule:
-    # 17:05 through 23:50 JST. GitHub Actions schedules are UTC.
-    - cron: "5,20,35,50 8-14 * * *"
+    # Every 30 minutes from 17:20 through 23:50 JST; retain the late final backfill slot. GitHub Actions schedules are UTC.
+    - cron: "20,50 8-14 * * *"
 
 concurrency:
   group: boat-race-generated-data-main

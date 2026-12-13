@@ -9,9 +9,9 @@ on:
         default: ""
         type: string
   schedule:
-    # Every 15 minutes from 06:00 through 21:45 JST. GitHub Actions schedules are UTC.
-    - cron: "*/15 21-23 * * *"
-    - cron: "*/15 0-12 * * *"
+    # Every 30 minutes from 06:00 through 21:30 JST. GitHub Actions schedules are UTC.
+    - cron: "*/30 21-23 * * *"
+    - cron: "*/30 0-12 * * *"
 
 concurrency:
   group: boat-race-generated-data-main
@@ -28,6 +28,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Sync latest main before generating event data
         run: git pull --ff-only origin main
@@ -48,16 +51,13 @@ jobs:
           TARGET_DATE: ${{ inputs.target_date || '' }}
         run: |
           set -euo pipefail
-          ARGS=()
-          if [ -n "${TARGET_DATE//[[:space:]]/}" ]; then
-            ARGS+=(--target-date "$TARGET_DATE")
-          fi
           source scripts/boatTodayPublicationGuard.sh
           RESOLVED_TARGET_DATE="${TARGET_DATE:-$(TZ=Asia/Tokyo date +%F)}"
+          SNAPSHOT="$RUNNER_TEMP/event-status-snapshot.json"
           boat_publication_guard --phase start --target-date "$RESOLVED_TARGET_DATE" --plan "$RUNNER_TEMP/event-publication.json"
-          node scripts/updateBoatVenueEventStatuses.mjs "${ARGS[@]}"
+          node scripts/updateBoatVenueEventStatuses.mjs --target-date "$RESOLVED_TARGET_DATE" --snapshot-file "$SNAPSHOT"
           boat_publication_guard --phase check --plan "$RUNNER_TEMP/event-publication.json"
-          node scripts/checkBoatVenueEventStatusLive.mjs "${ARGS[@]}" --feed-dir public/data/boatrace
+          node scripts/checkBoatVenueEventStatusLive.mjs --target-date "$RESOLVED_TARGET_DATE" --snapshot-file "$SNAPSHOT" --feed-dir public/data/boatrace
 
       - name: Commit event status changes
         id: publish_event

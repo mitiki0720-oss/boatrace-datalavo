@@ -39,6 +39,15 @@ test("official data is validated and published before any EX generation", () => 
 	assert.match(commit, /EX files changed before the official result commit/);
 });
 
+test("legacy EX is manual opt-in only; official final exhibition backfill remains scheduled", () => {
+	const prepare = step("Run BOATRACE EX prerequisites");
+	assert.equal(prepare.match(/^\s*if: (.*)$/m)?.[1]?.trim(), "${{ github.event_name == 'workflow_dispatch' && inputs.run_boatrace_ex == 'true' }}");
+	assert.match(normal, /run_boatrace_ex:\s*description:[^\n]*\s*required: false\s*default: "false"/);
+	assert.match(step("Run BOATRACE EX daily pipeline"), /steps\.ex_prepare\.outcome == 'success' && steps\.ex_prepare\.outputs\.ready == 'true'/);
+	assert.match(step("Commit verified BOATRACE EX data"), /steps\.ex_prepare\.outcome == 'success' && steps\.ex_daily\.outcome == 'success'/);
+	assert.match(step("Update BOATRACE generated data"), /if \[ "\$EVENT_SCHEDULE" = "30 14 \* \* \*" \]; then\s+MODE="final"/);
+});
+
 test("auxiliary failure stays visible after official data publication", () => {
 	assert.match(step("Notify boat results"), /continue-on-error: true/);
 	assert.match(step("Run BOATRACE EX prerequisites"), /continue-on-error: true/);
@@ -59,7 +68,7 @@ test("normal and midnight updates serialize access to the same JSON files", () =
 	for (const workflow of [normal, midnight]) {
 		assert.match(workflow, /concurrency:\s+group: boat-race-generated-data-main\s+cancel-in-progress: false\s+queue: max/);
 	}
-	assert.match(midnight, /5,20,35,50 8-14 \* \* \*/);
+	assert.match(midnight, /20,50 8-14 \* \* \*/);
 });
 
 test("results mode still requests official result sections and survives schedule hold without EX", async () => {

@@ -146,14 +146,29 @@ async function readJson(filePath) {
 	return JSON.parse(await readFile(filePath, "utf8"));
 }
 
+// Count unique boats with positive exhibition times, not merely nonempty rows.
+function hasCompleteExhibitionTimes(race) {
+	const frames = new Set();
+	for (const row of Array.isArray(race?.exhibitions) ? race.exhibitions : []) {
+		const frame = Number(row?.frameNo ?? row?.frame ?? row?.lane ?? row?.boatNumber);
+		const value = String(row?.exhibitionTime ?? row?.displayTime ?? row?.time ?? "").normalize("NFKC").replace(/\s*秒$/u, "").trim();
+		if (Number.isInteger(frame) && frame >= 1 && frame <= 6 && /^\d+(?:\.\d+)?$/.test(value) && Number(value) > 0) frames.add(frame);
+	}
+	return frames.size === 6;
+}
+
 function countVenueCoverage(feed, targetVenueCodes) {
 	const targetCodes = new Set(targetVenueCodes);
 	const venues = (feed?.venues ?? []).filter((venue) => targetCodes.has(String(venue?.venueCode ?? "")));
 	const races = venues.flatMap((venue) => venue.races ?? []);
+	const confirmedRaces = races.filter((race) => race?.result?.status === "confirmed");
 	return {
 		venueCount: venues.length,
 		raceCount: races.length,
 		exhibitionRaceCount: races.filter((race) => Array.isArray(race?.exhibitions) && race.exhibitions.length > 0).length,
+		completeExhibitionTimeRaceCount: races.filter(hasCompleteExhibitionTimes).length,
+		confirmedRaceCount: confirmedRaces.length,
+		confirmedMissingExhibitionTimeRaceCount: confirmedRaces.filter((race) => !hasCompleteExhibitionTimes(race)).length,
 		settledRaceCount: races.filter((race) => race?.result?.status && !["pending", "scheduled"].includes(race.result.status)).length,
 		weatherVenueCount: venues.filter((venue) => venue?.weatherActual?.weather || venue?.weatherActual?.windSpeed || venue?.weatherActual?.waterTemperature).length,
 	};
@@ -317,9 +332,11 @@ export async function main(rawOptions = parseCliArgs(), dependencies = {}) {
 		} catch (error) {
 			if (error?.code !== "ENOENT") throw error;
 		}
-		const preserveNoopAudit = targetVenueCodes.length === 0 && previousAudit?.targetDate === targetDate && previousAudit?.result?.status === "no-midnight-venues";
+		// Keep the last persisted audit if an unchanged run produces identical evidence.
+		const withoutTimestamp = ({ generatedAt: _ignored, ...rest }) => rest;
+		const preserveNoopAudit = changedDataFiles.length === 0 && previousAudit && JSON.stringify(withoutTimestamp(previousAudit)) === JSON.stringify(withoutTimestamp(audit));
 		if (preserveNoopAudit) {
-			console.log(`[boat-midnight] no midnight venues; preserved existing no-op audit: ${auditPath}`);
+			console.log(`[boat-midnight] unchanged audit evidence; preserved existing audit: ${auditPath}`);
 		} else {
 			await mkdir(path.dirname(auditPath), { recursive: true });
 			await writeFile(auditPath, `${JSON.stringify(audit, null, 2)}\n`, "utf8");

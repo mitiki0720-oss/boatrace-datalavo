@@ -87,3 +87,89 @@ test("a saved prediction is evaluated against its matching official race, while 
 	assert.equal(raceMetrics.find((race) => race.raceNo === 2)?.status, "cancelled");
 	assert.equal(raceMetrics.find((race) => race.raceNo === 3)?.status, "pending");
 });
+
+
+test("result summary retains all six official exhibition times without legacy EX or a saved prediction", async (t) => {
+	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-exhibition-"));
+	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
+	t.after(async () => { await server.close(); fs.rmSync(cacheDir, { recursive: true, force: true }); });
+	const { buildLiveBoatReviewVenueGroups, buildBoatResultSummaryText } = await server.ssrLoadModule("/src/lib/boatReviewSummaryBuilder.ts");
+	const date = "2026-11-22";
+	const times = ["6.71", "6.72", "6.73", "6.74", "6.75", "6.76"];
+	const race = { raceNo: 1, raceId: "20261122-venue-14-01", exhibitions: times.map((exhibitionTime, i) => ({ frameNo: i + 1, exhibitionTime })), result: { status: "confirmed", finishOrder: ["1", "2", "4"] } };
+	const feed = { date, venues: [{ venueCode: "14", venueName: "鳴門", date, races: [race] }] };
+	const groups = buildLiveBoatReviewVenueGroups({ date, feed, predictions: [], practiceResults: [] });
+	assert.equal(groups.length, 1);
+	const summary = buildBoatResultSummaryText(groups[0]);
+	assert.match(summary, /展示タイム: 6\/6/);
+	for (const [i, time] of times.entries()) {
+		assert.ok(summary.split("\n").some((line) => line.startsWith(`${i + 1}号艇 `) && line.includes(`展示 ${time} /`)), `missing exhibition for boat ${i + 1}`);
+	}
+});
+
+test("summary ignores placeholder exhibition times and uses the valid same-race fallback", async (t) => {
+	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-placeholder-"));
+	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
+	t.after(async () => { await server.close(); fs.rmSync(cacheDir, { recursive: true, force: true }); });
+	const { buildLiveBoatReviewVenueGroups, buildBoatResultSummaryText } = await server.ssrLoadModule("/src/lib/boatReviewSummaryBuilder.ts");
+	const date = "2026-11-22";
+	const race = { raceNo: 1, raceId: "20261122-venue-14-01", result: { status: "confirmed", finishOrder: ["1","2","4"] }, exhibitions: ["未取得","-","0","確認中","6.75","未公開"].map((exhibitionTime,i) => ({frameNo:i+1,exhibitionTime})) };
+	const feed = { date, venues: [{ venueCode:"14", venueName:"鳴門", date, races:[race] }] };
+	const [group] = buildLiveBoatReviewVenueGroups({date,feed,predictions:[],practiceResults:[]});
+	const partial = buildBoatResultSummaryText(group);
+	assert.match(partial, /展示タイム: 1\/6/);
+	const venueExtra = { venueCode:"14", races:[{raceNo:1,officialBeforeInfo:{exhibitionRows:["6.71","6.72","6.73","6.74","6.99","6.76"].map((exhibitionTime,i)=>({frameNo:i+1,exhibitionTime}))}}] };
+	const summary = buildBoatResultSummaryText(group,{venueExtra});
+	assert.match(summary, /展示タイム: 6\/6/);
+	for (const [i,time] of ["6.71","6.72","6.73","6.74","6.75","6.76"].entries()) assert.ok(summary.split("\n").some(line=>line.startsWith(`${i+1}号艇 `) && line.includes(`展示 ${time} /`)));
+	assert.equal(buildBoatResultSummaryText({...group,resultFileText:"saved summary remains unchanged"}), "saved summary remains unchanged");
+});
+
+test("actual committed daily feeds render the same six-boat exhibition times in result summaries", async (t) => {
+	const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-review-daily-"));
+	const server = await createServer({ root, cacheDir, server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true, include: [] } });
+	t.after(async () => { await server.close(); fs.rmSync(cacheDir, { recursive: true, force: true }); });
+	const { buildLiveBoatReviewVenueGroups, buildBoatResultSummaryText } = await server.ssrLoadModule("/src/lib/boatReviewSummaryBuilder.ts");
+	const read = name => JSON.parse(fs.readFileSync(path.join(root,"public/data/boatrace",name),"utf8").replace(/^\uFEFF/,""));
+	const feed=read("today-race-details.generated.json"), today=read("today.generated.json"), extras=read("venue-extras.generated.json");
+	assert.deepEqual(today,feed);
+	assert.equal(extras.date,feed.date);
+	const groups=buildLiveBoatReviewVenueGroups({date:feed.date,feed,predictions:[],practiceResults:[]});
+	assert.equal(groups.length,feed.venues.length);
+	let races=0, confirmed=0, complete=0, boats=0;
+	const frame=row=>Number(row.frameNo??row.frame??row.lane??row.boatNumber??row.boatNo??row.teiban??row.waku);
+	const validTime=row=>{
+		for(const key of ["exhibitionTime","displayTime","tenjiTime","exhibition","展示","展示タイム"]){
+			const v=String(row[key]??"").normalize("NFKC").replace(/\s*秒$/u,"").trim();
+			if(/^\d+(?:\.\d+)?$/.test(v)&&Number(v)>0)return v;
+		}
+		return "";
+	};
+	for(const group of groups){
+		const venueExtra=extras.venues.find(v=>String(v.venueCode)===String(group.venueCode));
+		const summary=buildBoatResultSummaryText(group,{venueExtra});
+		const sections=summary.split(/\n■ /u).slice(1);
+		assert.equal(sections.length,12,group.venueName);
+		for(const entry of group.races){
+			if(!entry.race)continue;
+			races++;
+			const race=entry.race;
+			const e=venueExtra?.races?.find(r=>Number(r.raceNo)===entry.raceNo);
+			const sources=[race.exhibitions,race.startExhibition,e?.officialBeforeInfo?.exhibitionRows,e?.officialBeforeInfo?.beforeInfo,e?.officialBeforeInfo?.startExhibition,e?.beforeInfo,e?.startExhibition,e?.originalExhibition];
+			const expected=new Map();
+			for(const rows of sources)for(const row of Array.isArray(rows)?rows:[]){
+				const n=frame(row),time=validTime(row);
+				if(Number.isInteger(n)&&n>=1&&n<=6&&time&&!expected.has(n))expected.set(n,time);
+			}
+			const section=sections[entry.raceNo-1];
+			assert.ok(section.startsWith(`${group.venueName} ${entry.raceNo}R\n`));
+			assert.ok(section.includes(`展示タイム: ${expected.size}/6`),`${group.venueName} ${entry.raceNo}R coverage`);
+			const exhibition=section.split("【展示詳細】\n")[1]?.split("\n\n【進入・ST】")[0]??"";
+			for(const [n,time] of expected)assert.ok(exhibition.split("\n").some(line=>line.startsWith(`${n}号艇 `)&&line.includes(`展示 ${time} /`)),`${group.venueName} ${entry.raceNo}R boat ${n}`);
+			if(["confirmed","finished"].includes(race.result?.status)){confirmed++;if(expected.size===6)complete++;}
+			boats+=expected.size;
+		}
+	}
+	assert.ok(races>0);
+	console.log("[B4-6 actual result summary audit]",JSON.stringify({date:feed.date,generatedAt:feed.generatedAt,venues:groups.length,races,confirmed,confirmedComplete:complete,boats}));
+});
