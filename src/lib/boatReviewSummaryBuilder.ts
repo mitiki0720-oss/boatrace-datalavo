@@ -184,10 +184,11 @@ export function normalizeBoatPracticeResultList(payload: unknown): BoatPracticeR
 }
 
 function formatDateJa(date: string): string {
-	const parsed = new Date(`${date}T00:00:00+09:00`);
+	// A calendar date must not shift with the runtime timezone.
+	const parsed = new Date(`${date}T00:00:00Z`);
 	if (Number.isNaN(parsed.getTime())) return date;
-	const weekday = ["日", "月", "火", "水", "木", "金", "土"][parsed.getDay()];
-	return `${parsed.getFullYear()}/${String(parsed.getMonth() + 1).padStart(2, "0")}/${String(parsed.getDate()).padStart(2, "0")}(${weekday})`;
+	const weekday = ["日", "月", "火", "水", "木", "金", "土"][parsed.getUTCDay()];
+	return `${parsed.getUTCFullYear()}/${String(parsed.getUTCMonth() + 1).padStart(2, "0")}/${String(parsed.getUTCDate()).padStart(2, "0")}(${weekday})`;
 }
 
 function readText(value: unknown): string {
