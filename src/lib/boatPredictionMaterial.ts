@@ -356,76 +356,44 @@ const buildParticipationAlertMaterialBlock = (race: BoatRaceItem, raceExtra?: Bo
 	return lines.join("\n");
 };
 
-const buildOfficialBeforeInfoBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null) => {
-	const officialBeforeInfo = readOfficialBeforeInfo(raceExtra ?? undefined);
-	const exhibitionRows = sortByFrameNo(toMaterialRecordArray(officialBeforeInfo?.exhibitionRows));
-	if (exhibitionRows.length === 0) {
-		return buildMissingBlock();
-	}
-
-	const racerNameMap = buildRacerNameMap(racers);
-	const scoreQuickLookRows = new Map(
-		sortByFrameNo(toMaterialRecordArray(officialBeforeInfo?.scoreQuickLook)).map((row) => [readMaterialNumber(row.frameNo) ?? -1, row]),
-	);
-
-	return exhibitionRows
-		.map((row) => {
-			const frameNo = readMaterialNumber(row.frameNo);
-			const scoreRow = frameNo ? scoreQuickLookRows.get(frameNo) : null;
-			const playerName = resolvePlayerName(frameNo, racerNameMap, scoreRow?.playerName, row.playerName, row.name);
-			const partsExchange = readMaterialString(row.partsExchange) || readMaterialString(row.memo);
-
-			return [
-				`- ${getFrameLabel(frameNo)} ${playerName}`,
-				`展示タイム ${toDisplay(readMaterialString(row.exhibitionTime), "-")}`,
-				`チルト ${toDisplay(readMaterialString(row.tilt), "-")}`,
-				`進入 ${toDisplay(readMaterialString(row.course), "-")}`,
-				`公式ST ${toDisplay(readMaterialString(row.startTiming), "-")}`,
-				`部品交換 ${toDisplay(partsExchange, "-")}`,
-			].join(" ");
-		})
-		.join("\n");
+const buildOfficialBeforeInfoBlock = (racers: BoatRacerItem[], exhibitions: BoatExhibitionItem[]) => {
+	if (!exhibitions.length) return buildMissingBlock();
+	const names = buildRacerNameMap(racers);
+	return exhibitions.map(row => [
+		`- ${getFrameLabel(row.frameNo)} ${resolvePlayerName(row.frameNo,names,row.playerName)}`,
+		`展示タイム ${toDisplay(row.exhibitionTime)}`,
+		`チルト ${toDisplay(row.tilt)}`,
+		`展示進入 ${toDisplay(row.course)}`,
+		`展示ST ${toDisplay(row.startTiming)}`,
+		`部品交換 ${toDisplay(row.partsExchange)}`,
+	].join(" ")).join("\n");
 };
 
-const buildVenueStartExhibitionBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null) => {
-	const officialBeforeInfo = readOfficialBeforeInfo(raceExtra ?? undefined);
-	const officialExhibitionRows = sortByFrameNo(toMaterialRecordArray(officialBeforeInfo?.exhibitionRows));
-	const officialStartRows = sortByFrameNo(toMaterialRecordArray(officialBeforeInfo?.startExhibition));
-	const venueStartRows = toMaterialRecordArray(raceExtra?.startExhibition);
-	const sourceRows = venueStartRows.length > 0 ? venueStartRows : officialStartRows;
-
-	if (sourceRows.length === 0) {
-		return buildMissingBlock();
-	}
-
-	const racerNameMap = buildRacerNameMap(racers);
-	const officialExhibitionByFrame = new Map(officialExhibitionRows.map((row) => [readMaterialNumber(row.frameNo) ?? -1, row]));
-	const officialStartByFrame = new Map(officialStartRows.map((row) => [readMaterialNumber(row.frameNo) ?? -1, row]));
-
-	return [...sourceRows]
-		.sort((left, right) => {
-			const leftCourse = readMaterialNumber(left.course) ?? readMaterialNumber(left.courseNo) ?? readMaterialNumber(left.frameNo) ?? 99;
-			const rightCourse = readMaterialNumber(right.course) ?? readMaterialNumber(right.courseNo) ?? readMaterialNumber(right.frameNo) ?? 99;
-			return leftCourse - rightCourse;
-		})
-		.map((row) => {
-			const frameNo = readMaterialNumber(row.frameNo);
-			const course = readMaterialNumber(row.course) ?? readMaterialNumber(row.courseNo) ?? frameNo;
-			const officialExhibition = frameNo ? officialExhibitionByFrame.get(frameNo) : null;
-			const officialStart = frameNo ? officialStartByFrame.get(frameNo) : null;
-			const playerName = resolvePlayerName(frameNo, racerNameMap, row.playerName, officialExhibition?.playerName);
-			const currentAverageStart = readMaterialString(row.currentAverageStart) || readMaterialString(row.averageStart);
-
-			return [
-				`- ${getCourseLabel(course)} ${getFrameLabel(frameNo)} ${playerName}`,
-				`ST ${toDisplay(readMaterialString(row.startTiming), "-")}`,
-				`今節平均ST ${toDisplay(currentAverageStart, "-")}`,
-				`進入 ${toDisplay(String(course ?? ""), "-")}`,
-				`展示ST ${toDisplay(readMaterialString(officialExhibition?.startTiming), "-")}`,
-				`公式ST ${toDisplay(readMaterialString(officialStart?.startTiming) || readMaterialString(officialExhibition?.startTiming), "-")}`,
-			].join(" ");
-		})
-		.join("\n");
+const buildVenueStartExhibitionBlock = (racers: BoatRacerItem[], exhibitions: BoatExhibitionItem[]) => {
+	const names = buildRacerNameMap(racers);
+	const rows = exhibitions.filter(row => row.startTiming || row.course)
+		.sort((a,b) => Number(a.course || 99)-Number(b.course || 99) || a.frameNo-b.frameNo);
+	const confirmed = rows.length === 6 && new Set(rows.map(row => row.course).filter(Boolean)).size === 6;
+	const formation = confirmed ? rows.map(row=>row.frameNo).join("-") : "未確定";
+	const details = rows.map(row => {
+		const racer = racers.find(item=>Number(item.frameNo)===row.frameNo);
+		return [
+			`- ${getCourseLabel(row.course)} ${getFrameLabel(row.frameNo)} ${resolvePlayerName(row.frameNo,names,row.playerName)}`,
+			`展示ST ${toDisplay(row.startTiming)}`,
+			`展示進入 ${toDisplay(row.course)}`,
+			`平均ST（出走表） ${toDisplay(racer?.averageStart)}`,
+			row.startTimingSource ? `ST source: ${row.startTimingSource}` : "",
+			row.courseSource ? `進入 source: ${row.courseSource}` : "",
+		].filter(Boolean).join(" / ");
+	});
+	return [
+		`展示進入並び: ${formation}`,
+		`展示ST取得: ${rows.filter(row=>row.startTiming).length}/6艇`,
+		`展示進入取得: ${rows.filter(row=>row.course).length}/6艇`,
+		...(confirmed ? ["展示進入順で表示（スロー/ダッシュは別の情報。コース番号のみで確定しない）"] : ["展示進入未確定。艇番・進入予想から実測コースを補完しない。"]),
+		...details,
+		...exhibitions.filter(row=>row.startExhibitionNote).map(row=>`- ${row.frameNo}号艇 確認注意: ${row.startExhibitionNote}`),
+	].join("\n");
 };
 
 const buildScoreQuickLookBlock = (racers: BoatRacerItem[], raceExtra?: BoatVenueExtraRace | null) => {
@@ -1018,7 +986,10 @@ const buildExhibitionBlock = (item: BoatExhibitionItem) => [
 	`- チルト: ${toDisplay(item.tilt)}`,
 	`- 展示ST: ${toDisplay(item.startTiming)}`,
 	`- 進入: ${toDisplay(item.course)}`,
-	`- 評価: ${evaluationMap[item.evaluation ?? "unknown"]}`,
+	`- 展示ST source: ${toDisplay(item.startTimingSource)}`,
+	`- 展示進入 source: ${toDisplay(item.courseSource)}`,
+	...(item.startExhibitionNote ? [`- 確認注意: ${item.startExhibitionNote}`] : []),
+	`- 評価: ${evaluationMap[item.evaluation ?? "unknown"] ?? "未評価"}`,
 	`- メモ: ${toDisplay(item.memo)}`,
 ].join("\n");
 
@@ -1056,68 +1027,108 @@ const hasResolvedPredictionExhibition = (item: BoatExhibitionItem): boolean => {
 	);
 };
 
-const resolvePredictionExhibitions = (
+export const normalizeBoatExhibitionST = (value: unknown): string => {
+	const text = readMaterialString(value).normalize("NFKC").replace(/\s+/gu,"").toUpperCase();
+	const match = text.match(/^([FL]?)(?:0)?\.(\d{2})$/u);
+	return match ? match[1] + "." + match[2] : "";
+};
+const normalizeExhibitionCourse = (value: unknown): string => {
+	const text = readMaterialString(value).normalize("NFKC");
+	const match = text.match(/^([1-6])(?:コース)?$/u);
+	return match ? match[1] : "";
+};
+const explicitExhibitionFrame = (row: MaterialRecord): number | null => {
+	const value = readMaterialString(row.frameNo ?? row.frame ?? row.boatNumber ?? row.lane).normalize("NFKC");
+	return /^[1-6]$/u.test(value) ? Number(value) : null;
+};
+type ExhibitionCandidate = { row: MaterialRecord; source: string; allowStart: boolean };
+
+export const resolvePredictionExhibitions = (
 	race: BoatRaceItem,
 	raceExtra?: BoatVenueExtraRace | null,
 ): BoatExhibitionItem[] => {
-	const raceRows = toMaterialArray<BoatExhibitionItem>(
-		(race as { exhibitions?: unknown }).exhibitions,
-	).filter(hasResolvedPredictionExhibition);
-	if (raceRows.length > 0) {
-		return raceRows;
+	const before = readOfficialBeforeInfo(raceExtra ?? undefined);
+	const raceRecord = race as MaterialRecord;
+	const extra = raceExtra as MaterialRecord | null | undefined;
+	const groups: Array<{rows:unknown; label:string; allowStart:boolean}> = [
+		{rows:raceRecord.startExhibition,label:"公式共通スタート展示",allowStart:true},
+		{rows:raceRecord.exhibitions,label:"公式共通展示",allowStart:true},
+		{rows:before?.startExhibition,label:"公式追加スタート展示",allowStart:true},
+		{rows:extra?.startExhibition,label:"会場スタート展示",allowStart:true},
+		{rows:before?.exhibitionRows,label:"公式追加直前情報",allowStart:true},
+		{rows:before?.beforeInfo,label:"公式追加直前情報",allowStart:true},
+		{rows:extra?.beforeInfo,label:"会場直前情報",allowStart:true},
+		{rows:extra?.originalExhibition,label:"会場独自展示",allowStart:false},
+	];
+	const byFrame = new Map<number,ExhibitionCandidate[]>();
+	for (const group of groups) for (const row of toMaterialRecordArray(group.rows)) {
+		const frame = explicitExhibitionFrame(row);
+		if (!frame) continue;
+		const source = readMaterialString(row.source) || group.label;
+		const kind = readMaterialString(row.startExhibitionKind);
+		if (/raceresult|race[-_ ]?result|本番ST|結果/u.test(source) || kind==="result") continue;
+		// Older Suminoe snapshots included a forecast as a start-exhibition row.
+		const suminoeForecast = Boolean(extra?.officialForecast ?? before?.officialForecast) &&
+			/suminoe|住之江/iu.test(source) && !normalizeBoatExhibitionST(row.startTiming ?? row.stDisplay ?? row.st);
+		const forecast = kind==="forecast" || suminoeForecast;
+		if (forecast) continue;
+		const candidates = byFrame.get(frame) ?? [];
+		candidates.push({row,source,allowStart:group.allowStart});
+		byFrame.set(frame,candidates);
 	}
-
-	const officialBeforeInfo = readOfficialBeforeInfo(raceExtra ?? undefined);
-	const officialRows = toMaterialRecordArray(officialBeforeInfo?.exhibitionRows);
-	const officialBeforeRows = toMaterialRecordArray(officialBeforeInfo?.beforeInfo);
-	const originalRows = toMaterialRecordArray(raceExtra?.originalExhibition);
-	const startRows = toMaterialRecordArray(raceExtra?.startExhibition);
-	const beforeRows = toMaterialRecordArray((raceExtra as MaterialRecord | null | undefined)?.beforeInfo);
-
-	const byFrame = new Map<number, MaterialRecord>();
-
-	const mergeRow = (row: MaterialRecord) => {
-		const frameNo = readMaterialNumber(row.frameNo);
-		if (!frameNo) {
-			return;
-		}
-
-		const current = byFrame.get(frameNo) ?? { frameNo };
-		byFrame.set(frameNo, { ...current, ...row });
-	};
-
-	officialRows.forEach(mergeRow);
-	officialBeforeRows.forEach(mergeRow);
-	originalRows.forEach(mergeRow);
-	startRows.forEach(mergeRow);
-	beforeRows.forEach(mergeRow);
-
-	return sortByFrameNo([...byFrame.values()]).map((row) => {
-		const lapTime = readFirstMaterialString(row.lapTime, row.oneLapTime, row.oneRoundTime, row.halfLapTime);
-		const turnTime = readFirstMaterialString(row.turnTime, row.mawariashi);
-		const straightTime = readFirstMaterialString(row.straightTime);
-		const weight = readFirstMaterialString(row.weight);
-		const adjustment = readFirstMaterialString(row.adjustment);
-		const memo = [
-			lapTime ? `一周/周回 ${lapTime}` : "",
-			turnTime ? `回り足 ${turnTime}` : "",
-			straightTime ? `直線 ${straightTime}` : "",
-			weight ? `体重 ${weight}` : "",
-			adjustment ? `調整 ${adjustment}` : "",
-		].filter(Boolean).join(" / ");
-
-		return {
-			frameNo: (readMaterialNumber(row.frameNo) ?? 0) as BoatExhibitionItem["frameNo"],
-			exhibitionTime: readFirstMaterialString(row.exhibitionTime, row.displayTime),
-			weight,
-			weightAdjustment: adjustment,
-			tilt: readFirstMaterialString(row.tilt),
-			startTiming: readFirstMaterialString(row.startTiming, row.st, row.officialStart),
-			course: readFirstMaterialString(row.course, row.courseNo),
-			evaluation: readFirstMaterialString(row.exhibitionEvaluation, row.evaluation) as BoatExhibitionItem["evaluation"],
-			memo,
+	const output: BoatExhibitionItem[] = [];
+	for (const [frameNo,candidates] of byFrame) {
+		const first = (...keys:string[]): string => {
+			for (const {row} of candidates) for (const key of keys) {
+				const value = readMaterialString(row[key]);
+				if (hasPredictionExhibitionValue(value)) return value;
+			}
+			return "";
 		};
-	}).filter(hasResolvedPredictionExhibition);
+		const pickStart = (keys:string[],normalize:(v:unknown)=>string) => {
+			const values = new Map<string,string>();
+			for (const {row,source,allowStart} of candidates) {
+				if (!allowStart) continue;
+				for (const key of keys) {
+					const value = normalize(row[key]);
+					if (value && !values.has(value)) values.set(value,source);
+				}
+			}
+			const entries = [...values];
+			return entries.length===1 ? {value:entries[0][0],source:entries[0][1],conflict:false} :
+				{value:"",source:"",conflict:entries.length>1};
+		};
+		const st = pickStart(["startTiming","stDisplay","st","officialStart"],normalizeBoatExhibitionST);
+		const course = pickStart(["course","courseNo","entryCourse","approachCourse"],normalizeExhibitionCourse);
+		let time = "";
+		for (const {row} of candidates) {
+			time = [row.exhibitionTime,row.displayTime,row.time].map(readMaterialString).find(isBoatPredictionExhibitionTime) ?? "";
+			if (time) break;
+		}
+		const lap = first("oneLapTime","lapTime","oneRoundTime","halfLapTime");
+		const turn = first("turnTime","mawariashi");
+		const straight = first("straightTime");
+		const notes = [st.conflict?"展示STの取得元間不一致・要確認":"",course.conflict?"展示進入の取得元間不一致・要確認":""].filter(Boolean);
+		const item: BoatExhibitionItem = {
+			frameNo:frameNo as BoatExhibitionItem["frameNo"],
+			playerName:first("playerName","name"),exhibitionTime:time,weight:first("weight"),
+			weightAdjustment:first("weightAdjustment","adjustment"),tilt:first("tilt"),partsExchange:first("partsExchange"),
+			startTiming:st.value,course:course.value,startTimingSource:st.source,courseSource:course.source,
+			startExhibitionNote:notes.join(" / "),
+			evaluation:(first("evaluation","exhibitionEvaluation") || "unknown") as BoatExhibitionItem["evaluation"],
+			memo:[first("memo"),lap?"一周/周回 "+lap:"",turn?"回り足 "+turn:"",straight?"直線 "+straight:""].filter(Boolean).join(" / "),
+		};
+		if (hasResolvedPredictionExhibition(item) || notes.length) output.push(item);
+	}
+	// Two boats cannot share an actual exhibition course. Do not manufacture a permutation.
+	const courseCounts = new Map<string,number>();
+	for (const row of output) if(row.course) courseCounts.set(row.course,(courseCounts.get(row.course)??0)+1);
+	for (const row of output) if(row.course && (courseCounts.get(row.course)??0)>1) {
+		row.course="";
+		row.courseSource="";
+		row.startExhibitionNote=[row.startExhibitionNote,"展示進入コース重複・要確認"].filter(Boolean).join(" / ");
+	}
+	return output.sort((a,b)=>a.frameNo-b.frameNo);
 };
 
 export type BoatPredictionExhibitionAvailability = {
@@ -1367,74 +1378,6 @@ const buildOddsBlock = (race: BoatRaceItem, raceExtra?: BoatVenueExtraRace | nul
 	].join("\n");
 };
 
-const buildStartExhibitionBlock = (race: BoatRaceItem) => {
-	const startExhibition = toMaterialArray<NonNullable<BoatRaceItem["startExhibition"]>[number]>(
-		(race as { startExhibition?: unknown }).startExhibition,
-	);
-
-	if (startExhibition.length > 0) {
-		const sortedStartExhibition = [...startExhibition].sort(
-			(left, right) => Number(left.course ?? 99) - Number(right.course ?? 99),
-		);
-
-		const formation = sortedStartExhibition.map((item) => item.frameNo).join("-") || "未取得";
-
-		const slow =
-			sortedStartExhibition
-				.filter((item) => Number(item.course) <= 3)
-				.map((item) => item.frameNo)
-				.join("-") || "未取得";
-
-		const dash =
-			sortedStartExhibition
-				.filter((item) => Number(item.course) > 3)
-				.map((item) => item.frameNo)
-				.join("-") || "未取得";
-
-		return [
-			`進入想定: ${formation}`,
-			`スロー候補: ${slow}`,
-			`ダッシュ候補: ${dash}`,
-			"スタート展示:",
-			...sortedStartExhibition.map((item) => `- ${item.frameNo}号艇 コース${item.course} ST ${toDisplay(item.startTiming)}`),
-		].join("\n");
-	}
-
-	const exhibitions = toMaterialArray<BoatExhibitionItem>(
-		(race as { exhibitions?: unknown }).exhibitions,
-	).filter(hasResolvedPredictionExhibition);
-
-	if (exhibitions.length === 0) {
-	return "- 展示更新待ち（進入・スタート展示は取得後に追加反映されます）";
-}
-
-	const sortedExhibitions = [...exhibitions].sort(
-		(left, right) => Number(left.course ?? 99) - Number(right.course ?? 99),
-	);
-
-	const formation = sortedExhibitions.map((item) => item.frameNo).join("-") || "未取得";
-
-	const slow =
-		sortedExhibitions
-			.filter((item) => Number(item.course ?? 99) <= 3)
-			.map((item) => item.frameNo)
-			.join("-") || "未取得";
-
-	const dash =
-		sortedExhibitions
-			.filter((item) => Number(item.course ?? 99) > 3)
-			.map((item) => item.frameNo)
-			.join("-") || "未取得";
-
-	return [
-		`進入想定: ${formation}`,
-		`スロー候補: ${slow}`,
-		`ダッシュ候補: ${dash}`,
-		"スタート展示:",
-		...sortedExhibitions.map((item) => `- ${item.frameNo}号艇 コース${toDisplay(item.course)} ST ${toDisplay(item.startTiming)}`),
-	].join("\n");
-};
-
 export function buildBoatPredictionVenueContextMaterial(params: {
 	venue: BoatTodayVenueItem;
 	venueFeatureNote?: BoatVenueFeatureNote | null;
@@ -1469,8 +1412,7 @@ export function buildBoatPredictionMaterial(params: {
 	const exhibitions = resolvePredictionExhibitions(race, raceExtra);
 	const exhibitionAvailability = getBoatPredictionExhibitionAvailability({ race, raceExtra });
 	const hasCompletePredictionExhibition = exhibitionAvailability.status === "complete";
-	const venueStartExhibitionMaterial = buildVenueStartExhibitionBlock(racers, raceExtra);
-	const raceStartExhibitionMaterial = buildStartExhibitionBlock(race);
+	const venueStartExhibitionMaterial = buildVenueStartExhibitionBlock(racers, exhibitions);
 
 	const sections = [
 		[
@@ -1528,9 +1470,7 @@ export function buildBoatPredictionMaterial(params: {
 			].join("\n"),
 		[
 			"[G. 進入 / スタート展示]",
-			venueStartExhibitionMaterial !== buildMissingBlock()
-				? venueStartExhibitionMaterial
-				: raceStartExhibitionMaterial,
+			venueStartExhibitionMaterial,
 		].join("\n"),
 		[
 			"[H. 04 Odds Board / 🎯 公式オッズ確認]",
@@ -1578,11 +1518,11 @@ export function buildBoatPredictionMaterial(params: {
 ].join("\n"),
 		[
 			"[K. 公式直前情報]",
-			buildOfficialBeforeInfoBlock(racers, raceExtra),
+			buildOfficialBeforeInfoBlock(racers, exhibitions),
 		].join("\n"),
 		[
 			"[L. スタート展示]",
-			buildVenueStartExhibitionBlock(racers, raceExtra),
+			venueStartExhibitionMaterial,
 		].join("\n"),
 		[
 			"[M. 成績・勝率]",

@@ -101,6 +101,9 @@ export type BoatExhibitionItem = {
 	straightTime?: string;
 	startTiming?: string;
 	course?: string;
+	startTimingSource?: string;
+	courseSource?: string;
+	startExhibitionNote?: string;
 	weatherMemo?: string;
 	evaluation?: BoatExhibitionEvaluation;
 	memo?: string;

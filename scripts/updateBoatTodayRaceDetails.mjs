@@ -1344,6 +1344,7 @@ function normalizeRaceData(rawRace, venue, generatedAt, source) {
 		status: rawRace?.status ?? "scheduled",
 		racers: Array.isArray(rawRace?.racers) ? rawRace.racers : [],
 		exhibitions: Array.isArray(rawRace?.exhibitions) ? rawRace.exhibitions : [],
+		startExhibition: Array.isArray(rawRace?.startExhibition) ? rawRace.startExhibition : [],
 		exhibitionCoverage: rawRace?.exhibitionCoverage,
 		oddsPreview: normalizeOddsPreview(rawRace?.oddsPreview, generatedAt),
 		result: normalizeResult(rawRace?.result, generatedAt),
@@ -2463,14 +2464,9 @@ return {
 }
 
 function normalizeStartTiming(value) {
-	const normalized = normalizeZenkakuDigits(compactInlineValue(value))
-		.replace(/^Ｆ/i, "F")
-		.replace(/^Ｌ/i, "L")
-		.replace(/^f/i, "F")
-		.replace(/^l/i, "L");
-
-	const match = normalized.match(/^(?:[FL])?\.\d{2}$/);
-	return match ? match[0] : "";
+	const normalized = String(value ?? "").normalize("NFKC").replace(/\s+/gu,"").toUpperCase();
+	const match = normalized.match(/^([FL]?)(?:0)?\.(\d{2})$/u);
+	return match ? match[1] + "." + match[2] : "";
 }
 
 function readBoatFrameNumberFromElement($, element, fallbackFrame) {
@@ -2553,9 +2549,7 @@ function parseStartExhibitionRowsFromBeforeInfo($) {
 				cells.map((cell) => normalizeStartTiming($(cell).text())).find(Boolean) ??
 				normalizeStartTiming(row.text());
 
-			if (!course || !startTiming) {
-				return;
-			}
+			if (!course) return;
 
 			const boatCell =
 				cells.find((cell) => {
@@ -2578,7 +2572,8 @@ function parseStartExhibitionRowsFromBeforeInfo($) {
 					return /boat|Boat|BOAT|number|Number|num|Num|waku|frame|is-boat|boatColor/.test(attrText);
 				}) ?? null;
 
-			const frame = readBoatFrameNumberFromElement($, boatCell, rows.length + 1);
+			const frame = readBoatFrameNumberFromElement($, boatCell, null);
+			if (!frame) return;
 
 			rows.push({
 				frame,
@@ -2598,42 +2593,8 @@ function parseStartExhibitionRowsFromBeforeInfo($) {
 		return dedupeStartExhibitionRows(rows);
 	}
 
-	const lines = readCleanLines($("body"));
-	const startIndex = lines.findIndex((line) => compactText(line).includes("スタート展示"));
-	const endIndex = lines.findIndex((line, index) => index > startIndex && compactText(line).includes("水面気象情報"));
-
-	if (startIndex < 0) {
-		return [];
-	}
-
-	const scopedLines = lines.slice(startIndex + 1, endIndex > startIndex ? endIndex : undefined);
-
-	for (let index = 0; index < scopedLines.length; index += 1) {
-		const course = parseFrameLine(scopedLines[index]);
-		const startTiming = normalizeStartTiming(scopedLines[index + 1]);
-
-		if (!course || !startTiming) {
-			continue;
-		}
-
-		const frame = rows.length + 1;
-
-		rows.push({
-			frame,
-			frameNo: frame,
-			lane: frame,
-			boatNumber: frame,
-			course: String(course),
-			entryCourse: String(course),
-			approachCourse: String(course),
-			stDisplay: startTiming,
-			startTiming,
-		});
-
-		index += 1;
-	}
-
-	return dedupeStartExhibitionRows(rows);
+	// Text-only fallback has no boat identity in the graphic. Do not infer frame from row order.
+	return [];
 }
 
 function parseExhibitionRowsFromBeforeInfo($) {
@@ -2660,7 +2621,8 @@ function parseExhibitionRowsFromBeforeInfo($) {
 			return;
 		}
 
-		const frame = findFrameNumber(row, index);
+		const frame = parseFrameLine($(cells[0]).text());
+		if (!frame) return;
 		const name = compactText($(cells[racerCellIndex]).find('a[href*="racersearch"], a[href*="profile"]').first().text()) || `枠${frame}`;
 		const afterRacerCells = cells.slice(racerCellIndex + 1).map((cell) => compactText($(cell).text()));
 		const exhibitionTime = afterRacerCells.find((text) => /^\d\.\d{2}$/.test(text)) ?? "";
@@ -2697,6 +2659,7 @@ function parseExhibitionRowsFromBeforeInfo($) {
 			course,
 			entryCourse: course,
 			approachCourse: course,
+			source: "official:owpc-html+beforeinfo",
 			evaluation: "unknown",
 			memo: partsExchange ? `部品交換: ${partsExchange}` : "",
 			partsExchange,
@@ -2721,6 +2684,7 @@ function parseBeforeInfoPage(html, { date, raceNo, deadlineTime, fallbackUpdated
 	return {
 		raceNo,
 		exhibitions: parseExhibitionRowsFromBeforeInfo($),
+		startExhibition: parseStartExhibitionRowsFromBeforeInfo($).map(row => ({...row,source,sourceUrl,fetchedAt})),
 		source,
 		sourceUrl,
 		fetchedAt,
@@ -3213,6 +3177,7 @@ timestamps,
                  ? fallbackRace.racers
                  : [],
 			exhibitions,
+			startExhibition: officialBeforeInfo?.startExhibition?.length ? officialBeforeInfo.startExhibition : (officialBeforeInfo?.exhibitions?.length ? [] : fallbackRace?.startExhibition ?? []),
 			exhibitionCoverage,
 			oddsPreview,
 			result: mergedResult,

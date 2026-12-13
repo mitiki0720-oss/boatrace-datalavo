@@ -782,7 +782,7 @@ function buildOfficialBeforeInfoStartExhibitionRows(race, exhibitionRows) {
 		const course = readRaceFrameNo(item?.course);
 		const startTiming = readRaceString(item?.startTiming);
 
-		if (!frameNo || !course || !startTiming) {
+		if (!frameNo || (!course && !startTiming)) {
 			continue;
 		}
 
@@ -790,7 +790,7 @@ function buildOfficialBeforeInfoStartExhibitionRows(race, exhibitionRows) {
 			course,
 			frameNo,
 			startTiming,
-			currentAverageStart: racerByFrame.get(frameNo)?.averageStart ?? "",
+			averageStart: racerByFrame.get(frameNo)?.averageStart ?? "",
 			source: BOATRACE_OFFICIAL_SOURCE,
 		});
 	}
@@ -1877,8 +1877,9 @@ function mergeOfficialBeforeInfo(baseInfo, overlayInfo) {
 	return {
 		...baseInfo,
 		...overlayInfo,
-		exhibitionRows: overlayInfo.exhibitionRows ?? baseInfo.exhibitionRows,
-		startExhibition: overlayInfo.startExhibition ?? baseInfo.startExhibition,
+		// Keep actual common feed and venue observations separate when the overlay is empty or forecast-only.
+		exhibitionRows: mergeRowsByFrame(baseInfo.exhibitionRows, overlayInfo.exhibitionRows),
+		startExhibition: mergeRowsByFrame(baseInfo.startExhibition, (overlayInfo.startExhibition ?? []).filter(row => row.startExhibitionKind !== "forecast")),
 		scoreQuickLook: mergeRowsByFrame(baseInfo.scoreQuickLook, overlayInfo.scoreQuickLook),
 		weatherActual: overlayInfo.weatherActual ?? baseInfo.weatherActual,
 		weatherCondition: mergeVenueWeatherCondition(baseInfo.weatherCondition, overlayInfo.weatherCondition),
@@ -3165,7 +3166,7 @@ function parseTsuStartExhibition(html) {
 			}
 
 			const identity = parseTsuIdentity($, cells[1]);
-			const visual = visualMap.get(frameNo) ?? { course: rows.length + 1, startTiming: "", startLaneOffset: null };
+			const visual = visualMap.get(frameNo) ?? { course: null, startTiming: "", startLaneOffset: null };
 
 			rows.push({
 				course: visual.course,
@@ -3176,7 +3177,7 @@ function parseTsuStartExhibition(html) {
 				exhibitionTime: readCellText($, cells[2]),
 				currentAverageStart: readCellText($, cells[3]),
 				startTiming: visual.startTiming,
-				startOrder: String(visual.course),
+				startOrder: visual.course == null ? "" : String(visual.course),
 				startLaneOffset: visual.startLaneOffset,
 				source: TSU_SOURCE,
 			});
@@ -7660,7 +7661,7 @@ function parseFukuokaStartExhibition(html, beforeInfoRows = []) {
 
 			const beforeInfo = beforeInfoByFrame.get(frameNo) ?? null;
 			rows.push({
-				course: frameNo,
+				course: "", // Fukuoka table frame number is not confirmed exhibition course.
 				frameNo,
 				playerName: beforeInfo?.playerName ?? "",
 				className: beforeInfo?.className ?? "",
@@ -8906,7 +8907,7 @@ function parseTodaStartExhibition(xml, entryRows = []) {
 			const entry = entryByFrame.get(identity.frameNo) ?? {};
 			return {
 				...identity,
-				course: parseFrameNo(readTodaText($, record, "scs")) ?? identity.frameNo,
+				course: parseFrameNo(readTodaText($, record, "scs")) ?? "",
 				currentAverageStart: entry.averageStart ?? "",
 				startTiming: readTodaText($, record, "sst"),
 				style: readTodaText($, record, "skubun"),
@@ -18577,15 +18578,13 @@ function parseSuminoeBeforeInfo(html, entries = []) {
 	const entryMatch = forecastText.match(/進入\s*([1-6./・\s]+)/);
 	const courseText = compactText(entryMatch?.[1] ?? "");
 	const courseOrder = [...courseText.matchAll(/[1-6]/g)].map((match) => Number.parseInt(match[0], 10));
-	const startExhibition = courseOrder.map((frameNo, index) => ({
-		course: index + 1,
-		frameNo,
-		playerName: entryByFrame.get(frameNo)?.playerName ?? "",
-		startTiming: "",
-		source: SUMINOE_SOURCE,
-	})).filter((row) => row.frameNo >= 1 && row.frameNo <= 6);
+	// This is a published entry forecast, not a measured start exhibition.
+	const startExhibition = [];
+	const forecastCourseOrder = courseOrder.length === 6 && new Set(courseOrder).size === 6 ? courseOrder : [];
 	const officialForecast = forecastText ? {
 		entryCourse: courseText,
+		forecastCourseOrder,
+		startExhibitionKind: "forecast",
 		comment: forecastText,
 		source: SUMINOE_SOURCE,
 		sourceUrl: "",

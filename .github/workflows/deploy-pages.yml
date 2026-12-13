@@ -62,6 +62,10 @@ jobs:
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: node scripts/checkBoatRacerRegistrationPeriods.mjs
 
+      - name: Check prediction start-exhibition consistency
+        if: ${{ steps.publication.outputs.status == 'READY' }}
+        run: node scripts/checkBoatPredictionStartExhibitionConsistency.mjs
+
       - name: Build site
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: npm run build
