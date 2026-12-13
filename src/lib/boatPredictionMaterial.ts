@@ -1069,6 +1069,7 @@ export const resolvePredictionExhibitions = (
 		if (/raceresult|race[-_ ]?result|本番ST|結果/u.test(source) || kind==="result") continue;
 		// Older Suminoe snapshots included a forecast as a start-exhibition row.
 		const suminoeForecast = Boolean(extra?.officialForecast ?? before?.officialForecast) &&
+			(group.label === "会場スタート展示" || group.label === "公式追加スタート展示") &&
 			/suminoe|住之江/iu.test(source) && !normalizeBoatExhibitionST(row.startTiming ?? row.stDisplay ?? row.st);
 		const forecast = kind==="forecast" || suminoeForecast;
 		if (forecast) continue;
