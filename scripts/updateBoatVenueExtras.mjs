@@ -867,9 +867,15 @@ function normalizeVenueWeatherCondition(weather, options = {}) {
 		observedAt: weather.observedAt ?? "",
 		updatedAt: weather.updatedAt ?? "",
 		fetchedAt: weather.fetchedAt ?? "",
-		source: options.source ?? weather.source ?? "",
-		sourceUrl: options.sourceUrl ?? weather.sourceUrl ?? "",
-		sourceLabel: options.sourceLabel ?? weather.sourceLabel ?? "",
+		// Preserve the original observation/fetch provenance, including when copied from the common feed.
+		weatherKind: weather.weatherKind ?? "unknown",
+		weatherDate: weather.weatherDate ?? "",
+		requestedRaceNo: weather.requestedRaceNo,
+		referenceRaceNo: weather.referenceRaceNo,
+		weatherDisplayLabel: weather.weatherDisplayLabel ?? "",
+		source: weather.source || options.source || "",
+		sourceUrl: weather.sourceUrl || (weather.source ? "" : options.sourceUrl) || "",
+		sourceLabel: weather.sourceLabel || (weather.source ? "" : options.sourceLabel) || "",
 	};
 
 	const hasValue = [
@@ -1021,7 +1027,7 @@ function buildEdogawaWaterStrategy(race, sourceMeta) {
 
 	return {
 		raceNo: race.raceNo,
-		observedAt: weather?.observedAt ?? weather?.updatedAt ?? "",
+		observedAt: weather?.observedAt ?? "",
 		tideState: "",
 		tideDirection: "",
 		windDirection: weather?.windDirection ?? "",
@@ -1735,10 +1741,11 @@ function mergeVenueWeatherCondition(baseWeather, overlayWeather) {
 		return base;
 	}
 
-	return normalizeVenueWeatherCondition({
-		...base,
-		...Object.fromEntries(Object.entries(overlay).filter(([, value]) => value !== undefined && value !== null && value !== "")),
-	});
+	// Do not mix measurements or overwrite a known race snapshot with unclassified venue weather.
+	if (base.weatherKind === "race-beforeinfo" && overlay.weatherKind !== "race-beforeinfo") return base;
+	if (overlay.weatherKind === "result") return base;
+	if (base.weatherKind === "race-beforeinfo" && overlay.weatherKind === "race-beforeinfo") return base;
+	return overlay;
 }
 
 function buildOfficialBeforeInfoForRace(race) {

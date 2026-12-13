@@ -124,6 +124,11 @@ export type BoatWeatherActual = {
 	observedAt?: string;
 	updatedAt?: string;
 	fetchedAt?: string;
+	weatherKind?: "race-beforeinfo" | "venue-reference" | "result" | "unknown";
+	weatherDate?: string;
+	requestedRaceNo?: number | string;
+	referenceRaceNo?: number | string;
+	weatherDisplayLabel?: string;
 	source?: string;
 	sourceUrl?: string;
 	sourceLabel?: string;

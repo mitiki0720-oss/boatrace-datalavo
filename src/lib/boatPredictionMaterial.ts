@@ -170,55 +170,54 @@ const hasUsableWeatherRecord = (record: MaterialRecord): boolean => {
 	});
 };
 
+type PredictionWeatherStatus = "締切前取得・対象R時点" | "締切前取得・別R参考" | "時点未確認・予想根拠使用不可" | "未取得";
+type ResolvedWeatherRecord = { record: MaterialRecord | null; status: PredictionWeatherStatus };
+
 const resolveWeatherRecord = (
 	race: BoatRaceItem,
 	venue: BoatTodayVenueItem,
 	venueExtra?: BoatVenueExtraVenue | null,
 	raceExtra?: BoatVenueExtraRace | null,
-): MaterialRecord | null => {
-	const raceRecord: MaterialRecord | null = isMaterialRecord(race) ? race as MaterialRecord : null;
-	const venueRecord: MaterialRecord | null = isMaterialRecord(venue) ? venue as MaterialRecord : null;
+): ResolvedWeatherRecord => {
+	const raceRecord = race as MaterialRecord;
+	const venueRecord = venue as MaterialRecord;
 	const raceExtraRecord = isMaterialRecord(raceExtra) ? raceExtra : null;
 	const venueExtraRecord = isMaterialRecord(venueExtra) ? venueExtra : null;
-	const officialBeforeInfo = isMaterialRecord(raceExtraRecord?.officialBeforeInfo) ? raceExtraRecord.officialBeforeInfo : null;
-
-	const candidates = [
-		raceExtraRecord?.weatherCondition,
-		raceExtraRecord?.weatherActual,
-		raceExtraRecord?.weather,
-		raceExtraRecord?.condition,
-		raceExtraRecord?.conditions,
-		officialBeforeInfo?.weatherCondition,
-		officialBeforeInfo?.weatherActual,
-		officialBeforeInfo?.weather,
-		venueExtraRecord?.weatherCondition,
-		venueExtraRecord?.weatherActual,
-		venueExtraRecord?.weather,
-		venueExtraRecord?.condition,
-		venueExtraRecord?.conditions,
-		raceRecord?.weatherCondition,
-		raceRecord?.weatherActual,
-		raceRecord?.weather,
-		raceRecord?.condition,
-		raceRecord?.conditions,
-		venueRecord?.weatherCondition,
-		venueRecord?.weatherActual,
-		venueRecord?.weather,
-		venueRecord?.condition,
-		venueRecord?.conditions,
-	];
-
-	let fallbackRecord: MaterialRecord | null = null;
-	for (const candidate of candidates) {
-		if (isMaterialRecord(candidate)) {
-			fallbackRecord ??= candidate;
-			if (hasUsableWeatherRecord(candidate)) {
-				return candidate;
-			}
+	const before = isMaterialRecord(raceExtraRecord?.officialBeforeInfo) ? raceExtraRecord.officialBeforeInfo : null;
+	const raceCandidates = [raceRecord.weatherActual, raceExtraRecord?.weatherCondition, raceExtraRecord?.weatherActual, before?.weatherCondition, before?.weatherActual, raceExtraRecord?.weather, before?.weather, raceRecord.weatherCondition, raceRecord.weather, raceExtraRecord?.condition, raceExtraRecord?.conditions, raceRecord.condition, raceRecord.conditions];
+	const venueCandidates = [venueRecord.weatherActual, venueExtraRecord?.weatherCondition, venueExtraRecord?.weatherActual, venueExtraRecord?.weather, venueRecord.weatherCondition, venueRecord.weather, venueExtraRecord?.condition, venueExtraRecord?.conditions, venueRecord.condition, venueRecord.conditions];
+	const date = String(venue.date ?? "");
+	const deadlineTime = String(race.deadlineTime ?? "").match(/^\s*(\d{1,2}):(\d{2})\s*$/u);
+	const deadline = deadlineTime ? Date.parse(date + "T" + deadlineTime[1].padStart(2,"0") + ":" + deadlineTime[2] + ":00+09:00") : NaN;
+	const targetRaceNo = Number(race.raceNo);
+	const candidates: Array<{record: MaterialRecord; status: PredictionWeatherStatus; priority: number; fetchedAt: number}> = [];
+	for (const [scope, values] of [["race", raceCandidates], ["venue", venueCandidates]] as const) {
+		for (const value of values) {
+			if (!isMaterialRecord(value) || !hasUsableWeatherRecord(value)) continue;
+			const kind = readMaterialString(value.weatherKind);
+			const source = [value.source, value.sourceUrl, value.sourceLabel].map(readMaterialString).join(" ");
+			if (kind === "result" || /raceresult|race[-_ ]?result|結果時|結果ページ/iu.test(source)) continue;
+			const weatherDate = readMaterialString(value.weatherDate);
+			if (weatherDate && weatherDate !== date) continue;
+			const referenceNo = readMaterialNumber(value.referenceRaceNo);
+			const requestedNo = readMaterialNumber(value.requestedRaceNo);
+			if ((referenceNo !== null && referenceNo > targetRaceNo) || (requestedNo !== null && requestedNo > targetRaceNo)) continue;
+			const fetchedAtText = readMaterialString(value.fetchedAt);
+			const fetchedAt = /T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u.test(fetchedAtText) ? Date.parse(fetchedAtText) : NaN;
+			const observedAt = Date.parse(readMaterialString(value.observedAt ?? value.measuredAt));
+			const validTime = Number.isFinite(deadline) && Number.isFinite(fetchedAt) && fetchedAt < deadline
+				&& fetchedAtText.slice(0,10) === date && (!Number.isFinite(observedAt) || observedAt < deadline);
+			const matchingDate = weatherDate === date;
+			const sameRace = scope === "race" && kind === "race-beforeinfo" && requestedNo === targetRaceNo && referenceNo === targetRaceNo;
+			const earlierRace = (kind === "race-beforeinfo" || kind === "venue-reference") && referenceNo !== null && referenceNo >= 1 && referenceNo < targetRaceNo;
+			if (matchingDate && validTime && sameRace) candidates.push({ record:value, status:"締切前取得・対象R時点", priority:3, fetchedAt });
+			else if (matchingDate && validTime && earlierRace) candidates.push({ record:value, status:"締切前取得・別R参考", priority:2, fetchedAt });
+			else candidates.push({ record:value, status:"時点未確認・予想根拠使用不可", priority:scope === "race" ? 1 : 0, fetchedAt });
 		}
 	}
-
-	return fallbackRecord;
+	candidates.sort((a,b) => b.priority-a.priority || (Number.isFinite(b.fetchedAt)?b.fetchedAt:0)-(Number.isFinite(a.fetchedAt)?a.fetchedAt:0));
+	const selected = candidates[0];
+	return selected ? { record:selected.record, status:selected.status } : { record:null, status:"未取得" };
 };
 
 export type BoatPredictionWeatherReference = {
@@ -230,6 +229,11 @@ export type BoatPredictionWeatherReference = {
 	waveHeight: string;
 	observedAt: string;
 	source: string;
+	fetchedAt: string;
+	updatedAt: string;
+	displayLabel: string;
+	sourceUrl: string;
+	status: PredictionWeatherStatus;
 };
 
 // Keep every consumer on the same final weather record as normal material [C].
@@ -240,13 +244,10 @@ export function resolveBoatPredictionWeatherReference(params: {
 	raceExtra?: BoatVenueExtraRace | null;
 }): BoatPredictionWeatherReference {
 	const { race, venue, venueExtra, raceExtra } = params;
-	const record = resolveWeatherRecord(race, venue, venueExtra, raceExtra);
-	const venueRecord = isMaterialRecord(venue) ? venue : null;
-	const venueExtraRecord = isMaterialRecord(venueExtra) ? venueExtra : null;
-	const source =
-		readWeatherValue(record, ["source", "sourceLabel"]) ||
-		readMaterialString(venueExtraRecord?.source) ||
-		readMaterialString(venueRecord?.source);
+	const selected = resolveWeatherRecord(race, venue, venueExtra, raceExtra);
+	const metadata = selected.record;
+	const record = selected.status.startsWith("締切前取得") ? metadata : null;
+	const source = readWeatherValue(metadata, ["source", "sourceLabel"]);
 
 	return {
 		weather: toDisplay(readWeatherValue(record, ["weather", "weatherText", "condition", "conditionText", "tenko"])),
@@ -255,7 +256,12 @@ export function resolveBoatPredictionWeatherReference(params: {
 		windDirection: toDisplay(readWeatherValue(record, ["windDirection", "windDirectionText", "windDir", "wind"])),
 		windSpeed: toDisplay(readWeatherValue(record, ["windSpeed", "windVelocity", "windSpeedMps"], "m")),
 		waveHeight: toDisplay(readWeatherValue(record, ["waveHeight", "wave", "waveCm"], "cm")),
-		observedAt: toDisplay(readWeatherValue(record, ["observedAt", "measuredAt", "updatedAt", "time", "displayTime"])),
+		observedAt: toDisplay(readWeatherValue(metadata, ["observedAt", "measuredAt"])),
+		fetchedAt: toDisplay(readWeatherValue(metadata, ["fetchedAt"])),
+		updatedAt: toDisplay(readWeatherValue(metadata, ["updatedAt"])),
+		displayLabel: toDisplay(readWeatherValue(metadata, ["weatherDisplayLabel"])),
+		sourceUrl: toDisplay(readWeatherValue(metadata, ["sourceUrl"])),
+		status: selected.status,
 		source: toDisplay(source),
 	};
 }
@@ -267,7 +273,8 @@ const buildWeatherMaterialBlock = (
 	raceExtra?: BoatVenueExtraRace | null,
 ): string => {
 	const weather = resolveBoatPredictionWeatherReference({ race, venue, venueExtra, raceExtra });
-	const record = resolveWeatherRecord(race, venue, venueExtra, raceExtra);
+	const selected = resolveWeatherRecord(race, venue, venueExtra, raceExtra);
+	const record = selected.status.startsWith("締切前取得") ? selected.record : null;
 	const pressure = readWeatherValue(record, ["pressure", "airPressure"], "hPa");
 	const humidity = readWeatherValue(record, ["humidity"], "%");
 	const rainfall = readWeatherValue(record, ["rainfall", "rain"], "mm");
@@ -283,8 +290,14 @@ const buildWeatherMaterialBlock = (
 		`気圧: ${toDisplay(pressure)}`,
 		`湿度: ${toDisplay(humidity)}`,
 		`雨量: ${toDisplay(rainfall)}`,
-		`表示時点: ${weather.observedAt}`,
+		`気象時点区分: ${weather.status}`,
+		`公式表示: ${weather.displayLabel}`,
+		`観測時刻（公式明示のみ）: ${weather.observedAt}`,
+		`取得日時: ${weather.fetchedAt}`,
+		`更新時刻（観測時刻とは別・旧値は時点証拠外）: ${weather.updatedAt}`,
 		`データソース: ${weather.source}`,
+		`source URL: ${weather.sourceUrl}`,
+		weather.status === "締切前取得・対象R時点" ? "- 対象Rの公式直前ページを締切前に取得。公式表示と観測時刻は区別する。" : weather.status === "締切前取得・別R参考" ? "- 先行Rの締切前取得気象。対象Rの実測とは扱わない。" : "- 締切前の気象を確認できないため数値を出力しない。結果時気象・後続R気象の転用、締切予定時刻・配信時刻による補完は禁止。",
 	].join("\n");
 };
 

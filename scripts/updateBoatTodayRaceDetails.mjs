@@ -1151,7 +1151,7 @@ function normalizeWeatherActual(weatherActual, generatedAt, source) {
 			temperature: "確認中",
 			waterTemperature: "確認中",
 			source,
-			updatedAt: generatedAt,
+			weatherKind: "unknown",
 		};
 	}
 
@@ -1163,7 +1163,17 @@ function normalizeWeatherActual(weatherActual, generatedAt, source) {
 		temperature: weatherActual.temperature ?? "確認中",
 		waterTemperature: weatherActual.waterTemperature ?? "確認中",
 		source: weatherActual.source ?? source,
-		updatedAt: weatherActual.updatedAt ?? weatherActual.fetchedAt ?? generatedAt,
+		// Never manufacture an observation or fetch time from the feed publication time.
+		observedAt: weatherActual.observedAt,
+		updatedAt: weatherActual.updatedAt,
+		fetchedAt: weatherActual.fetchedAt,
+		sourceUrl: weatherActual.sourceUrl,
+		sourceLabel: weatherActual.sourceLabel,
+		weatherKind: weatherActual.weatherKind ?? "unknown",
+		weatherDate: weatherActual.weatherDate,
+		requestedRaceNo: weatherActual.requestedRaceNo,
+		referenceRaceNo: weatherActual.referenceRaceNo,
+		weatherDisplayLabel: weatherActual.weatherDisplayLabel,
 	};
 }
 
@@ -1889,6 +1899,7 @@ function parseResultWeatherFromDetailedResult($) {
 				temperature,
 				waterTemperature,
 				source: "official:owpc-html+raceresult",
+			weatherKind: "result",
 			};
 		}
 	}
@@ -1921,6 +1932,7 @@ function parseResultWeatherFromDetailedResult($) {
 		temperature,
 		waterTemperature,
 		source: "official:owpc-html+raceresult",
+			weatherKind: "result",
 	};
 }
 
@@ -2341,25 +2353,24 @@ function mergeUpdatedAt(...values) {
 }
 
 function mergeVenueWeather(baseWeatherActual, officialWeatherActual, generatedAt, source) {
-	const base = normalizeWeatherActual(baseWeatherActual, generatedAt, source);
-	if (!officialWeatherActual) {
-		return base;
-	}
+	// Weather values and their provenance are indivisible. Never combine old and new snapshots.
+	const chosen = hasResolvedWeatherActual(officialWeatherActual) ? officialWeatherActual : baseWeatherActual;
+	return normalizeWeatherActual(chosen, generatedAt, source);
+}
 
-	return normalizeWeatherActual(
-		{
-			weather: officialWeatherActual.weather ?? base.weather,
-			windDirection: officialWeatherActual.windDirection ?? base.windDirection,
-			windSpeed: officialWeatherActual.windSpeed ?? base.windSpeed,
-			waveHeight: officialWeatherActual.waveHeight ?? base.waveHeight,
-			temperature: officialWeatherActual.temperature ?? base.temperature,
-			waterTemperature: officialWeatherActual.waterTemperature ?? base.waterTemperature,
-			source: officialWeatherActual.source ?? base.source,
-			updatedAt: officialWeatherActual.updatedAt ?? base.updatedAt,
-		},
-		generatedAt,
-		officialWeatherActual.source ?? source,
-	);
+function selectRaceWeather(previous, current, date, raceNo, deadlineTime) {
+	const deadline = Date.parse(buildJstTimestamp(date, deadlineTime) ?? "");
+	const isBeforeCutoff = (weather) => weather?.weatherKind === "race-beforeinfo"
+		&& weather.weatherDate === date
+		&& Number(weather.requestedRaceNo) === Number(raceNo)
+		&& Number(weather.referenceRaceNo) === Number(raceNo)
+		&& Number.isFinite(deadline)
+		&& Number.isFinite(Date.parse(weather.fetchedAt ?? ""))
+		&& Date.parse(weather.fetchedAt) < deadline
+		&& String(weather.fetchedAt).slice(0, 10) === date;
+	// Preserve real pre-deadline evidence when a later refresh reads the archived page.
+	if (isBeforeCutoff(previous) && !isBeforeCutoff(current)) return previous;
+	return hasResolvedWeatherActual(current) ? current : previous;
 }
 
 function mergeOddsIntoRace(baseOddsPreview, officialOddsPreview, generatedAt) {
@@ -2704,7 +2715,7 @@ function parseExhibitionRowsFromBeforeInfo($) {
 
 function parseBeforeInfoPage(html, { date, raceNo, deadlineTime, fallbackUpdatedAt, source, sourceUrl, fetchedAt }) {
 	const $ = load(html);
-	const raceDeadlineMap = new Map([[raceNo, deadlineTime]]);
+	// The deadline is not a weather observation time.
 
 	return {
 		raceNo,
@@ -2714,14 +2725,16 @@ function parseBeforeInfoPage(html, { date, raceNo, deadlineTime, fallbackUpdated
 		fetchedAt,
 		weatherActual: parseVenueWeatherPage(html, {
 			date,
-			raceDeadlineMap,
-			fallbackUpdatedAt,
+			requestedRaceNo: raceNo,
+			weatherKind: "race-beforeinfo",
 			source,
+			sourceUrl,
+			fetchedAt,
 		}),
 	};
 }
 
-function parseVenueWeatherPage(html, { date, raceDeadlineMap, fallbackUpdatedAt, source }) {
+function parseVenueWeatherPage(html, { date, requestedRaceNo, weatherKind, source, sourceUrl, fetchedAt }) {
 	const $ = load(html);
 	const weatherRoot = $(".weather1").first();
 	if (!weatherRoot.length) {
@@ -2730,7 +2743,6 @@ function parseVenueWeatherPage(html, { date, raceDeadlineMap, fallbackUpdatedAt,
 
 	const title = compactText(weatherRoot.find(".weather1_title").first().text());
 	const atRaceNo = parseRaceNoFromTitle(title);
-	const updatedAt = atRaceNo ? buildJstTimestamp(date, raceDeadlineMap.get(atRaceNo)) ?? fallbackUpdatedAt : fallbackUpdatedAt;
 	const temperature = parseMeasurement(weatherRoot.find(".weather1_bodyUnit.is-direction .weather1_bodyUnitLabelData").first().text());
 	const weather = compactText(weatherRoot.find(".weather1_bodyUnit.is-weather .weather1_bodyUnitLabelTitle").first().text()) || null;
 	const windSpeed = parseMeasurement(weatherRoot.find(".weather1_bodyUnit.is-wind .weather1_bodyUnitLabelData").first().text());
@@ -2750,7 +2762,13 @@ function parseVenueWeatherPage(html, { date, raceDeadlineMap, fallbackUpdatedAt,
 		temperature,
 		waterTemperature,
 		source,
-		updatedAt,
+		sourceUrl,
+		fetchedAt,
+		weatherKind,
+		weatherDate: date,
+		requestedRaceNo,
+		referenceRaceNo: atRaceNo ?? undefined,
+		weatherDisplayLabel: title || undefined,
 	};
 }
 
@@ -2768,7 +2786,7 @@ async function fetchRaceBeforeInfo(venue, raceNo, { timestamps, deadlineTime, fa
 		fallbackUpdatedAt,
 		source: "official:owpc-html+beforeinfo",
 		sourceUrl,
-		fetchedAt: timestamps.generatedAt,
+		fetchedAt: getJstTimestampParts(timestamps.date).generatedAt,
 	});
 }
 
@@ -2782,20 +2800,18 @@ async function readExistingVenueExtrasFeed(timestamps) {
 	}
 }
 
-async function fetchVenueWeather(venue, { timestamps, raceTitles, fallbackVenue }) {
+async function fetchVenueWeather(venue, { timestamps, fallbackVenue }) {
 	const targetRaceNo = venue.currentRaceNo ?? fallbackVenue?.races?.at(-1)?.raceNo ?? 12;
-	const raceDeadlineMap = new Map((raceTitles ?? []).map((race) => [race.raceNo, race.deadlineTime]));
-	const fallbackUpdatedAt = fallbackVenue?.weatherActual?.updatedAt ?? timestamps.generatedAt;
-	const html = await fetchOfficialHtml(OFFICIAL_ENDPOINTS.venueBeforeInfo(venue.venueCode, timestamps.dateKey, targetRaceNo));
-	if (!html) {
-		return null;
-	}
-
+	const sourceUrl = OFFICIAL_ENDPOINTS.venueBeforeInfo(venue.venueCode, timestamps.dateKey, targetRaceNo);
+	const html = await fetchOfficialHtml(sourceUrl);
+	if (!html) return null;
 	return parseVenueWeatherPage(html, {
 		date: timestamps.date,
-		raceDeadlineMap,
-		fallbackUpdatedAt,
+		requestedRaceNo: targetRaceNo,
+		weatherKind: "venue-reference",
 		source: "official:owpc-html+odds+venue-weather",
+		sourceUrl,
+		fetchedAt: getJstTimestampParts(timestamps.date).generatedAt,
 	});
 }
 
@@ -3199,7 +3215,7 @@ timestamps,
 			exhibitionCoverage,
 			oddsPreview,
 			result: mergedResult,
-			weatherActual: officialBeforeInfo?.weatherActual ?? fallbackRace?.weatherActual,
+			weatherActual: selectRaceWeather(fallbackRace?.weatherActual, officialBeforeInfo?.weatherActual, date, raceNo, deadlineTime),
 		};
 	});
 
