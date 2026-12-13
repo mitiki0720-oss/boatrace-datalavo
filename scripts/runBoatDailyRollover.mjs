@@ -24,6 +24,7 @@ const BOATRACE_DATA_FILES = {
 	venueExtras: ["public", "data", "boatrace", "venue-extras.generated.json"],
 	johnson: ["public", "data", "boatrace", "johnson-predictions.generated.json"],
 	schedule: ["public", "data", "boatrace", "upcoming-schedule.generated.json"],
+	registrationPeriods: ["public", "data", "boatrace", "racer-registration-periods.generated.json"],
 	reviewIndex: ["public", "data", "reviews", "index.json"],
 };
 const execFileAsync = promisify(execFile);
@@ -461,6 +462,8 @@ async function refreshActiveFeeds(root, currentDate, options, changedFiles) {
 	const detailsPath = path.join(tempDir, "today-race-details.generated.json");
 	const extrasPath = path.join(tempDir, "venue-extras.generated.json");
 	const schedulePath = path.join(tempDir, "upcoming-schedule.generated.json");
+	const periodCachePath = path.join(tempDir, "racer-registration-periods.generated.json");
+	const persistentPeriodCache = resolveDataPath(root, "registrationPeriods");
 
 	if (options.dryRun) {
 		console.log("[boat-daily-rollover] active refresh planned");
@@ -474,6 +477,10 @@ async function refreshActiveFeeds(root, currentDate, options, changedFiles) {
 	console.log("[boat-daily-rollover] active refresh started");
 	try {
 		await mkdir(tempDir, { recursive: true });
+		// Carry verified static racer attributes into the new day, independently of race feeds.
+		if (await readJsonIfExists(persistentPeriodCache, null)) {
+			await atomicReplaceJson(persistentPeriodCache, periodCachePath);
+		}
 		await runCommand(process.execPath, [
 			path.join("scripts", "updateBoatData.mjs"),
 			"--mode",
@@ -509,6 +516,11 @@ async function refreshActiveFeeds(root, currentDate, options, changedFiles) {
 		await atomicReplaceJson(detailsPath, resolveDataPath(root, "raceDetails"));
 		await atomicReplaceJson(extrasPath, resolveDataPath(root, "venueExtras"));
 		await atomicReplaceJson(schedulePath, resolveDataPath(root, "schedule"));
+		// Publish the cache only when the new-day official feeds passed validation.
+		if (await readJsonIfExists(periodCachePath, null)) {
+			await atomicReplaceJson(periodCachePath, persistentPeriodCache);
+			changedFiles.add(path.relative(root, persistentPeriodCache).replaceAll("\\", "/"));
+		}
 
 		for (const key of ["today", "raceDetails", "venueExtras", "schedule"]) {
 			changedFiles.add(path.relative(root, resolveDataPath(root, key)).replaceAll("\\", "/"));
