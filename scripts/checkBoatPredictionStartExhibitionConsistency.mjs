@@ -67,7 +67,7 @@ for (const [i,name] of allVenues.entries()) {
  for(const row of copied){const expected=startExhibition.find(r=>r.frameNo===row.frameNo);
   assert.equal(row.startTiming,expected.startTiming,name);assert.equal(row.course,expected.course,name);}
  assert.ok(copied.some(r=>r.startExhibitionNote.includes("逆対応")),name);
- assert.ok(build({venue:{venueName:name,date:"2026-12-13"},race:actual,raceExtra:{officialBeforeInfo:{startExhibition:legacy}},includeVenueContext:false}).includes("逆対応"));
+ assert.ok(build({venue:{venueName:name,date:"2026-12-13",races:[actual]},race:actual,raceExtra:{officialBeforeInfo:{startExhibition:legacy}},includeVenueContext:false}).includes("逆対応"));
  const different=legacy.map((r,i)=>i===2?{...r,startTiming:".99"}:r);
  assert.ok(resolve(actual,{officialBeforeInfo:{startExhibition:different}}).some(r=>r.startExhibitionNote.includes("不一致")));
  const noProof={...actual,startExhibition:startExhibition.map(({sourceUrl,...r})=>r)};
