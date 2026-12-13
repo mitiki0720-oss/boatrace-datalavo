@@ -186,8 +186,10 @@ export function normalizeBoatPracticeResultList(payload: unknown): BoatPracticeR
 function formatDateJa(date: string): string {
 	const parsed = new Date(`${date}T00:00:00+09:00`);
 	if (Number.isNaN(parsed.getTime())) return date;
-	const weekday = ["日", "月", "火", "水", "木", "金", "土"][parsed.getDay()];
-	return `${parsed.getFullYear()}/${String(parsed.getMonth() + 1).padStart(2, "0")}/${String(parsed.getDate()).padStart(2, "0")}(${weekday})`;
+	// Read calendar fields in JST, independent of the browser/CI host timezone.
+	const jst = new Date(parsed.getTime() + 9 * 60 * 60 * 1000);
+	const weekday = ["日", "月", "火", "水", "木", "金", "土"][jst.getUTCDay()];
+	return `${jst.getUTCFullYear()}/${String(jst.getUTCMonth() + 1).padStart(2, "0")}/${String(jst.getUTCDate()).padStart(2, "0")}(${weekday})`;
 }
 
 function readText(value: unknown): string {
