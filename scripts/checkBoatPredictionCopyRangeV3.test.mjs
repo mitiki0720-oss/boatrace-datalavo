@@ -211,3 +211,16 @@ test("production single-race builder and canonical contract contain no v3 range 
 	assert.ok(!copy.buildBoatPredictionGptOutputFormatContract({ date, venueName: "戸田", raceNumbers: [1] }).includes(marker));
 	assert.ok(copy.buildBoatPredictionGptBettingInstruction().includes("3連単10点"));
 });
+
+test("valid canonical 10-point output is still accepted by the existing save validator", () => {
+	const combos = ["1-2-3","1-2-4","1-3-2","1-3-4","1-4-2","2-1-3","2-3-1","3-1-2","4-1-2","5-1-2"];
+	const groups = ["厚め","厚め","本線","本線","本線","中穴","中穴","中穴","大穴","大穴"];
+	const text = ["【2032-02-29 戸田 1R】","date: 2032-02-29","venue: 戸田","race: 1R","purchasePoints: 10","investmentYen: 1000",
+		"【出走表】",...Array.from({length:6},(_,i)=>(i+1)+"号艇｜fixture｜"+(5000+i)+"｜埼玉｜30｜100期｜A2｜.15｜12・40.0"),
+		"【進入想定】","想定進入：未確認","【展示】","事前予想（展示未取得）","【水面】","未取得","【展開】","fixture",
+		"【買い目】",...combos.map((combo,i)=>String(i+1).padStart(2,"0")+" | 3連単 | "+combo+" | "+groups[i]),"【設計メモ】","DATA_QUALITY_NOTE: fixture"].join("\n");
+	const result = parser.validateBoatPredictionCanonicalSelection(text,{date:"2032-02-29",venueName:"戸田",raceNo:1});
+	assert.equal(result.valid,true,result.issues.join("; "));
+	assert.equal(parser.parseBoatBets(text).totalBets,10);
+	assert.equal(parser.validateBoatPredictionCanonicalSelection(text,{date:"2032-02-29",venueName:"戸田",raceNo:2}).valid,false);
+});

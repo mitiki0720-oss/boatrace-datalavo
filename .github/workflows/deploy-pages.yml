@@ -80,6 +80,16 @@ jobs:
           node scripts/checkBoatPredictionResultLeakGuard.mjs
           node scripts/checkBoatPredictionWeatherTiming.mjs
 
+      - name: Check all 24 venues, Copy Range and save parser
+        if: ${{ steps.publication.outputs.status == 'READY' }}
+        run: |
+          node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs
+          node scripts/checkBoatPredictionBetParser.mjs
+
+      - name: Audit actual daily prediction material coverage
+        if: ${{ steps.publication.outputs.status == 'READY' }}
+        run: node scripts/auditBoatDailyPredictionMaterial.mjs
+
       - name: Build site
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: npm run build
