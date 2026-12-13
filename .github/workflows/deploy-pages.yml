@@ -6,6 +6,7 @@ on:
       - main
   workflow_dispatch:
   workflow_run:
+    branches: [main]
     workflows:
       - Update boat race data
       - Update midnight boat venue data
@@ -19,8 +20,10 @@ permissions:
   id-token: write
 
 concurrency:
-  group: deploy-pages-main
-  cancel-in-progress: true
+  # Failed upstream runs must not displace a pending successful publication.
+  group: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && format('deploy-pages-ignored-{0}', github.run_id) || 'deploy-pages-main' }}
+  # Finish an active publication; queued runs check the latest main and skip duplicates.
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -30,6 +33,7 @@ jobs:
     outputs:
       source_sha: ${{ steps.source.outputs.sha }}
       publication_status: ${{ steps.publication.outputs.status }}
+      deployment_needed: ${{ steps.revision.outputs.needed }}
 
     steps:
       - name: Checkout repository
@@ -54,54 +58,67 @@ jobs:
           source scripts/boatTodayPublicationGuard.sh
           boat_publication_guard --phase inspect --target-date auto
 
-      - name: Install dependencies
+      - name: Check published revision before expensive work
+        id: revision
         if: ${{ steps.publication.outputs.status == 'READY' }}
+        env:
+          PAGES_SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: node scripts/boatPagesDeploymentRevision.mjs check
+
+      - name: Install dependencies
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: npm ci
 
       - name: Check registration-period parser and daily cache
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: node scripts/checkBoatRacerRegistrationPeriods.mjs
 
       - name: Check prediction start-exhibition consistency
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: node scripts/checkBoatPredictionStartExhibitionConsistency.mjs
 
       - name: Check compact prediction material
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: node scripts/checkBoatPredictionCompactMaterial.mjs
 
       - name: Check official beforeinfo parser and weather retention
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: node scripts/checkBoatOfficialBeforeInfoParsing.mjs
 
       - name: Check prediction result and weather isolation
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: |
           node scripts/checkBoatPredictionResultLeakGuard.mjs
           node scripts/checkBoatPredictionWeatherTiming.mjs
 
       - name: Check all 24 venues, Copy Range and save parser
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: |
           node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs
           node scripts/checkBoatPredictionBetParser.mjs
 
       - name: Audit actual daily prediction material coverage
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: node scripts/auditBoatDailyPredictionMaterial.mjs
 
       - name: Build site
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: npm run build
 
+      - name: Write revision marker into the verified artifact
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
+        env:
+          PAGES_SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: node scripts/boatPagesDeploymentRevision.mjs write
+
       - name: Upload Pages artifact
-        if: ${{ steps.publication.outputs.status == 'READY' }}
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: ${{ needs.build.outputs.publication_status == 'READY' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
+    if: ${{ needs.build.outputs.publication_status == 'READY' && needs.build.outputs.deployment_needed == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

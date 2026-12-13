@@ -28,6 +28,9 @@ on:
       - 'scripts/boatTodayPublicationGuard.mjs'
       - 'scripts/boatTodayPublicationGuard.test.mjs'
       - '.github/workflows/notify-boat-slack-hits.yml'
+      - '.github/workflows/deploy-pages.yml'
+      - 'scripts/boatPagesDeploymentRevision.mjs'
+      - 'scripts/boatPagesDeploymentRevision.test.mjs'
 permissions:
   contents: read
 jobs:
@@ -41,6 +44,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Pages revision deduplication and publication safety
+        run: node --test scripts/boatPagesDeploymentRevision.test.mjs
       - name: Deadline delta unit integration and actual snapshot audit
         run: node --test scripts/checkBoatDeadlineDelta.test.mjs scripts/checkBoatDeltaHttp.test.mjs
       - name: Existing official data and publication regression
