@@ -1,4 +1,4 @@
-import { isBoatIdbActive, getBoatStorageWarning, BOAT_STORAGE_EVENT } from "../lib/boatIndexedDbEngine";
+import { isBoatIdbActive, getBoatStorageWarning, isBoatStorageWriteBlocked, BOAT_STORAGE_EVENT } from "../lib/boatIndexedDbEngine";
 import { BOAT_MIGRATION_KEYS } from "../lib/boatIndexedDbMigration";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -1816,7 +1816,7 @@ const practiceSummary = useMemo(() => {
 		autoSettleRunKeyRef.current = runKey;
 
 		const localStorageSizeKb = getLocalStorageSizeKb();
-		if ((!isBoatIdbActive() && localStorageSizeKb >= AUTO_SETTLE_STORAGE_LIMIT_KB) || (isBoatIdbActive() && getBoatStorageWarning())) {
+		if ((!isBoatIdbActive() && localStorageSizeKb >= AUTO_SETTLE_STORAGE_LIMIT_KB) || (isBoatIdbActive() && isBoatStorageWriteBlocked())) {
 			const warning = getBoatStorageWarning() || "競艇の保存容量が不足しているため、自動照合を一時停止しています。";
 			setAutoSettleState((current) => ({
 				...current,

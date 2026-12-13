@@ -19,6 +19,7 @@ jobs:
         run: |
           google-chrome --version
           node scripts/checkBoatIndexedDbMigration.mjs
+          node scripts/checkBoatIndexedDbStorageIntegration.mjs
       - name: Existing prediction and Review regressions
         run: |
           node scripts/checkBoatPredictionBetParser.mjs

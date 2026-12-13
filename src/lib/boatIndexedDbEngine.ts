@@ -102,6 +102,7 @@ export async function openBoatRecordEngine(source:Pick<Storage,"getItem">,factor
       const tx=db.transaction(["records","manifest"],"readwrite",{durability:"strict"}),done=complete(tx);
       // Enqueue writes from the request event, so the transaction remains active in Safari too.
       let conflict=false;
+      let writeError:unknown;
       const meta=tx.objectStore("manifest"),store=tx.objectStore("records");
       const r=meta.get("s2-active");
       r.onsuccess=()=>{
@@ -112,11 +113,12 @@ export async function openBoatRecordEngine(source:Pick<Storage,"getItem">,factor
         try{
           for(const c of changes){if(c.remove)store.delete([c.kind,c.key]);else store.put(row(c.kind,c.key,c.value));}
           if(changes.length)meta.put({...current,revision:revision+1});
-        }catch{tx.abort();}
+        }catch(error){writeError=error;tx.abort();}
       };
       try{await done;}catch(error){
         if(conflict)block("別タブまたは旧保存データとの競合を検出しました。再読み込み・照合が必要です。");
-        return {ok:false as const,reason:(error instanceof DOMException&&error.name==="QuotaExceededError"?"quota-exceeded":"unknown") as "quota-exceeded"|"unknown"};
+        const failure=writeError??error;
+        return {ok:false as const,reason:(failure instanceof DOMException&&failure.name==="QuotaExceededError"?"quota-exceeded":"unknown") as "quota-exceeded"|"unknown"};
       }
       // Do not report success before IDB transaction completion.
       for(const c of changes){if(c.remove)delete maps[c.kind][c.key];else Object.defineProperty(maps[c.kind],c.key,{value:c.value,writable:true,enumerable:true,configurable:true});}
@@ -134,6 +136,8 @@ export async function openBoatRecordEngine(source:Pick<Storage,"getItem">,factor
 }
 let active:Awaited<ReturnType<typeof openBoatRecordEngine>>|undefined;
 let capacityWarning="";
+let quotaFailure=false;
+const notify=()=>window.dispatchEvent(new Event(BOAT_STORAGE_EVENT));
 export function isBoatIdbTestRequested(){
   return typeof window!=="undefined"&&["localhost","127.0.0.1","[::1]"].includes(window.location.hostname)&&new URLSearchParams(window.location.search).get("boatStorageS2")==="1";
 }
@@ -147,17 +151,20 @@ export function readBoatIdbMap<T>(kind:BoatStorageKind):Record<string,T>|undefin
 export async function writeBoatIdbMaps(next:Partial<Maps>){
   if(!active)return {ok:false as const,reason:"unknown" as const};
   const result=await active.write(next);
-  if(!result.ok&&result.reason==="quota-exceeded"){capacityWarning="IndexedDBの空き容量不足。元データは保持されています。";window.dispatchEvent(new Event(BOAT_STORAGE_EVENT));}
+  if(!result.ok&&result.reason==="quota-exceeded"){quotaFailure=true;capacityWarning="IndexedDBの空き容量不足。元データは保持されています。";notify();}
+  if(result.ok)quotaFailure=false;
   void updateBoatCapacityWarning();
   return result;
 }
 export const getBoatIdbBytes=()=>active?.bytes()??0;
 export const getBoatStorageWarning=()=>active?.warning()||capacityWarning;
+export const isBoatStorageWriteBlocked=()=>Boolean(active?.warning());
 export async function updateBoatCapacityWarning(){
   if(!active)return;
   try{
     const estimate=await navigator.storage?.estimate();
-    if(estimate?.quota&&typeof estimate.usage==="number"&&estimate.usage/estimate.quota>=0.85)
-      {capacityWarning="ブラウザ共有容量の使用率が85%以上です。競艇データは自動削除しません。";window.dispatchEvent(new Event(BOAT_STORAGE_EVENT));}
+    if(quotaFailure)return;
+    const warning=estimate?.quota&&typeof estimate.usage==="number"&&estimate.usage/estimate.quota>=0.85?"ブラウザ共有容量の使用率が85%以上です。競艇データは自動削除しません。":"";
+    if(warning!==capacityWarning){capacityWarning=warning;notify();}
   }catch{/* estimate unavailable does not mean save failure */}
 }
