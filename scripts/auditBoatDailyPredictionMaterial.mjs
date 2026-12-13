@@ -13,11 +13,11 @@ const {buildBoatPredictionMaterial:build,resolvePredictionExhibitions:resolve,re
 });
 const read=name=>JSON.parse(fs.readFileSync("public/data/boatrace/"+name,"utf8"));
 const feed=read("today-race-details.generated.json"), extra=read("venue-extras.generated.json");
-const summary={date:feed.date,venues:0,races:0,rosterRows:0,periodRows:0,allSixTimes:0,allSixST:0,allSixCourses:0,all120Odds:0,weatherBeforeCutoff:0,weatherUnavailable:0,compactChars:0,fullChars:0};
+const summary={date:feed.date,venues:0,races:0,rosterRows:0,periodRows:0,allSixTimes:0,allSixST:0,allSixCourses:0,all120Odds:0,reconciledSTOrCourseRows:0,unresolvedStartConflictRows:0,unsignedTodaRows:0,weatherBeforeCutoff:0,weatherUnavailable:0,compactChars:0,fullChars:0};
 const venues=[];
 for(const venue of feed.venues??[]){
  const vExtra=extra.date===feed.date?(extra.venues??[]).find(v=>String(v.venueCode)===String(venue.venueCode)):undefined;
- const v={venue:venue.venueName,races:0,stComplete:0,courseComplete:0,weatherUsable:0};
+ const v={venue:venue.venueName,races:0,stComplete:0,courseComplete:0,reconciledRows:0,unresolvedConflictRows:0,unsignedTodaRows:0,weatherUsable:0};
  summary.venues++;
  for(const race of venue.races??[]){
   const rExtra=vExtra?.races?.find(r=>Number(r.raceNo)===Number(race.raceNo));
@@ -26,6 +26,12 @@ for(const venue of feed.venues??[]){
   assert.ok(!/【EX会場共有情報|【EX参照情報】|【KURARI BOAT EX|【EXレース分析】|【Monthly 過去参考】|\[B2\. MY ANALYSIS LOG|■ 2連単|■ 2連複/u.test(material),"Unexpected legacy or non-trifecta section");
   assert.ok(material.includes("レース番号: "+race.raceNo+"R"));
   const rows=resolve(race,rExtra), racers=race.racers??[], periods=periodMap(vExtra,rExtra);
+  for(const row of rows){
+   const note=row.startExhibitionNote??"";
+   if(note.includes("公式共通実測を採用")){summary.reconciledSTOrCourseRows++;v.reconciledRows++;}
+   if(note.includes("不一致")||note.includes("コース重複")){summary.unresolvedStartConflictRows++;v.unresolvedConflictRows++;}
+   if(note.includes("符号未確認")){summary.unsignedTodaRows++;v.unsignedTodaRows++;}
+  }
   const uniqueCourses=new Set(rows.map(r=>r.course).filter(Boolean));
   assert.equal(rows.filter(r=>r.course).length,uniqueCourses.size,"Duplicate course escaped");
   summary.races++;v.races++;summary.rosterRows+=racers.length;

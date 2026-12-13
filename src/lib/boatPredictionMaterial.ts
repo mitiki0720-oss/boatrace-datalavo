@@ -1069,7 +1069,62 @@ const explicitExhibitionFrame = (row: MaterialRecord): number | null => {
 	const value = readMaterialString(row.frameNo ?? row.frame ?? row.boatNumber ?? row.lane).normalize("NFKC");
 	return /^[1-6]$/u.test(value) ? Number(value) : null;
 };
-type ExhibitionCandidate = { row: MaterialRecord; source: string; allowStart: boolean };
+type ExhibitionCandidate = { row: MaterialRecord; source: string; allowStart: boolean; allowST: boolean };
+const startKeys = ["startTiming","stDisplay","st","officialStart"];
+const courseKeys = ["course","courseNo","entryCourse","approachCourse"];
+const uniqueField = (row: MaterialRecord, keys: string[], normalize: (value: unknown) => string): string => {
+	const values = [...new Set(keys.map(key => normalize(row[key])).filter(Boolean))];
+	return values.length === 1 ? values[0] : "";
+};
+const verifiedStartRows = (input: unknown) => {
+	const rows = toMaterialRecordArray(input).map(row => ({
+		row, frame: explicitExhibitionFrame(row), st: uniqueField(row,startKeys,normalizeBoatExhibitionST),
+		course: Number(uniqueField(row,courseKeys,normalizeExhibitionCourse)),
+	}));
+	if (rows.length !== 6 || rows.some(r => !r.frame || !r.st || !r.course) ||
+		new Set(rows.map(r=>r.frame)).size !== 6 || new Set(rows.map(r=>r.course)).size !== 6) return null;
+	return rows.sort((a,b)=>Number(a.frame)-Number(b.frame));
+};
+// Only a complete common official beforeinfo graphic with explicit identities and provenance
+// may disambiguate the specific legacy course-index and unsigned Toda representations.
+const canonicalOfficialStart = (race: BoatRaceItem, record: MaterialRecord) => {
+	const rows = verifiedStartRows(record.startExhibition);
+	if (!rows) return null;
+	const url = readMaterialString(rows[0].row.sourceUrl);
+	const fetchedAt = readMaterialString(rows[0].row.fetchedAt);
+	if (!/^https:\/\/www\.boatrace\.jp\/owpc\/pc\/race\/beforeinfo\?/u.test(url) ||
+		!new RegExp("(?:[?&])rno="+Number(race.raceNo)+"(?:&|$)","u").test(url) ||
+		!/[?&]jcd=\d{2}(?:&|$)/u.test(url) || !/[?&]hd=\d{8}(?:&|$)/u.test(url) ||
+		!Number.isFinite(Date.parse(fetchedAt))) return null;
+	if (!rows.every(({row}) => readMaterialString(row.source)==="official:owpc-html+beforeinfo" &&
+		readMaterialString(row.sourceUrl)===url && readMaterialString(row.fetchedAt)===fetchedAt &&
+		Number(row.frameNo)>=1 && Number(row.frameNo)<=6 && readMaterialString(row.startExhibitionKind)!=="forecast" &&
+		readMaterialString(row.startExhibitionKind)!=="result")) return null;
+	return rows;
+};
+const legacyStartPattern = (input: unknown, label: string, canonical: ReturnType<typeof canonicalOfficialStart>): string => {
+	if (!canonical || !/^(公式追加|会場)/u.test(label)) return "";
+	const rows = verifiedStartRows(input);
+	if (!rows || rows.some(({row}) => ["forecast","result"].includes(readMaterialString(row.startExhibitionKind)))) return "";
+	const sources = rows.map(({row})=>readMaterialString(row.source));
+	if (rows.every((r,i)=>r.st===canonical[i].st && r.course===canonical[i].course)) return "";
+	// Toda XML may omit the F sign. Do not infer a sign from an unsigned number:
+	// accept the signed official graphic only when all six magnitudes and courses agree.
+	if (sources.every(s=>s==="boatrace-toda.jp") && rows.every((r,i)=>
+		r.course===canonical[i].course && (r.st===canonical[i].st ||
+			(r.st.startsWith(".") && /^[FL]/u.test(canonical[i].st) && r.st===canonical[i].st.slice(1))))) {
+		return "戸田追加STのF/L符号欠落パターン・公式共通実測を採用";
+	}
+	// Old derived rows could use course position as frame and frame as course.
+	// Require both the exact inverse permutation and the exact signed six-ST sequence.
+	const isKnownDerived = sources.every(s=>/^boatrace\.jp(?:\+[a-z0-9.-]+)?$/u.test(s) ||
+		(label==="公式追加直前情報" && ["boatrace-hamanako.jp","boatrace-tsu.com","boatrace-biwako.jp"].includes(s)));
+	const courseOrder = [...canonical].sort((a,b)=>a.course-b.course);
+	if (isKnownDerived && rows.every((r,i)=>r.course===courseOrder[i].frame && r.st===courseOrder[i].st)) {
+		return "追加素材の艇番・コース逆対応パターン・公式共通実測を採用";
+	}
+	return "";
+};
 
 export const resolvePredictionExhibitions = (
 	race: BoatRaceItem,
@@ -1089,7 +1144,16 @@ export const resolvePredictionExhibitions = (
 		{rows:extra?.originalExhibition,label:"会場独自展示",allowStart:false},
 	];
 	const byFrame = new Map<number,ExhibitionCandidate[]>();
-	for (const group of groups) for (const row of toMaterialRecordArray(group.rows)) {
+	const reconciliationNotes = new Map<number,Set<string>>();
+	const addNote = (frame: number, note: string) => {
+		const notes = reconciliationNotes.get(frame) ?? new Set<string>();
+		notes.add(note);
+		reconciliationNotes.set(frame,notes);
+	};
+	const canonical = canonicalOfficialStart(race,raceRecord);
+	for (const group of groups) {
+		const pattern = legacyStartPattern(group.rows,group.label,canonical);
+		for (const row of toMaterialRecordArray(group.rows)) {
 		const frame = explicitExhibitionFrame(row);
 		if (!frame) continue;
 		const source = readMaterialString(row.source) || group.label;
@@ -1102,8 +1166,22 @@ export const resolvePredictionExhibitions = (
 		const forecast = kind==="forecast" || suminoeForecast;
 		if (forecast) continue;
 		const candidates = byFrame.get(frame) ?? [];
-		candidates.push({row,source,allowStart:group.allowStart});
+		const unsignedToda = group.allowStart && source==="boatrace-toda.jp" &&
+			uniqueField(row,startKeys,normalizeBoatExhibitionST).startsWith(".");
+		if (pattern) {
+			const common = canonical?.find(r=>r.frame===frame);
+			const st = uniqueField(row,startKeys,normalizeBoatExhibitionST);
+			const course = uniqueField(row,courseKeys,normalizeExhibitionCourse);
+			if (common && (st!==common.st || Number(course)!==common.course)) {
+				addNote(frame,pattern+"（追加ST "+st+"・進入 "+course+"）");
+			}
+		} else if (unsignedToda && !canonical?.some(r=>r.frame===frame && r.st===uniqueField(row,startKeys,normalizeBoatExhibitionST))) {
+			addNote(frame,"戸田追加STの符号未確認・単独採用不可");
+		}
+		candidates.push({row,source,allowStart:group.allowStart && !pattern,
+			allowST:group.allowStart && !pattern && (!unsignedToda || Boolean(canonical?.some(r=>r.frame===frame && r.st===uniqueField(row,startKeys,normalizeBoatExhibitionST))))});
 		byFrame.set(frame,candidates);
+		}
 	}
 	const output: BoatExhibitionItem[] = [];
 	for (const [frameNo,candidates] of byFrame) {
@@ -1114,10 +1192,10 @@ export const resolvePredictionExhibitions = (
 			}
 			return "";
 		};
-		const pickStart = (keys:string[],normalize:(v:unknown)=>string) => {
+		const pickStart = (keys:string[],normalize:(v:unknown)=>string,stField=false) => {
 			const values = new Map<string,string>();
-			for (const {row,source,allowStart} of candidates) {
-				if (!allowStart) continue;
+			for (const {row,source,allowStart,allowST} of candidates) {
+				if (!allowStart || (stField && !allowST)) continue;
 				for (const key of keys) {
 					const value = normalize(row[key]);
 					if (value && !values.has(value)) values.set(value,source);
@@ -1127,8 +1205,8 @@ export const resolvePredictionExhibitions = (
 			return entries.length===1 ? {value:entries[0][0],source:entries[0][1],conflict:false} :
 				{value:"",source:"",conflict:entries.length>1};
 		};
-		const st = pickStart(["startTiming","stDisplay","st","officialStart"],normalizeBoatExhibitionST);
-		const course = pickStart(["course","courseNo","entryCourse","approachCourse"],normalizeExhibitionCourse);
+		const st = pickStart(startKeys,normalizeBoatExhibitionST,true);
+		const course = pickStart(courseKeys,normalizeExhibitionCourse);
 		let time = "";
 		for (const {row} of candidates) {
 			time = [row.exhibitionTime,row.displayTime,row.time].map(readMaterialString).find(isBoatPredictionExhibitionTime) ?? "";
@@ -1137,7 +1215,7 @@ export const resolvePredictionExhibitions = (
 		const lap = first("oneLapTime","lapTime","oneRoundTime","halfLapTime");
 		const turn = first("turnTime","mawariashi");
 		const straight = first("straightTime");
-		const notes = [st.conflict?"展示STの取得元間不一致・要確認":"",course.conflict?"展示進入の取得元間不一致・要確認":""].filter(Boolean);
+		const notes = [st.conflict?"展示STの取得元間不一致・要確認":"",course.conflict?"展示進入の取得元間不一致・要確認":"",...(reconciliationNotes.get(frameNo) ?? [])].filter(Boolean);
 		const item: BoatExhibitionItem = {
 			frameNo:frameNo as BoatExhibitionItem["frameNo"],
 			playerName:first("playerName","name"),exhibitionTime:time,weight:first("weight"),

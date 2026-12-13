@@ -54,4 +54,33 @@ assert.equal(suminoePartial.length,1);
 assert.equal(suminoePartial[0].exhibitionTime,"6.72");
 assert.equal(suminoePartial[0].startTiming,"");
 assert.equal(suminoePartial[0].course,"");
-console.log("PASS: measured ST, frame/course separation, forecast exclusion, partial completion, conflict and duplicate detection, consistent material");
+// Exercise the common reconciliation for every venue code, including non-racing venues.
+const allVenues=["桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","常滑","津","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山","下関","若松","芦屋","福岡","唐津","大村"];
+const graphic=(code="08")=>[1,2,5,6,4,3].map((frameNo,index)=>({frameNo,course:String(index+1),
+ startTiming:[".00","F.02",".13","L.01",".24",".35"][index],source:"official:owpc-html+beforeinfo",
+ sourceUrl:"https://www.boatrace.jp/owpc/pc/race/beforeinfo?rno=3&jcd="+code+"&hd=20261213",fetchedAt:"2026-12-13T10:30:00+09:00"}));
+for (const [i,name] of allVenues.entries()) {
+ const startExhibition=graphic(String(i+1).padStart(2,"0"));
+ const actual={raceNo:3,racers,startExhibition,exhibitions:[]};
+ const legacy=startExhibition.map((r,i)=>({frameNo:i+1,course:r.frameNo,startTiming:r.startTiming,source:"boatrace.jp"}));
+ const copied=resolve(actual,{officialBeforeInfo:{startExhibition:legacy}});
+ for(const row of copied){const expected=startExhibition.find(r=>r.frameNo===row.frameNo);
+  assert.equal(row.startTiming,expected.startTiming,name);assert.equal(row.course,expected.course,name);}
+ assert.ok(copied.some(r=>r.startExhibitionNote.includes("逆対応")),name);
+ assert.ok(build({venue:{venueName:name,date:"2026-12-13"},race:actual,raceExtra:{officialBeforeInfo:{startExhibition:legacy}},includeVenueContext:false}).includes("逆対応"));
+ const different=legacy.map((r,i)=>i===2?{...r,startTiming:".99"}:r);
+ assert.ok(resolve(actual,{officialBeforeInfo:{startExhibition:different}}).some(r=>r.startExhibitionNote.includes("不一致")));
+ const noProof={...actual,startExhibition:startExhibition.map(({sourceUrl,...r})=>r)};
+ assert.ok(resolve(noProof,{officialBeforeInfo:{startExhibition:legacy}}).some(r=>r.startExhibitionNote.includes("不一致")));
+}
+const todaGraphic=graphic("02");
+const todaActual={raceNo:3,racers,startExhibition:todaGraphic};
+const unsigned=todaGraphic.map(r=>({frameNo:r.frameNo,course:r.course,startTiming:r.startTiming.replace(/^[FL]/,""),source:"boatrace-toda.jp"}));
+const todaRows=resolve(todaActual,{startExhibition:unsigned});
+assert.equal(todaRows.find(r=>r.frameNo===2).startTiming,"F.02");
+assert.equal(todaRows.find(r=>r.frameNo===6).startTiming,"L.01");
+assert.match(todaRows.find(r=>r.frameNo===2).startExhibitionNote,/符号欠落/);
+assert.equal(resolve({raceNo:3},{startExhibition:unsigned}).filter(r=>r.startTiming).length,0);
+const unrelated=unsigned.map(r=>r.frameNo===2?{...r,startTiming:"F.99"}:r);
+assert.equal(resolve(todaActual,{startExhibition:unrelated}).find(r=>r.frameNo===2).startTiming,"");
+console.log("PASS: measured ST, frame/course separation, 24 venue legacy inverse reconciliation, Toda unsigned evidence, real conflicts and missing evidence preserved");
