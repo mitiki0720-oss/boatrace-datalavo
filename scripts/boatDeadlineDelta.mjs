@@ -2,6 +2,7 @@
 const RACES = Array.from({ length: 12 }, (_, i) => i + 1);
 const code = value => String(value ?? "").padStart(2, "0");
 const present = v => v !== null && v !== undefined && String(v).trim() !== "";
+const known = v => present(v) && !/^(?:[-－—ー]+|未取得|未公開|確認中|未設定|不明|N\/A)$/iu.test(String(v).trim());
 const validST = v => /^[FL]?(?:0)?\.\d{2}$/u.test(String(v ?? "").normalize("NFKC").trim().toUpperCase());
 const frame = r => Number(r?.frameNo ?? r?.frame);
 const course = r => Number(r?.course ?? r?.entryCourse);
@@ -61,7 +62,7 @@ export function mergeDeltaRacers(previous, current) {
   return current.map(r => {
     const old = (previous ?? []).find(p => frame(p) === frame(r) && String(p.registrationNo) === String(r.registrationNo));
     // Do not transfer profile/period data across racer substitutions.
-    return { ...(old ?? {}), ...Object.fromEntries(Object.entries(r).filter(([,v]) => present(v))) };
+    return { ...(old ?? {}), ...Object.fromEntries(Object.entries(r).filter(([,v]) => known(v))) };
   });
 }
 function hasExhibition(rows) {
@@ -92,7 +93,7 @@ export function canReplaceDeltaBefore(old, next) {
     if (timeValue(r) > 0 && !(timeValue(n) > 0)) return false;
     if (validST(rowST(r)) && !validST(rowST(n))) return false;
     if (validFrame(course(r)) && !validFrame(course(n))) return false;
-    for (const k of ["tilt","weight","partsExchange"]) if (present(r[k]) && !present(n?.[k])) return false;
+    for (const k of ["tilt","weight","partsExchange"]) if (known(r[k]) && !known(n?.[k])) return false;
   }
   const oldAt = Date.parse(old?.exhibitionCoverage?.updatedAt ?? "");
   const newAt = Date.parse(next?.fetchedAt ?? "");
@@ -117,4 +118,18 @@ export function canReplaceDeltaOdds(old, next, fetchedAt, end) {
 export function isDeltaBeforeCutoff(date, time, fetchedAt) {
   const end = deadlineEpoch(date,time), at = Date.parse(fetchedAt);
   return Number.isFinite(end) && Number.isFinite(at) && at >= Date.parse(date+"T00:00:00+09:00") && at < end;
+}
+
+export function canReplaceDeltaWeather(old, next, date, n, deadline, now) {
+  const fetched=Date.parse(next?.fetchedAt??""), previous=Date.parse(old?.fetchedAt??"");
+  const observed=Date.parse(next?.observedAt??"");
+  if(next?.weatherKind!=="race-beforeinfo"||next.weatherDate!==date||Number(next.requestedRaceNo)!==n||
+    !isDeltaBeforeCutoff(date,deadline,next.fetchedAt)||fetched>now||
+    (Number.isFinite(previous)&&fetched<previous)||
+    (known(next.observedAt)&&(!Number.isFinite(observed)||observed>fetched||observed>=deadlineEpoch(date,deadline))))return false;
+  const ref=Number(next.referenceRaceNo??0);
+  if(!Number.isInteger(ref)||ref<0||ref>n||(!ref&&!Number.isFinite(observed)))return false;
+  const fields=["weather","windDirection","windSpeed","waveHeight","temperature","waterTemperature"];
+  if(!fields.some(k=>known(next[k])))return false;
+  return fields.every(k=>!known(old?.[k])||known(next[k]));
 }

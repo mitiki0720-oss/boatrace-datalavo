@@ -1,11 +1,13 @@
 name: G7 B2 isolated delta regression
 on:
   push:
-    branches: [g7-b2-deadline-delta]
+    branches: [g7-b2-deadline-delta, g7-b3-delta-http]
   pull_request:
     branches: [main]
     paths:
       - 'scripts/boatDeadlineDelta.mjs'
+      - 'scripts/boatDeltaHttp.mjs'
+      - 'scripts/checkBoatDeltaHttp.test.mjs'
       - 'scripts/updateBoatData.mjs'
       - 'scripts/updateBoatTodayRaceDetails.mjs'
       - 'scripts/checkBoatDeadlineDelta.test.mjs'
@@ -24,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Deadline delta unit integration and actual snapshot audit
-        run: node --test scripts/checkBoatDeadlineDelta.test.mjs
+        run: node --test scripts/checkBoatDeadlineDelta.test.mjs scripts/checkBoatDeltaHttp.test.mjs
       - name: Existing official data and publication regression
         run: |
           node --test scripts/checkBoatResultUpdateIsolation.test.mjs scripts/boatTodayPublicationGuard.test.mjs scripts/ensureBoatResultsInputs.test.mjs
