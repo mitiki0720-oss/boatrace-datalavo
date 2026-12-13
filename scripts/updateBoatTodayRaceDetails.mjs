@@ -6,6 +6,7 @@ import { load } from "cheerio";
 import { hasOfficialResultIdentity, preserveTodayRaceDetailsFeed } from "./boatExhibitionSnapshotPreservation.mjs";
 import { getJstTimestampParts, normalizeTargetDate, resolveJstTargetDate } from "./boatRaceDate.mjs";
 import { resolveOfficialVenueEventStatus } from "./boatVenueEventStatus.mjs";
+import { enrichBoatRacerRegistrationPeriods } from "./boatRacerRegistrationPeriod.mjs";
 
 export { resolveOfficialVenueEventStatus } from "./boatVenueEventStatus.mjs";
 
@@ -3522,6 +3523,12 @@ export async function main(rawOptions = {}) {
 	console.log(`[boat details] preserved official results: ${preservationResult.preservedResultCount ?? 0}`);
 	for (const reason of (preservationResult.resultReasons ?? []).slice(0, 24)) {
 		console.log(`[boat details] result protection: ${reason}`);
+	}
+	// Common path for initial/active/results/final and midnight updates; independent of retired EX.
+	try {
+		await enrichBoatRacerRegistrationPeriods(feed, { outputDirectory, fetchHtml: ENABLE_REMOTE_FETCH ? fetchOfficialHtml : undefined });
+	} catch (error) {
+		console.warn("::warning::[registration-period] enrichment unavailable; publish other official data without invented periods:", error.message);
 	}
 	const writtenPaths = await writeTodayRaceDetailsJson(feed);
 	for (const writtenPath of writtenPaths) {

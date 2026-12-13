@@ -58,6 +58,10 @@ jobs:
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: npm ci
 
+      - name: Check registration-period parser and daily cache
+        if: ${{ steps.publication.outputs.status == 'READY' }}
+        run: node scripts/checkBoatRacerRegistrationPeriods.mjs
+
       - name: Build site
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: npm run build

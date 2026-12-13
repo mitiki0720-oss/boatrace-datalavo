@@ -225,6 +225,9 @@ jobs:
             public/data/boatrace/today.generated.json \
             public/data/boatrace/upcoming-schedule.generated.json \
             public/data/boatrace/venue-extras.generated.json
+          if [ -f public/data/boatrace/racer-registration-periods.generated.json ]; then
+            git add -- public/data/boatrace/racer-registration-periods.generated.json
+          fi
           if [ -f public/data/boatrace/slack-hit-notified-keys.generated.json ]; then
             git add -- public/data/boatrace/slack-hit-notified-keys.generated.json
           fi

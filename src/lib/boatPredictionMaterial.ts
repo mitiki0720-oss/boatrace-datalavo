@@ -940,12 +940,53 @@ const evaluationMap: Record<string, string> = {
 	unknown: "未評価",
 };
 
-const buildRacerBlock = (racer: BoatRacerItem) => {
+export const normalizeBoatRegistrationPeriod = (value: unknown): string => {
+	const match = readMaterialString(value).normalize("NFKC").replace(/\s+/gu,"").match(/^(?:第)?([1-9]\d{0,2})(?:期)?$/u);
+	return match ? match[1] + "期" : "";
+};
+const normalizePeriodRegistrationNo = (value: unknown): string => {
+	const no = readMaterialString(value).normalize("NFKC");
+	return /^\d{4}$/u.test(no) ? no : "";
+};
+export function buildBoatRegistrationPeriodMap(venueExtra?: BoatVenueExtraVenue | null, raceExtra?: BoatVenueExtraRace | null): Map<string,string> {
+	const candidates = new Map<string,Set<string>>();
+	const races = [...(Array.isArray(venueExtra?.races) ? venueExtra.races : []), ...(raceExtra ? [raceExtra] : [])];
+	for (const extra of races) {
+		for (const row of toMaterialRecordArray(extra.entryTable)) {
+			const no = normalizePeriodRegistrationNo(row.registrationNo ?? row.registerNo);
+			const period = normalizeBoatRegistrationPeriod(row.term ?? row.registrationPeriod ?? row.registrationTerm);
+			if (!no || !period || !/(?:official|boatrace)/iu.test(readMaterialString(row.source))) continue;
+			const values = candidates.get(no) ?? new Set<string>();
+			values.add(period);
+			candidates.set(no,values);
+		}
+	}
+	return new Map([...candidates].filter(([,values])=>values.size===1).map(([no,values])=>[no,[...values][0]]));
+}
+export function resolveBoatRegistrationPeriod(racer: BoatRacerItem, periods: Map<string,string>): {period:string;source:string;acquiredAt:string} {
+	const no = normalizePeriodRegistrationNo(racer.registrationNo);
+	if (!no) return {period:"",source:"",acquiredAt:""};
+	const record = racer as BoatRacerItem & Record<string,unknown>;
+	const officialUrl = "https://www.boatrace.jp/owpc/pc/data/racersearch/profile?toban="+no;
+	const direct = normalizeBoatRegistrationPeriod(record.registrationPeriod ?? record.registrationTerm ?? record.term ?? record.period);
+	if (direct && racer.registrationPeriodSource === "official:boatrace-racer-profile" && racer.registrationPeriodSourceUrl === officialUrl && Number.isFinite(Date.parse(racer.registrationPeriodAcquiredAt ?? ""))) {
+		return {period:direct,source:officialUrl,acquiredAt:racer.registrationPeriodAcquiredAt ?? ""};
+	}
+	const extra = periods.get(no) ?? "";
+	if (direct && extra && direct !== extra) return {period:"",source:"",acquiredAt:""};
+	if (extra) return {period:extra,source:"会場公式出走表（登録番号一致）",acquiredAt:""};
+	return {period:direct,source:direct ? "出走表の登録期欄（取得時点未確認）" : "",acquiredAt:""};
+}
+const buildRacerBlock = (racer: BoatRacerItem, periods: Map<string,string>) => {
+	const registration = resolveBoatRegistrationPeriod(racer,periods);
 	const flText = `${racer.fCount ?? "-"}/${racer.lCount ?? "-"}`;
 
 	return [
 		`### ${racer.frameNo}号艇 ${racer.name}`,
 		`- 登録番号: ${toDisplay(racer.registrationNo)}`,
+		`- 登録期: ${toDisplay(registration.period)}`,
+		`- 登録期 source: ${toDisplay(registration.source)}`,
+		`- 登録期 取得日時: ${toDisplay(registration.acquiredAt)}`,
 		`- 支部: ${toDisplay(racer.branch)}`,
 		`- 出身地: ${toDisplay(racer.hometown)}`,
 		`- 級別: ${toDisplay(racer.class)}`,
@@ -1424,6 +1465,7 @@ export function buildBoatPredictionMaterial(params: {
 }): string {
 	const { venue, race, venueExtra, raceExtra, venueFeatureNote, venueFeatureInsights = [], includeVenueContext = true } = params;
 	const racers = toMaterialArray<BoatRacerItem>((race as { racers?: unknown }).racers);
+	const registrationPeriods = buildBoatRegistrationPeriodMap(venueExtra,raceExtra);
 	const exhibitions = resolvePredictionExhibitions(race, raceExtra);
 	const exhibitionAvailability = getBoatPredictionExhibitionAvailability({ race, raceExtra });
 	const hasCompletePredictionExhibition = exhibitionAvailability.status === "complete";
@@ -1461,7 +1503,7 @@ export function buildBoatPredictionMaterial(params: {
 		buildWeatherMaterialBlock(race, venue, venueExtra, raceExtra),
 		[
 			"[D. 出走表 基本データ]",
-			racers.length > 0 ? racers.map((racer) => buildRacerBlock(racer)).join("\n\n") : "出走表サンプルなし",
+			racers.length > 0 ? racers.map((racer) => buildRacerBlock(racer, registrationPeriods)).join("\n\n") : "出走表サンプルなし",
 		].join("\n"),
 		[
 			"[E. モーター / ボート評価]",

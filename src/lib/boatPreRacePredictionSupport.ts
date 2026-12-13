@@ -1,6 +1,8 @@
 import type { BoatRaceItem, BoatRacerItem } from "./boatraceTypes";
 import {
 	getBoatPredictionExhibitionAvailability,
+	buildBoatRegistrationPeriodMap,
+	resolveBoatRegistrationPeriod,
 	type BoatPredictionExhibitionAvailability,
 } from "./boatPredictionMaterial";
 import type { BoatVenueExtraRace, BoatVenueExtraVenue } from "./boatVenueExtrasFeed";
@@ -16,8 +18,6 @@ export type BoatPreRacePredictionModeResult = {
 	exhibitionAvailability: BoatPredictionExhibitionAvailability;
 };
 
-type RacerMaterialRecord = BoatRacerItem & Record<string, unknown>;
-
 const missingValue = "未取得";
 
 const readValue = (value: unknown): string => {
@@ -32,46 +32,6 @@ const readValue = (value: unknown): string => {
 };
 
 const displayValue = (value: unknown): string => readValue(value) || missingValue;
-
-const readRegistrationPeriod = (racer: RacerMaterialRecord): string =>
-	readValue(racer.registrationPeriod) ||
-	readValue(racer.registrationTerm) ||
-	readValue(racer.term) ||
-	readValue(racer.period);
-
-const normalizeRegistrationNo = (value: unknown): string => {
-	const registrationNo = readValue(value);
-	return /^\d{4}$/u.test(registrationNo) ? registrationNo : "";
-};
-
-const formatRegistrationPeriod = (value: unknown): string => {
-	const period = readValue(value);
-	return /^\d{1,3}$/u.test(period) ? `${period}期` : period;
-};
-
-const buildExactRegistrationPeriodMap = (venueExtra?: BoatVenueExtraVenue | null): Map<string, string> => {
-	const candidates = new Map<string, Set<string>>();
-	for (const raceExtra of Array.isArray(venueExtra?.races) ? venueExtra.races : []) {
-		const entryTable = Array.isArray(raceExtra.entryTable) ? raceExtra.entryTable : [];
-		for (const rawEntry of entryTable) {
-			if (!rawEntry || typeof rawEntry !== "object" || Array.isArray(rawEntry)) continue;
-			const entry = rawEntry as Record<string, unknown>;
-			const source = readValue(entry.source);
-			const registrationNo = normalizeRegistrationNo(entry.registrationNo ?? entry.registerNo);
-			const period = formatRegistrationPeriod(entry.term ?? entry.registrationPeriod ?? entry.registrationTerm);
-			if (!registrationNo || !period || !/(?:official|boatrace)/iu.test(source)) continue;
-			const values = candidates.get(registrationNo) ?? new Set<string>();
-			values.add(period);
-			candidates.set(registrationNo, values);
-		}
-	}
-
-	return new Map(
-		[...candidates]
-			.filter(([, periods]) => periods.size === 1)
-			.map(([registrationNo, periods]) => [registrationNo, [...periods][0]]),
-	);
-};
 
 const buildFramePurposeLabel = (frameNo: number): string => {
 	switch (frameNo) {
@@ -93,9 +53,7 @@ const buildFramePurposeLabel = (frameNo: number): string => {
 };
 
 const buildRacerMaterialLine = (racer: BoatRacerItem, registrationPeriods: Map<string, string>, materialOnly = false): string => {
-	const source = racer as RacerMaterialRecord;
-	const registrationNo = normalizeRegistrationNo(racer.registrationNo);
-	const registrationPeriod = formatRegistrationPeriod(readRegistrationPeriod(source)) || registrationPeriods.get(registrationNo) || "";
+	const registrationPeriod = resolveBoatRegistrationPeriod(racer,registrationPeriods).period;
 	const profile = [
 		`登録番号 ${displayValue(racer.registrationNo)}`,
 		`支部 ${displayValue(racer.branch)}`,
@@ -186,7 +144,7 @@ export function buildBoatPreRacePredictionSupportBlock(params: {
 	materialOnly?: boolean;
 }): string {
 	const mode = resolveBoatPredictionMode(params);
-	const registrationPeriods = buildExactRegistrationPeriodMap(params.venueExtra);
+	const registrationPeriods = buildBoatRegistrationPeriodMap(params.venueExtra,params.raceExtra);
 	const racerByFrame = (frameNo: number) => getRacerByFrame(params.race, frameNo);
 	const racerLines = [1, 2, 3, 4, 5, 6].map((frameNo) => {
 		const racer = racerByFrame(frameNo);

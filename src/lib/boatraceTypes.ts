@@ -44,6 +44,10 @@ export type BoatRacerItem = {
 	boatNo: string;
 	name: string;
 	registrationNo?: string;
+	registrationPeriod?: string;
+	registrationPeriodSource?: string;
+	registrationPeriodSourceUrl?: string;
+	registrationPeriodAcquiredAt?: string;
 	racerId?: string;
 	branch?: string;
 	hometown?: string;
