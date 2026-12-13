@@ -1,7 +1,7 @@
 name: Boat storage S3 isolated compatibility
 on:
   push:
-    branches: [boat-storage-s1-migration, boat-storage-s2-engine, boat-storage-s3-compatibility]
+    branches: [boat-storage-s1-migration, boat-storage-s2-engine, boat-storage-s3-compatibility, boat-storage-s4-staging]
 permissions:
   contents: read
 jobs:
@@ -29,5 +29,8 @@ jobs:
       - name: TypeScript and production build
         run: npm run build
 
+      - name: S4 staging UI and non-destructive source audit
+        if: github.ref_name == 'boat-storage-s4-staging'
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s4
       - name: Actual browser five-page storage and export smoke test
         run: node scripts/checkBoatIndexedDbPageCompatibility.mjs

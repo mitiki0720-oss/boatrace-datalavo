@@ -53,7 +53,49 @@ function browserDriver(){
  }
  void run();
 }
-const driver="("+browserDriver.toString()+")();";
+function browserS4Driver(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
+ const yes=(v,m)=>{if(!v)throw Error(m)};
+ const frame=document.createElement("iframe");frame.style="width:1100px;height:900px";document.body.append(frame);
+ const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
+ const wait=async(f,label)=>{const end=Date.now()+25000;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error(label)};
+ const K={predictions:"kurari-boat-data-labo-prediction-records",practice:"kurari-boat-data-labo-practice-results",johnson:"kurari-boat-data-labo-johnson-predictions",reviewDrafts:"kurari-boat-data-labo-review-summary-drafts"};
+ const raw={predictions:JSON.stringify({"fixture-p":{predictionText:"S4原文🐟",rawPredictionText:"S4原文🐟",unknown:{zero:0}}}),practice:JSON.stringify({"fixture-r":{memo:"改行\r\n保持",date:"2026-12-13"}}),johnson:JSON.stringify({"fixture-j":{johnsonText:"原文"}}),reviewDrafts:JSON.stringify({"draft":"下書き🐟"})};
+ const button=(label)=>Array.from(doc().querySelectorAll("button")).find(b=>b.textContent.trim()===label);
+ const status=()=>doc().querySelector("[data-s4-status]")?.textContent||"";
+ const verifyRaw=()=>Object.entries(K).every(([k,v])=>localStorage.getItem(v)===raw[k]);
+ async function run(){try{
+  for(const [k,v] of Object.entries(K))localStorage.setItem(v,raw[k]);localStorage.setItem("unrelated-s4","sentinel");
+  frame.src="/boatrace-datalavo/?boatStorageS4=verify";
+  await wait(()=>status().includes("未検査"),"initial page");
+  yes(!(await indexedDB.databases()).some(x=>x.name?.includes("kurari-boatrace-storage")),"no automatic DB creation");
+  yes(verifyRaw(),"opening must not modify legacy");
+  results.push("no automatic migration on opening");
+  button("1. 旧データを確認").click();await wait(()=>status().includes("確認完了"),"inspection");
+  yes(button("3. コピーと完全一致検証").disabled,"explicit backup confirmation required");
+  button("2. 原本バックアップをダウンロード").click();
+  const backup=await wait(()=>win().__s3downloads[0],"backup blob");
+  yes(JSON.stringify(JSON.parse(backup).raw)===JSON.stringify(raw),"backup exact raw strings");
+  doc().querySelector('input[type="checkbox"]').click();
+  button("3. コピーと完全一致検証").click();
+  await wait(()=>status().includes("VERIFIED_COPY_NOT_ACTIVE"),"stage verification");
+  const report=JSON.parse(doc().querySelector("textarea").value);
+  yes(report.expectedRecords===4&&report.verifiedRecords===4&&report.active===false&&report.legacyUnchanged,"complete match report");
+  yes(!JSON.stringify(report).includes("S4原文"),"no raw prediction text in report");
+  yes(verifyRaw()&&localStorage.getItem("unrelated-s4")==="sentinel","source unchanged");
+  results.push("backup exact; four records verified; not active");
+  button("既存コピーを再検証").click();await wait(()=>status().includes("VERIFIED_COPY_NOT_ACTIVE")&&doc().querySelector("textarea"),"repeat verification");
+  localStorage.setItem(K.predictions,"{}");
+  button("3. コピーと完全一致検証").click();
+  await wait(()=>status().startsWith("HOLD"),"changed source HOLD");
+  yes(localStorage.getItem(K.predictions)==="{}"&&localStorage.getItem("unrelated-s4")==="sentinel","no rollback overwrite");
+  results.push("changed source HOLD without overwrite");
+  await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
+ }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error)})})}}
+ void run();
+}
+
+const driver="("+(process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
 const profile=mkdtempSync(join(tmpdir(),"boat-storage-s3-"));
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg"};
 let server,child,timer;
