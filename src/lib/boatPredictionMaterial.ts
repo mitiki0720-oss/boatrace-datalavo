@@ -170,7 +170,7 @@ const hasUsableWeatherRecord = (record: MaterialRecord): boolean => {
 	});
 };
 
-type PredictionWeatherStatus = "締切前取得・対象R時点" | "締切前取得・別R参考" | "時点未確認・予想根拠使用不可" | "未取得";
+type PredictionWeatherStatus = "締切前取得・対象R時点" | "締切前取得・別R参考" | "締切前取得・時刻表示参考" | "時点未確認・予想根拠使用不可" | "未取得";
 type ResolvedWeatherRecord = { record: MaterialRecord | null; status: PredictionWeatherStatus };
 
 const resolveWeatherRecord = (
@@ -206,12 +206,13 @@ const resolveWeatherRecord = (
 			const fetchedAt = /T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u.test(fetchedAtText) ? Date.parse(fetchedAtText) : NaN;
 			const observedAt = Date.parse(readMaterialString(value.observedAt ?? value.measuredAt));
 			const validTime = Number.isFinite(deadline) && Number.isFinite(fetchedAt) && fetchedAt < deadline
-				&& fetchedAtText.slice(0,10) === date && (!Number.isFinite(observedAt) || observedAt < deadline);
+				&& fetchedAtText.slice(0,10) === date && (!Number.isFinite(observedAt) || (observedAt < deadline && observedAt <= fetchedAt));
 			const matchingDate = weatherDate === date;
 			const sameRace = scope === "race" && kind === "race-beforeinfo" && requestedNo === targetRaceNo && referenceNo === targetRaceNo;
 			const earlierRace = (kind === "race-beforeinfo" || kind === "venue-reference") && referenceNo !== null && referenceNo >= 1 && referenceNo < targetRaceNo;
 			if (matchingDate && validTime && sameRace) candidates.push({ record:value, status:"締切前取得・対象R時点", priority:3, fetchedAt });
 			else if (matchingDate && validTime && earlierRace) candidates.push({ record:value, status:"締切前取得・別R参考", priority:2, fetchedAt });
+			else if (matchingDate && validTime && (kind === "race-beforeinfo" || kind === "venue-reference") && referenceNo === null && Number.isFinite(observedAt) && /現在/u.test(readMaterialString(value.weatherDisplayLabel))) candidates.push({record:value,status:"締切前取得・時刻表示参考",priority:2,fetchedAt});
 			else candidates.push({ record:value, status:"時点未確認・予想根拠使用不可", priority:scope === "race" ? 1 : 0, fetchedAt });
 		}
 	}
@@ -297,7 +298,7 @@ const buildWeatherMaterialBlock = (
 		`更新時刻（観測時刻とは別・旧値は時点証拠外）: ${weather.updatedAt}`,
 		`データソース: ${weather.source}`,
 		`source URL: ${weather.sourceUrl}`,
-		weather.status === "締切前取得・対象R時点" ? "- 対象Rの公式直前ページを締切前に取得。公式表示と観測時刻は区別する。" : weather.status === "締切前取得・別R参考" ? "- 先行Rの締切前取得気象。対象Rの実測とは扱わない。" : "- 締切前の気象を確認できないため数値を出力しない。結果時気象・後続R気象の転用、締切予定時刻・配信時刻による補完は禁止。",
+		weather.status === "締切前取得・対象R時点" ? "- 対象Rの公式直前ページを締切前に取得。公式表示と観測時刻は区別する。" : weather.status === "締切前取得・別R参考" ? "- 先行Rの締切前取得気象。対象Rの実測とは扱わない。" : weather.status === "締切前取得・時刻表示参考" ? "- 公式の現在時刻表示を締切前に取得した参考気象。対象Rの実測とは扱わない。" : "- 締切前の気象を確認できないため数値を出力しない。結果時気象・後続R気象の転用、締切予定時刻・配信時刻による補完は禁止。",
 	].join("\n");
 };
 

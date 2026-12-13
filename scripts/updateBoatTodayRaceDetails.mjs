@@ -2360,18 +2360,23 @@ function mergeVenueWeather(baseWeatherActual, officialWeatherActual, generatedAt
 	return normalizeWeatherActual(chosen, generatedAt, source);
 }
 
-function selectRaceWeather(previous, current, date, raceNo, deadlineTime) {
+export function selectRaceWeather(previous, current, date, raceNo, deadlineTime) {
 	const deadline = Date.parse(buildJstTimestamp(date, deadlineTime) ?? "");
-	const isBeforeCutoff = (weather) => weather?.weatherKind === "race-beforeinfo"
-		&& weather.weatherDate === date
-		&& Number(weather.requestedRaceNo) === Number(raceNo)
-		&& Number(weather.referenceRaceNo) === Number(raceNo)
-		&& Number.isFinite(deadline)
-		&& Number.isFinite(Date.parse(weather.fetchedAt ?? ""))
-		&& Date.parse(weather.fetchedAt) < deadline
-		&& String(weather.fetchedAt).slice(0, 10) === date;
-	// Preserve real pre-deadline evidence when a later refresh reads the archived page.
-	if (isBeforeCutoff(previous) && !isBeforeCutoff(current)) return previous;
+	const quality = (weather) => {
+		if (weather?.weatherKind !== "race-beforeinfo" || weather.weatherDate !== date || Number(weather.requestedRaceNo) !== Number(raceNo)) return 0;
+		const fetched = Date.parse(weather.fetchedAt ?? "");
+		if (!Number.isFinite(deadline) || !Number.isFinite(fetched) || fetched >= deadline || String(weather.fetchedAt).slice(0,10) !== date) return 0;
+		const ref = Number(weather.referenceRaceNo);
+		const observed = Date.parse(weather.observedAt ?? "");
+		if (Number.isFinite(observed) && (observed > fetched || observed >= deadline)) return 0;
+		if (ref === Number(raceNo)) return 3;
+		if (ref >= 1 && ref < Number(raceNo)) return 2;
+		if (!ref && Number.isFinite(observed)) return 1;
+		return 0;
+	};
+	// Preserve pre-cutoff race/earlier-race/current-clock evidence through archived refreshes.
+	if (quality(previous) > quality(current)) return previous;
+	if (quality(previous) > 0 && quality(previous) === quality(current) && Date.parse(previous.fetchedAt) > Date.parse(current.fetchedAt)) return previous;
 	return hasResolvedWeatherActual(current) ? current : previous;
 }
 
@@ -2528,8 +2533,39 @@ function dedupeStartExhibitionRows(rows) {
 	return Array.from(rowMap.values()).sort((left, right) => left.frameNo - right.frameNo);
 }
 
-function parseStartExhibitionRowsFromBeforeInfo($) {
+export function parseStartExhibitionRowsFromBeforeInfo($) {
 	const rows = [];
+	// The official start-exhibition graphic identifies the boat inside each lane.
+	// In a complete six-lane graphic, lane position (not boat number) is the course.
+	// Limit the selector to the start-exhibition table; never read result graphics.
+	const graphicTables = $("table").toArray().filter(table => {
+		const content = compactText($(table).text());
+		return content.includes("コース") && content.includes("並び") && content.includes("ST") && !content.includes("展示タイム")
+			&& $(table).find(".table1_boatImage1Number").length > 0;
+	});
+	for (const table of graphicTables) {
+		const graphics = $(table).find(".table1_boatImage1").toArray();
+		const parsed = graphics.map((graphic,index) => {
+			const frame = parseFrameLine($(graphic).find(".table1_boatImage1Number").first().text());
+			const startTiming = normalizeStartTiming($(graphic).find(".table1_boatImage1Time").first().text());
+			const parentRow = $(graphic).closest("tr");
+			const explicitCourse = parentRow.children("td,th").toArray().filter(cell => !$(cell).find(".table1_boatImage1").length)
+				.map(cell => parseFrameLine($(cell).text())).find(Boolean);
+			return { frame, startTiming, explicitCourse, index };
+		});
+		const complete = parsed.length === 6 && parsed.every(row => row.frame) && new Set(parsed.map(row=>row.frame)).size === 6;
+		const seen = new Set();
+		const extracted = [];
+		for (const row of parsed) {
+			if (!row.frame || seen.has(row.frame)) continue;
+			seen.add(row.frame);
+			const course = row.explicitCourse ?? (complete ? row.index + 1 : null);
+			if (!course && !row.startTiming) continue;
+			extracted.push({frame:row.frame,frameNo:row.frame,lane:row.frame,boatNumber:row.frame,course:course?String(course):"",entryCourse:course?String(course):"",approachCourse:course?String(course):"",startTiming:row.startTiming,stDisplay:row.startTiming,source:"official:owpc-html+beforeinfo"});
+		}
+		if (extracted.length) return dedupeStartExhibitionRows(extracted);
+	}
+
 
 	const startTable = $("table").toArray().find((table) => {
 		const text = compactText($(table).text());
@@ -2699,7 +2735,7 @@ function parseBeforeInfoPage(html, { date, raceNo, deadlineTime, fallbackUpdated
 	};
 }
 
-function parseVenueWeatherPage(html, { date, requestedRaceNo, weatherKind, source, sourceUrl, fetchedAt }) {
+export function parseVenueWeatherPage(html, { date, requestedRaceNo, weatherKind, source, sourceUrl, fetchedAt }) {
 	const $ = load(html);
 	const weatherRoot = $(".weather1").first();
 	if (!weatherRoot.length) {
@@ -2708,6 +2744,9 @@ function parseVenueWeatherPage(html, { date, requestedRaceNo, weatherKind, sourc
 
 	const title = compactText(weatherRoot.find(".weather1_title").first().text());
 	const atRaceNo = parseRaceNoFromTitle(title);
+	const clock = title.normalize("NFKC").match(/(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)\s*現在/u);
+	const observedAt = clock && String(fetchedAt).slice(0,10) === date ? buildJstTimestamp(date, clock[1].padStart(2,"0") + ":" + clock[2]) : undefined;
+	const safeObservedAt = observedAt && Date.parse(observedAt) <= Date.parse(fetchedAt) ? observedAt : undefined;
 	const temperature = parseMeasurement(weatherRoot.find(".weather1_bodyUnit.is-direction .weather1_bodyUnitLabelData").first().text());
 	const weather = compactText(weatherRoot.find(".weather1_bodyUnit.is-weather .weather1_bodyUnitLabelTitle").first().text()) || null;
 	const windSpeed = parseMeasurement(weatherRoot.find(".weather1_bodyUnit.is-wind .weather1_bodyUnitLabelData").first().text());
@@ -2731,6 +2770,7 @@ function parseVenueWeatherPage(html, { date, requestedRaceNo, weatherKind, sourc
 		fetchedAt,
 		weatherKind,
 		weatherDate: date,
+		observedAt: safeObservedAt,
 		requestedRaceNo,
 		referenceRaceNo: atRaceNo ?? undefined,
 		weatherDisplayLabel: title || undefined,

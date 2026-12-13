@@ -70,6 +70,16 @@ jobs:
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: node scripts/checkBoatPredictionCompactMaterial.mjs
 
+      - name: Check official beforeinfo parser and weather retention
+        if: ${{ steps.publication.outputs.status == 'READY' }}
+        run: node scripts/checkBoatOfficialBeforeInfoParsing.mjs
+
+      - name: Check prediction result and weather isolation
+        if: ${{ steps.publication.outputs.status == 'READY' }}
+        run: |
+          node scripts/checkBoatPredictionResultLeakGuard.mjs
+          node scripts/checkBoatPredictionWeatherTiming.mjs
+
       - name: Build site
         if: ${{ steps.publication.outputs.status == 'READY' }}
         run: npm run build

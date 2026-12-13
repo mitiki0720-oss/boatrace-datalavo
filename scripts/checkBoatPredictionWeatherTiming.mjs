@@ -31,6 +31,9 @@ assert.equal(resolve(input({...sample,weatherDate:"2026-12-12"})).status,"未取
 assert.equal(resolve(input({...sample,referenceRaceNo:2})).status,"締切前取得・別R参考");
 assert.equal(resolve(input(sample,{...sample,weather:"雨",weatherKind:"venue-reference"})).weather,"晴");
 assert.equal(resolve(input({...sample,fetchedAt:date+"T12:00:00+09:00"},undefined,{weatherCondition:sample})).weather,"晴");
+const clock = {...sample,referenceRaceNo:undefined,weatherDisplayLabel:"水面気象情報 10:50現在",observedAt:date+"T10:50:00+09:00"};
+assert.equal(resolve(input(clock)).status,"締切前取得・時刻表示参考");
+assert.equal(resolve(input({...clock,observedAt:date+"T11:01:00+09:00"})).weather,"未取得");
 const legacy=input({weather:"LEAK",windSpeed:"99",updatedAt:date+"T00:07:20+09:00"});
 assert.equal(resolve(legacy).weather,"未取得");
 const material=build({...legacy,includeVenueContext:false});
