@@ -1,3 +1,4 @@
+import { readBoatIdbMap } from "../lib/boatIndexedDbEngine";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { parseBoatBets, type ParsedBoatBet } from "../lib/boatBetParser";
 import { withBasePath } from "../lib/assetPath";
@@ -257,7 +258,7 @@ const loadVenueExtras = async (): Promise<AnyRecord[]> => {
 const loadPredictionRecords = (): MobilePredictionRecord[] => {
   if (typeof window === "undefined") return [];
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(PREDICTION_STORAGE_KEY) || "{}");
+    const parsed: unknown = readBoatIdbMap("predictions") ?? JSON.parse(window.localStorage.getItem(PREDICTION_STORAGE_KEY) || "{}");
     return asArray<MobilePredictionRecord>(parsed).map((record) => ({ ...record, sourceType: "prediction" }));
   } catch {
     return [];
@@ -267,7 +268,7 @@ const loadPredictionRecords = (): MobilePredictionRecord[] => {
 const loadJohnsonPredictionRecords = (): MobilePredictionRecord[] => {
   if (typeof window === "undefined") return [];
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(JOHNSON_STORAGE_KEY) || "{}");
+    const parsed: unknown = readBoatIdbMap("johnson") ?? JSON.parse(window.localStorage.getItem(JOHNSON_STORAGE_KEY) || "{}");
     const root = asRecord(parsed);
     const records = asArray<MobilePredictionRecord>(root.records ?? parsed);
     return records.map((record) => ({ ...record, sourceType: "johnson" }));
@@ -286,7 +287,7 @@ const loadPublicJohnsonPredictionRecords = async (): Promise<MobilePredictionRec
 const loadPracticeRecords = (): MobilePracticeRecord[] => {
   if (typeof window === "undefined") return [];
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(PRACTICE_STORAGE_KEY) || "{}");
+    const parsed: unknown = readBoatIdbMap("practice") ?? JSON.parse(window.localStorage.getItem(PRACTICE_STORAGE_KEY) || "{}");
     return asArray<MobilePracticeRecord>(parsed);
   } catch {
     return [];

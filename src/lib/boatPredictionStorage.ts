@@ -1,3 +1,4 @@
+import { readBoatIdbMap, writeBoatIdbMaps, isBoatIdbActive } from "./boatIndexedDbEngine";
 import {
 	BOAT_BET_PARSER_VERSION,
 	normalizeBoatBetCombination,
@@ -16,7 +17,6 @@ export type BoatPredictionRecordMap = Record<string, BoatPredictionRecord>;
 
 const canUseStorage = () => typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 
-const BOAT_PREDICTION_FALLBACK_KEEP_DAYS = 2;
 
 const isRecordLike = (value: unknown): value is BoatPredictionRecordMap => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -182,9 +182,6 @@ const reduceBoatPredictionRecords = (records: BoatPredictionRecord[]): BoatPredi
 		return acc;
 	}, {});
 
-const selectLatestPredictionDates = (records: BoatPredictionRecordMap, keepDays = BOAT_PREDICTION_FALLBACK_KEEP_DAYS): string[] => Array.from(
-	new Set(Object.values(records).map((record) => record.date).filter(Boolean)),
-).sort((left, right) => right.localeCompare(left)).slice(0, keepDays);
 
 export function pruneBoatPredictionRecordsByDate(records: BoatPredictionRecordMap, keepDates: string[]): BoatPredictionRecordMap {
 	const keepDateSet = new Set(keepDates.filter(Boolean));
@@ -258,6 +255,8 @@ export function buildBoatPredictionRaceKey(params: {
 }
 
 export function loadBoatPredictionRecords(): BoatPredictionRecordMap {
+	const indexed = readBoatIdbMap<BoatPredictionRecord>("predictions");
+	if (indexed) return Object.fromEntries(Object.entries(indexed).map(([key,record])=>[key,hydrateBoatPredictionRecord(record)]));
 	if (!canUseStorage()) {
 		return {};
 	}
@@ -285,32 +284,15 @@ export function loadBoatPredictionRecords(): BoatPredictionRecordMap {
 	}
 }
 
-export function saveBoatPredictionRecords(records: BoatPredictionRecordMap): SaveBoatPredictionRecordsResult {
-	if (!canUseStorage()) {
-		return { ok: true, records };
+export async function saveBoatPredictionRecords(records: BoatPredictionRecordMap): Promise<SaveBoatPredictionRecordsResult> {
+	if (isBoatIdbActive()) {
+		const result=await writeBoatIdbMaps({predictions:records});
+		return result.ok?{ok:true,records}:{ok:false,records:loadBoatPredictionRecords(),reason:result.reason};
 	}
-
-	const normalizedRecords = reduceBoatPredictionRecords(sortBoatPredictionRecordsByRecency(Object.values(records)));
-
-	try {
-		window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, JSON.stringify(normalizedRecords));
-		return { ok: true, records: normalizedRecords };
-	} catch (error) {
-		if (error instanceof DOMException && error.name === "QuotaExceededError") {
-			const fallbackRecords = pruneBoatPredictionRecordsByDate(normalizedRecords, selectLatestPredictionDates(normalizedRecords));
-
-			try {
-				window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, JSON.stringify(fallbackRecords));
-				return { ok: true, records: fallbackRecords, reason: "quota-exceeded" };
-			} catch (fallbackError) {
-				console.error("[boat-prediction-storage] compact save failed", fallbackError);
-				return { ok: false, records: fallbackRecords, reason: "quota-exceeded" };
-			}
-		}
-
-		console.error("[boat-prediction-storage] save failed", error);
-		return { ok: false, records: normalizedRecords, reason: "unknown" };
-	}
+	if (!canUseStorage()) return {ok:false,records,reason:"unknown"};
+	const normalizedRecords=reduceBoatPredictionRecords(sortBoatPredictionRecordsByRecency(Object.values(records)));
+	try {window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY,JSON.stringify(normalizedRecords));return {ok:true,records:normalizedRecords};}
+	catch(error){return {ok:false,records:loadBoatPredictionRecords(),reason:error instanceof DOMException&&error.name==="QuotaExceededError"?"quota-exceeded":"unknown"};}
 }
 
 export function findBoatPredictionRecord(params: {
@@ -325,26 +307,13 @@ export function findBoatPredictionRecord(params: {
 	return records[key] ?? records[buildBoatPredictionRaceKey({ ...params, raceId: undefined })];
 }
 
-export function upsertBoatPredictionRecord(record: BoatPredictionRecord): BoatPredictionRecordMap {
-	const records = loadBoatPredictionRecords();
-	const hydratedRecord = hydrateBoatPredictionRecord(record);
-	const nextRecords: BoatPredictionRecordMap = {
-		...records,
-		[hydratedRecord.raceKey]: {
-			...hydratedRecord,
-			tickets: hydratedRecord.tickets as BoatPredictionTicket[] | undefined,
-		},
-	};
-
-	return saveBoatPredictionRecords(nextRecords).records;
+export async function upsertBoatPredictionRecord(record: BoatPredictionRecord): Promise<SaveBoatPredictionRecordsResult> {
+	const records = readBoatIdbMap<BoatPredictionRecord>("predictions") ?? loadBoatPredictionRecords();
+	const next = {...records[record.raceKey],...hydrateBoatPredictionRecord(record)};
+	return saveBoatPredictionRecords({...records,[record.raceKey]:next});
 }
-
-export function deleteBoatPredictionRecord(raceKey: string): BoatPredictionRecordMap {
-	const records = loadBoatPredictionRecords();
-	const nextRecords: BoatPredictionRecordMap = { ...records };
-
-	delete nextRecords[raceKey];
-	saveBoatPredictionRecords(nextRecords);
-
-	return nextRecords;
+export async function deleteBoatPredictionRecord(raceKey:string):Promise<SaveBoatPredictionRecordsResult>{
+	const records=readBoatIdbMap<BoatPredictionRecord>("predictions")??loadBoatPredictionRecords();
+	delete records[raceKey];
+	return saveBoatPredictionRecords(records);
 }

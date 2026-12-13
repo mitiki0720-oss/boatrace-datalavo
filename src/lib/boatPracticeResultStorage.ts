@@ -1,3 +1,4 @@
+import { readBoatIdbMap, writeBoatIdbMaps, isBoatIdbActive } from "./boatIndexedDbEngine";
 import type { ParsedBoatBet, ParsedBoatBetSummary } from "./boatBetParser";
 import type { BoatPredictionTicket } from "./boatraceTypes";
 import type { BoatPracticeResultStatus, BoatResultLookupStatus } from "./boatResultSettlement";
@@ -54,8 +55,7 @@ export type BoatPracticeResultRecordMap = Record<string, BoatPracticeResultRecor
 
 const canUseStorage = () => typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 
-const PRACTICE_RESULT_MAX_RECORDS = 200;
-const PRACTICE_RESULT_WARNING_REASON = "quota-exceeded";
+const PRACTICE_RESULT_MAX_RECORDS = Number.MAX_SAFE_INTEGER;
 
 const isRecordLike = (value: unknown): value is BoatPracticeResultRecordMap => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -292,6 +292,8 @@ export function calculateBoatPracticeProfitLoss(params: {
 }
 
 export function loadBoatPracticeResultRecords(): BoatPracticeResultRecordMap {
+	const indexed=readBoatIdbMap<BoatPracticeResultRecord>("practice");
+	if(indexed)return indexed;
 	if (!canUseStorage()) {
 		return {};
 	}
@@ -309,38 +311,15 @@ export function loadBoatPracticeResultRecords(): BoatPracticeResultRecordMap {
 	}
 }
 
-export function saveBoatPracticeResultRecords(records: BoatPracticeResultRecordMap): SaveBoatPracticeResultRecordsResult {
-	if (!canUseStorage()) {
-		return { ok: true, records };
+export async function saveBoatPracticeResultRecords(records:BoatPracticeResultRecordMap):Promise<SaveBoatPracticeResultRecordsResult>{
+	if(isBoatIdbActive()){
+		const result=await writeBoatIdbMaps({practice:records});
+		return result.ok?{ok:true,records}:{ok:false,records:loadBoatPracticeResultRecords(),reason:result.reason};
 	}
-
-	const compactedRecords = compactBoatPracticeResultRecords(records);
-
-	try {
-		window.localStorage.setItem(BOAT_PRACTICE_RESULT_STORAGE_KEY, JSON.stringify(compactedRecords));
-		return { ok: true, records: compactedRecords, compacted: true };
-	} catch (error) {
-		if (error instanceof DOMException && error.name === "QuotaExceededError") {
-			console.warn("[practice-results] localStorage quota exceeded. Trying compact save.", error);
-			const fallbackRecords = compactBoatPracticeResultRecords(compactedRecords, 120);
-
-			try {
-				window.localStorage.setItem(BOAT_PRACTICE_RESULT_STORAGE_KEY, JSON.stringify(fallbackRecords));
-				return {
-					ok: true,
-					records: fallbackRecords,
-					reason: PRACTICE_RESULT_WARNING_REASON,
-					compacted: true,
-				};
-			} catch (secondError) {
-				console.error("[practice-results] compact save failed", secondError);
-				return { ok: false, records: fallbackRecords, reason: PRACTICE_RESULT_WARNING_REASON, compacted: true };
-			}
-		}
-
-		console.error("[practice-results] save failed", error);
-		return { ok: false, records: compactedRecords, reason: "unknown", compacted: true };
-	}
+	if(!canUseStorage())return {ok:false,records,reason:"unknown"};
+	const compactedRecords=compactBoatPracticeResultRecords(records);
+	try{window.localStorage.setItem(BOAT_PRACTICE_RESULT_STORAGE_KEY,JSON.stringify(compactedRecords));return {ok:true,records:compactedRecords,compacted:true};}
+	catch(error){return {ok:false,records:loadBoatPracticeResultRecords(),reason:error instanceof DOMException&&error.name==="QuotaExceededError"?"quota-exceeded":"unknown"};}
 }
 
 export function findBoatPracticeResultRecord(raceKey: string): BoatPracticeResultRecord | undefined {
@@ -348,28 +327,12 @@ export function findBoatPracticeResultRecord(raceKey: string): BoatPracticeResul
 	return records[raceKey] ?? Object.values(records).find((record) => record.raceKey === raceKey || record.id === raceKey);
 }
 
-export function upsertBoatPracticeResultRecord(record: BoatPracticeResultRecord): SaveBoatPracticeResultRecordsResult {
-	const records = loadBoatPracticeResultRecords();
-	const compactedRecord = compactBoatPracticeResultRecord(record);
-	const key = buildPracticeRecordKey(compactedRecord);
-	const nextRecords: BoatPracticeResultRecordMap = {
-		...records,
-		[key]: {
-			...compactedRecord,
-			raceKey: compactedRecord.raceKey || key,
-			id: compactedRecord.id || key,
-		},
-	};
-
-	return saveBoatPracticeResultRecords(nextRecords);
+export async function upsertBoatPracticeResultRecord(record:BoatPracticeResultRecord):Promise<SaveBoatPracticeResultRecordsResult>{
+	const records=loadBoatPracticeResultRecords();
+	const key=buildPracticeRecordKey(record);
+	const next=isBoatIdbActive()?record:compactBoatPracticeResultRecord(record);
+	return saveBoatPracticeResultRecords({...records,[key]:{...records[key],...next,raceKey:next.raceKey||key,id:next.id||key}});
 }
-
-export function deleteBoatPracticeResultRecord(raceKey: string): BoatPracticeResultRecordMap {
-	const records = loadBoatPracticeResultRecords();
-	const nextRecords: BoatPracticeResultRecordMap = { ...records };
-
-	delete nextRecords[raceKey];
-	saveBoatPracticeResultRecords(nextRecords);
-
-	return nextRecords;
+export async function deleteBoatPracticeResultRecord(raceKey:string):Promise<SaveBoatPracticeResultRecordsResult>{
+	const records=loadBoatPracticeResultRecords();delete records[raceKey];return saveBoatPracticeResultRecords(records);
 }

@@ -1,3 +1,4 @@
+import { isBoatIdbActive } from "./boatIndexedDbEngine";
 import {
 	loadBoatJohnsonPredictionRecords,
 	saveBoatJohnsonPredictionRecords,
@@ -41,7 +42,7 @@ export type PruneBoatOperationalLocalStorageResult = {
 };
 
 export type BoatOperationalStoragePruneOnceResult =
-	| ({ skipped: true; reason: "storage-unavailable" | "already-pruned" | "in-flight"; activeDate: string; previousDate: string })
+	| ({ skipped: true; reason: "storage-unavailable" | "already-pruned" | "in-flight" | "migration-hold"; activeDate: string; previousDate: string })
 	| ({ skipped: false; activeDate: string; previousDate: string; result: PruneBoatOperationalLocalStorageResult });
 
 let pruneInFlight: Promise<BoatOperationalStoragePruneOnceResult> | null = null;
@@ -86,13 +87,14 @@ export function pruneBoatRecordMapByOperationalDate<T extends { date?: string }>
 	};
 }
 
-export function pruneBoatOperationalLocalStorage(
+export async function pruneBoatOperationalLocalStorage(
 	params: PruneBoatOperationalLocalStorageParams = {},
-): PruneBoatOperationalLocalStorageResult {
+): Promise<PruneBoatOperationalLocalStorageResult> {
 	const activeDate = String(params.activeDate || getBoatOperationDate()).trim();
 	const previousDate = String(params.previousDate || (activeDate ? shiftBoatOperationDate(activeDate, -1) : "")).trim();
 	const keepDates = [activeDate].filter(Boolean);
 	const warnings: string[] = [];
+	if(isBoatIdbActive())return {activeDate,keepDates,prediction:{ok:false,records:loadBoatPredictionRecords()},practice:{ok:false,records:loadBoatPracticeResultRecords()},johnson:{ok:false,records:loadBoatJohnsonPredictionRecords()},removed:{prediction:0,practice:0,johnson:0},warnings:["S2 migration HOLD: no automatic deletion"]};
 	const archiveVerifiedDates = params.archiveVerifiedDates ?? [];
 	const predictionPrune = pruneBoatRecordMapByOperationalDate(loadBoatPredictionRecords(), {
 		activeDate,
@@ -122,9 +124,9 @@ export function pruneBoatOperationalLocalStorage(
 	const result = {
 		activeDate,
 		keepDates,
-		prediction: saveBoatPredictionRecords(predictionRecords),
-		practice: saveBoatPracticeResultRecords(practiceRecords),
-		johnson: saveBoatJohnsonPredictionRecords(johnsonRecords),
+		prediction: await saveBoatPredictionRecords(predictionRecords),
+		practice: await saveBoatPracticeResultRecords(practiceRecords),
+		johnson: await saveBoatJohnsonPredictionRecords(johnsonRecords),
 		removed: {
 			prediction: predictionPrune.removedCount,
 			practice: practicePrune.removedCount,
@@ -170,6 +172,7 @@ export function pruneBoatOperationalStorageOnce(params: {
 		return Promise.resolve({ skipped: true, reason: "storage-unavailable", activeDate, previousDate });
 	}
 
+	if (isBoatIdbActive()) return Promise.resolve({skipped:true,reason:"migration-hold",activeDate,previousDate});
 	if (!shouldRunBoatOperationalPrune(activeDate)) {
 		return Promise.resolve({ skipped: true, reason: "already-pruned", activeDate, previousDate });
 	}
@@ -178,8 +181,8 @@ export function pruneBoatOperationalStorageOnce(params: {
 		return Promise.resolve({ skipped: true, reason: "in-flight", activeDate, previousDate });
 	}
 
-	pruneInFlight = Promise.resolve().then(() => {
-		const result = pruneBoatOperationalLocalStorage({ activeDate, previousDate, archiveVerifiedDates: params.archiveVerifiedDates });
+	pruneInFlight = Promise.resolve().then(async () => {
+		const result = await pruneBoatOperationalLocalStorage({ activeDate, previousDate, archiveVerifiedDates: params.archiveVerifiedDates });
 		const ok = result.prediction.ok && result.practice.ok && result.johnson.ok;
 
 		if (ok) {

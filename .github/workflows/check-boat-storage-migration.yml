@@ -1,0 +1,33 @@
+name: Boat storage S3 isolated compatibility
+on:
+  push:
+    branches: [boat-storage-s1-migration, boat-storage-s2-engine, boat-storage-s3-compatibility]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Native Chromium IndexedDB migration and integrity tests
+        run: |
+          google-chrome --version
+          node scripts/checkBoatIndexedDbMigration.mjs
+          node scripts/checkBoatIndexedDbStorageIntegration.mjs
+      - name: Existing prediction and Review regressions
+        run: |
+          node scripts/checkBoatPredictionBetParser.mjs
+          TZ=UTC node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatReviewLiveResults.test.mjs
+          TZ=Asia/Tokyo node --test scripts/checkBoatReviewLiveResults.test.mjs
+          node scripts/checkBoatOperationalStoragePrune.mjs
+      - name: TypeScript and production build
+        run: npm run build
+
+      - name: Actual browser five-page storage and export smoke test
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs
