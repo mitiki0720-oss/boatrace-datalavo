@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { checkPublishedRevision, createRevision, jstDate } from './boatPagesDeploymentRevision.mjs';
+
+const sha = 'a'.repeat(40);
+const date = '2026-12-13';
+const marker = createRevision(sha, date);
+const check = (fetchImpl, options = {}) => checkPublishedRevision({ sha, date, event: 'workflow_run', fetchImpl, ...options });
+const reply = value => async () => ({ ok: true, json: async () => value });
+test('exact public revision on same JST date skips all expensive work', async () => {
+  const result = await check(async (url, options) => {
+    assert.equal(url.origin, 'https://mitiki0720-oss.github.io');
+    assert.equal(url.pathname, '/boatrace-datalavo/deployment-revision.json');
+    assert.equal(url.searchParams.get('revision'), sha);
+    assert.equal(options.cache, 'no-store');
+    assert.equal(options.redirect, 'error');
+    return { ok: true, json: async () => marker };
+  });
+  assert.deepEqual(result, { needed: false, reason: 'same-published-revision' });
+});
+test('new source revision always builds', async () => {
+  assert.equal((await check(reply({ ...marker, sourceSha: 'b'.repeat(40) }))).needed, true);
+});
+test('prior JST date never skips publication', async () => {
+  assert.equal((await check(reply({ ...marker, jstDate: '2026-12-12' }))).needed, true);
+});
+test('schema mismatch, malformed or missing metadata fail open', async () => {
+  for (const value of [null, {}, [], { ...marker, schema: 2 }, { ...marker, sourceSha: sha.slice(0, 7) }]) {
+    assert.equal((await check(reply(value))).needed, true);
+  }
+});
+test('404, HTTP failure, malformed response and network errors fail open', async () => {
+  for (const fetchImpl of [
+    async () => ({ ok: false, status: 404 }),
+    async () => ({ ok: false, status: 503 }),
+    async () => ({ ok: true, json: async () => { throw new SyntaxError('bad JSON'); } }),
+    async () => { throw new Error('network down'); },
+  ]) assert.equal((await check(fetchImpl)).needed, true);
+});
+test('manual dispatch always forces build without network request', async () => {
+  let called = false;
+  const result = await check(async () => { called = true; }, { event: 'workflow_dispatch' });
+  assert.equal(called, false);
+  assert.deepEqual(result, { needed: true, reason: 'manual-force' });
+});
+test('push also detects identical published revision', async () => {
+  assert.equal((await check(reply(marker), { event: 'push' })).needed, false);
+});
+test('JST midnight boundary is exact', () => {
+  assert.equal(jstDate(Date.parse('2026-12-13T14:59:59Z')), '2026-12-13');
+  assert.equal(jstDate(Date.parse('2026-12-13T15:00:00Z')), '2026-12-14');
+});
+test('invalid local source cannot become a valid publication marker', () => {
+  assert.throws(() => createRevision('abc', date));
+  assert.throws(() => createRevision(sha, 'not-a-date'));
+});
+test('workflow preserves current-JST and stale-source guards and gates expensive work', () => {
+  const workflow = readFileSync('.github/workflows/deploy-pages.yml', 'utf8').replace(/\r\n/g, '\n');
+  assert.match(workflow, /workflow_run:\n    branches: \[main\]/);
+  assert.match(workflow, /cancel-in-progress: false/);
+  assert.ok(workflow.indexOf('--phase inspect --target-date auto') < workflow.indexOf('boatPagesDeploymentRevision.mjs check'));
+  assert.ok(workflow.indexOf('boatPagesDeploymentRevision.mjs check') < workflow.indexOf('run: npm ci'));
+  const jobs = workflow.split('\n  deploy:\n');
+  const gated = jobs[0].match(/steps\.revision\.outputs\.needed == 'true'/g) ?? [];
+  assert.equal(gated.length, 10);
+  assert.match(jobs[1], /needs\.build\.outputs\.deployment_needed == 'true'/);
+  assert.match(jobs[1], /CURRENT_SHA.*!=.*BUILT_SHA/);
+  assert.match(jobs[1], /--phase inspect --target-date auto --remote-ref FETCH_HEAD/);
+  assert.ok(jobs[0].indexOf('run: npm run build') < jobs[0].indexOf('boatPagesDeploymentRevision.mjs write'));
+  assert.ok(jobs[0].indexOf('boatPagesDeploymentRevision.mjs write') < jobs[0].indexOf('uses: actions/upload-pages-artifact@v3'));
+});
