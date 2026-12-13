@@ -571,17 +571,23 @@ function formatWeather(result?: BoatRaceResult, race?: BoatRaceItem, venue?: Boa
 
 function formatFinishers(result?: BoatRaceResult): string {
 	const finishers = Array.isArray(result?.finishers) ? result.finishers : [];
-	if (finishers.length === 0) {
-		return Array.from({ length: 6 }, (_, index) => `${index + 1}着: 未取得`).join("\n");
-	}
-	return Array.from({ length: 6 }, (_, index) => {
+	const formatBoat = (finisher: (typeof finishers)[number]): string => {
+		const frame = String(finisher.frameNo ?? finisher.frame ?? finisher.boatNumber ?? finisher.lane ?? "-");
+		const name = readText(finisher.name) || readText(finisher.playerName) || readText(finisher.boatRacerName);
+		const time = finisher.raceTime ? ` ${finisher.raceTime}` : "";
+		return `${frame}${name ? ` ${name}` : ""}${time}`;
+	};
+	// Never infer a finishing rank from array position: accident rows and missing ranks are not normal finishes.
+	const ranked = Array.from({ length: 6 }, (_, index) => {
 		const rank = index + 1;
-		const finisher = finishers.find((item) => Number(item.rank) === rank) ?? finishers[index];
-		const frame = finisher ? String(finisher.frameNo ?? finisher.frame ?? finisher.boatNumber ?? finisher.lane ?? "-") : "-";
-		const name = finisher ? readText(finisher.name) || readText(finisher.playerName) || readText(finisher.boatRacerName) : "";
-		const time = finisher?.raceTime ? ` ${finisher.raceTime}` : "";
-		return `${rank}着: ${frame}${name ? ` ${name}` : ""}${time}`;
-	}).join("\n");
+		const matches = finishers.filter((item) => String(item.rank).trim() === String(rank));
+		return `${rank}着: ${matches.length ? matches.map(formatBoat).join(" / ") : "未取得"}`;
+	});
+	const exceptional = finishers.filter((item) => !/^[1-6]$/.test(String(item.rank ?? "").trim()));
+	if (exceptional.length) {
+		ranked.push(`着順区分: ${exceptional.map((item) => `${formatBoat(item)} (${readText(item.rank) || readText(item.decision) || "未取得"})`).join(" / ")}`);
+	}
+	return ranked.join("\n");
 }
 
 type ReviewExhibitionRow = {
