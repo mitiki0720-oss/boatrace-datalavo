@@ -20,7 +20,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: deploy-pages-main
+  # Failed upstream runs must not displace a pending successful publication.
+  group: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && format('deploy-pages-ignored-{0}', github.run_id) || 'deploy-pages-main' }}
   # Finish an active publication; queued runs check the latest main and skip duplicates.
   cancel-in-progress: false
 
