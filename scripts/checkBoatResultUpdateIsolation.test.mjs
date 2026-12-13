@@ -68,7 +68,7 @@ test("normal and midnight updates serialize access to the same JSON files", () =
 	for (const workflow of [normal, midnight]) {
 		assert.match(workflow, /concurrency:\s+group: boat-race-generated-data-main\s+cancel-in-progress: false\s+queue: max/);
 	}
-	assert.match(midnight, /5,20,35,50 8-14 \* \* \*/);
+	assert.match(midnight, /20,50 8-14 \* \* \*/);
 });
 
 test("results mode still requests official result sections and survives schedule hold without EX", async () => {

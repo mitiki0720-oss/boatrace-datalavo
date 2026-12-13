@@ -68,7 +68,7 @@ test("JST cutover skips a delayed schedule at 00:00 but resumes normal slots at 
 
 test("workflow passes schedule context and suppresses audit and commit on delayed skip", async () => {
 	const workflow = await readFile(path.join(repoRoot, ".github/workflows/update-boat-midnight-venues.yml"), "utf8");
-	assert.match(workflow, /cron: "5,20,35,50 8-14 \* \* \*"/);
+	assert.match(workflow, /cron: "20,50 8-14 \* \* \*"/);
 	assert.match(workflow, /BOAT_MIDNIGHT_SCHEDULED: \$\{\{ github\.event_name == 'schedule' \}\}/);
 	assert.match(workflow, /id: midnight_update/);
 	assert.equal((workflow.match(/steps\.midnight_update\.outputs\.status != 'SKIPPED_DELAYED'/g) ?? []).length, 2);
@@ -203,5 +203,46 @@ test("missing required audit is rejected instead of reported as success", async 
 				...process.env, BOAT_MIDNIGHT_AUDIT_PATH: x.auditPath, BOAT_MIDNIGHT_REQUIRE_AUDIT: "true",
 			},
 		}), /Command failed/);
+	} finally { await x.dispose(); }
+});
+
+test("midnight final backfill keeps both updaters and audits complete six-boat times", async () => {
+	const source = feed();
+	const race = source.venues[0].races[0];
+	race.result = { status: "confirmed" };
+	race.exhibitions = Array.from({ length: 6 }, (_, i) => ({ frameNo: i === 5 ? 5 : i + 1, exhibitionTime: "6.71" }));
+	const x = await fixture(source);
+	try {
+		const calls = [];
+		const result = await main({ ...x.options, now: lateEvening }, {
+			updateTodayRaceDetails: async (options) => {
+				calls.push(["details", options]);
+				race.exhibitions[5] = { frameNo: 6, exhibitionTime: "6.76" };
+				await writeFile(x.inputPath, JSON.stringify(source));
+			},
+			updateBoatVenueExtras: async (options) => { calls.push(["extras", options]); },
+		});
+		assert.equal(calls.length, 2);
+		assert.equal(calls[0][1].mode, "final");
+		assert.equal(calls[0][1].targetDate, "2026-11-20");
+		assert.equal(calls[1][1].targetVenues, "24");
+		assert.equal(result.coverage.before.exhibitionRaceCount, 1);
+		assert.equal(result.coverage.before.completeExhibitionTimeRaceCount, 0);
+		assert.equal(result.coverage.before.confirmedMissingExhibitionTimeRaceCount, 1);
+		assert.equal(result.coverage.after.completeExhibitionTimeRaceCount, 1);
+		assert.equal(result.coverage.after.confirmedMissingExhibitionTimeRaceCount, 0);
+	} finally { await x.dispose(); }
+});
+
+test("identical unchanged audit evidence is not rewritten", async () => {
+	const x = await fixture();
+	try {
+		const deps = { updateTodayRaceDetails: async () => {}, updateBoatVenueExtras: async () => {} };
+		await main({ ...x.options, now: evening }, deps);
+		const before = JSON.parse(await readFile(x.auditPath, "utf8"));
+		before.generatedAt = "preserved-first-audit";
+		await writeFile(x.auditPath, JSON.stringify(before));
+		await main({ ...x.options, now: lateEvening }, deps);
+		assert.deepEqual(JSON.parse(await readFile(x.auditPath, "utf8")), before);
 	} finally { await x.dispose(); }
 });
