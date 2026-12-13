@@ -37,9 +37,27 @@ function browserDriver(){
    ta.focus();ta.select();yes(doc().execCommand("insertText",false,txt),"native editor insertion");
    await wait(()=>ta.value===txt&&doc().body.innerText.includes(txt.split("\n").length+"行"),"React editor state");
    results.push("native input and React editor state");button(doc(),"保存").click();
-   await wait(()=>doc().body.innerText.includes("予想を保存しました"),"durable save");results.push("Prediction UI save");
+   await wait(()=>Array.from(doc().querySelectorAll(".boat-prediction-paste-status article")).some(e=>e.textContent.includes("保存済み")),"saved status");
+   const readRows=()=>new Promise((resolve,reject)=>{
+     const request=indexedDB.open("kurari-boatrace-storage-s2-test-v1",1);
+     request.onerror=()=>reject(request.error);
+     request.onupgradeneeded=()=>{request.transaction.abort();};
+     request.onsuccess=()=>{const db=request.result;const tx=db.transaction("records","readonly");const q=tx.objectStore("records").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close();tx.onabort=()=>{db.close();reject(tx.error)};};
+   });
+   const rows=await readRows();
+   const saved=rows.filter(x=>x.kind==="predictions"&&x.value.rawPredictionText===txt&&x.value.predictionText===txt);
+   yes(saved.length===1,"one durable IDB record with exact prediction and raw text");
+   results.push("Prediction UI save: exact committed IDB record");
+   
    const old=doc();win().location.reload();
-   await wait(()=>doc()!==old&&doc().querySelector(".boat-prediction-paste-textarea")?.value===txt,"reopen exact text");results.push("Prediction reload exact raw text");
+   await wait(()=>doc()!==old&&doc().querySelector(".boat-prediction-paste-textarea"),"reload editor");
+   const record=saved[0].value;
+   const venueButton=Array.from(doc().querySelectorAll("button")).find(b=>b.innerText.split("\n").some(t=>t.trim()===record.venueName));
+   if(venueButton)venueButton.click();
+   const raceButton=await wait(()=>Array.from(doc().querySelectorAll("button")).find(b=>b.innerText.split("\n").some(t=>t.trim()===record.raceNo+"R")),"saved race button");
+   raceButton.click();
+   await wait(()=>doc().querySelector(".boat-prediction-paste-textarea")?.value===txt,"reopen exact text");
+   yes((await readRows()).some(x=>x.kind==="predictions"&&x.key===saved[0].key&&x.value.rawPredictionText===txt),"exact persisted raw after reload");results.push("Prediction reload exact raw text");
    await route("#review-page","main","今日の結果整理");
    const card=await wait(()=>Array.from(doc().querySelectorAll(".boat-review-copy-card")).find(x=>x.textContent.includes("RESULT COPY")&&button(x,"コピー")),"Review result export");
    win().__s3copy="";button(card,"コピー").click();const summary=await wait(()=>win().__s3copy,"Review result copy");yes(summary.includes("【全着順】"),"result rank section");
@@ -76,15 +94,16 @@ function browserS4Driver(){
   button("2. 原本バックアップをダウンロード").click();
   const backup=await wait(()=>win().__s3downloads[0],"backup blob");
   yes(JSON.stringify(JSON.parse(backup).raw)===JSON.stringify(raw),"backup exact raw strings");
+  await wait(()=>!doc().querySelector('input[type="checkbox"]').disabled,"backup confirmation enabled");
   doc().querySelector('input[type="checkbox"]').click();
-  button("3. コピーと完全一致検証").click();
+  await wait(()=>!button("3. コピーと完全一致検証").disabled,"copy enabled");button("3. コピーと完全一致検証").click();
   await wait(()=>status().includes("VERIFIED_COPY_NOT_ACTIVE"),"stage verification");
   const report=JSON.parse(doc().querySelector("textarea").value);
   yes(report.expectedRecords===4&&report.verifiedRecords===4&&report.active===false&&report.legacyUnchanged,"complete match report");
   yes(!JSON.stringify(report).includes("S4原文"),"no raw prediction text in report");
   yes(verifyRaw()&&localStorage.getItem("unrelated-s4")==="sentinel","source unchanged");
   results.push("backup exact; four records verified; not active");
-  button("既存コピーを再検証").click();await wait(()=>status().includes("VERIFIED_COPY_NOT_ACTIVE")&&doc().querySelector("textarea"),"repeat verification");
+  await wait(()=>!button("既存コピーを再検証").disabled,"reverify enabled");button("既存コピーを再検証").click();await wait(()=>!button("既存コピーを再検証").disabled&&status().includes("VERIFIED_COPY_NOT_ACTIVE")&&doc().querySelector("textarea"),"repeat verification");
   localStorage.setItem(K.predictions,"{}");
   button("3. コピーと完全一致検証").click();
   await wait(()=>status().startsWith("HOLD"),"changed source HOLD");
