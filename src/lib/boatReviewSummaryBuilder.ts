@@ -595,6 +595,15 @@ type ReviewExhibitionRow = {
 	course: string;
 };
 
+// Only a valid positive time may take precedence over a later source.
+function readReviewExhibitionTime(record: ReviewRecord): string {
+	for (const key of ["exhibitionTime", "displayTime", "tenjiTime", "exhibition", "展示", "展示タイム"]) {
+		const value = readFirstText(record, [key]).normalize("NFKC").replace(/\s*秒$/u, "").trim();
+		if (/^\d+(?:\.\d+)?$/.test(value) && Number(value) > 0) return value;
+	}
+	return "";
+}
+
 function mergeReviewExhibitionRows(
 	rowsByFrame: Map<number, ReviewExhibitionRow>,
 	rows: unknown,
@@ -615,7 +624,7 @@ function mergeReviewExhibitionRows(
 		rowsByFrame.set(frameNo, {
 			frameNo,
 			playerName: current.playerName || readFirstText(record, ["playerName", "racerName", "name", "boatRacerName"]),
-			exhibitionTime: current.exhibitionTime || readFirstText(record, ["exhibitionTime", "displayTime", "tenjiTime", "exhibition", "展示", "展示タイム"]),
+			exhibitionTime: current.exhibitionTime || readReviewExhibitionTime(record),
 			oneLapTime: current.oneLapTime || readFirstText(record, ["oneLapTime", "lapTime", "roundTime", "oneLap", "lap", "一周"]),
 			turnTime: current.turnTime || readFirstText(record, ["turnTime", "turningTime", "turn", "mawariashi", "回り足"]),
 			straightTime: current.straightTime || readFirstText(record, ["straightTime", "straight", "chokuren", "直線"]),
