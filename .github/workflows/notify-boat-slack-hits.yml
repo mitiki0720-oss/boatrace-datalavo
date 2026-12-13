@@ -19,6 +19,11 @@ on:
       - public/data/boatrace/today-race-details.generated.json
       - scripts/notifyBoatSlackHits.mjs
 
+concurrency:
+  group: boat-race-generated-data-main
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   notify:
     concurrency:

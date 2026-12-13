@@ -3,7 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { hasOfficialResultIdentity } from "./boatExhibitionSnapshotPreservation.mjs";
+import { hasOfficialResultIdentity, hasExplicitOfficialResultInvalidation } from "./boatExhibitionSnapshotPreservation.mjs";
 
 export const PUBLIC_FEEDS = ["today.generated.json", "today-race-details.generated.json", "venue-extras.generated.json"];
 const confirmed = (x) => ["confirmed", "finished"].includes(x?.status);
@@ -44,13 +44,49 @@ function raceMap(feed, targetDate) {
 	}
 	return races;
 }
-const facts = (x) => Object.fromEntries(["status", "finishOrder", "finishers", "startInfo", "startInfos", "payout3tan", "payout2tan", "payouts", "payoutsFull", "refunds", "refundText", "notes", "remarks", "kimarite"].map(k => [k, x?.[k] ?? null]));
+const resultFields = ["finishOrder", "finishers", "startInfo", "startInfos", "payout3tan", "payout2tan", "payout3fuku", "payout2fuku", "payoutWide", "payoutWin", "payoutPlace", "payouts", "payoutsFull", "refunds", "refundText", "kimarite", "winningMethod", "winningMove"];
+const facts = x => Object.fromEntries(["status", ...resultFields, "notes", "remarks"].map(k => [k, x?.[k] ?? null]));
+const known = v => v !== null && v !== undefined && !/^(?:|[-－—ー]+|未取得|未公開|確認中|未設定|不明|N\/A)$/iu.test(String(v).trim());
+const hasData = v => Array.isArray(v) ? v.length > 0 : v && typeof v === "object" ? Object.values(v).some(hasData) : known(v);
+function lostData(before, after) {
+	if (!hasData(before)) return false;
+	if (!hasData(after)) return true;
+	if (Array.isArray(before)) return !Array.isArray(after) || after.filter(hasData).length < before.filter(hasData).length;
+	if (before && typeof before === "object") return Object.keys(before).some(k => lostData(before[k], after?.[k]));
+	return false;
+}
+function exhibitionFacts(race) {
+	const result = new Map();
+	const official = race?.officialBeforeInfo;
+	const sources = [race?.exhibitions, race?.startExhibition, official?.exhibitionRows, official?.beforeInfo, official?.startExhibition, race?.beforeInfo, race?.originalExhibition];
+	for (const rows of sources) {
+		for (const row of Array.isArray(rows) ? rows : []) {
+			const n = Number(row?.frameNo ?? row?.frame ?? row?.lane ?? row?.boatNumber ?? row?.boatNo ?? row?.teiban ?? row?.waku);
+			if (!Number.isInteger(n) || n < 1 || n > 6) continue;
+			const time = String(row.exhibitionTime ?? row.displayTime ?? row.tenjiTime ?? row["展示タイム"] ?? "").normalize("NFKC").replace(/\s*秒$/u, "").trim();
+			const st = String(row.startTiming ?? row.stDisplay ?? row.st ?? "").normalize("NFKC").trim().toUpperCase();
+			const course = String(row.course ?? row.entryCourse ?? row.approachCourse ?? "").normalize("NFKC").trim();
+			// Preserve coverage, not an old value: legitimate new observations may correct values.
+			if (/^\d+(?:\.\d+)?$/.test(time) && Number(time) > 0) result.set(n + "/time", true);
+			if (/^[FL]?(?:0)?\.\d{2}$/.test(st)) result.set(n + "/ST", true);
+			if (/^[1-6]$/.test(course)) result.set(n + "/course", true);
+		}
+	}
+	return result;
+}
+function checkExhibitionCoverage(current, previous, label) {
+	const next = exhibitionFacts(current);
+	for (const key of exhibitionFacts(previous).keys()) if (!next.has(key)) throw new Error(label + ": exhibition regression boat " + key);
+}
+
 function checkObservationClocks(next, previous, label) {
 	for (const key of ["fetchedAt", "observedAt", "updatedAt"]) {
 		if (stamp(next?.[key]) !== null && stamp(previous?.[key]) !== null && stamp(next[key]) < stamp(previous[key])) throw new Error(label + ": observation regression " + key);
 	}
 }
 export function validatePublicFeeds(feeds, baseline, targetDate, now) {
+	const nextDetails = raceMap(feeds[PUBLIC_FEEDS[1]], targetDate);
+	const oldDetails = baseline?.[PUBLIC_FEEDS[1]]?.date === targetDate ? raceMap(baseline[PUBLIC_FEEDS[1]], targetDate) : new Map();
 	for (const name of PUBLIC_FEEDS) {
 		const feed = feeds[name];
 		if (!feed || feed.date !== targetDate) throw new Error(name + ": date mismatch or missing feed");
@@ -67,18 +103,25 @@ export function validatePublicFeeds(feeds, baseline, targetDate, now) {
 		for (const [key, previous] of raceMap(old, targetDate)) {
 			const current = next.get(key);
 			if (!current) throw new Error(name + ": lost race " + key);
-			for (const section of ["odds", "beforeInfo", "officialBeforeInfo", "weatherActual"]) checkObservationClocks(current.race[section], previous.race[section], name + ": " + key + "/" + section);
+			for (const section of ["odds", "oddsPreview", "beforeInfo", "officialBeforeInfo", "exhibitionCoverage", "weatherActual"]) checkObservationClocks(current.race[section], previous.race[section], name + ": " + key + "/" + section);
+			const officialRace = nextDetails.get(key)?.race;
+			const invalidated = Boolean(officialRace && hasExplicitOfficialResultInvalidation(officialRace, targetDate, current.code, oldDetails.get(key)?.race.result));
+			if (!invalidated) checkExhibitionCoverage(current.race, previous.race, name + ": " + key);
 			const a = previous.race.result, b = current.race.result;
 			if (stamp(b?.fetchedAt) !== null && stamp(b.fetchedAt) > now.getTime()) throw new Error(name + ": future observation " + key);
 			if (!a) continue;
 			if (stamp(a.fetchedAt) !== null && (stamp(b?.fetchedAt) === null || stamp(b.fetchedAt) < stamp(a.fetchedAt))) throw new Error(name + ": observation regression " + key);
-			if (confirmed(a) && (!b || b.status === "pending")) throw new Error(name + ": confirmed regression " + key);
+			if (confirmed(a) && !invalidated) {
+				if (!confirmed(b)) throw new Error(name + ": confirmed regression " + key);
+				for (const field of resultFields) if (lostData(a[field], b?.[field])) throw new Error(name + ": confirmed field loss " + key + "/" + field);
+			}
 			if (confirmed(a) && !isDeepStrictEqual(facts(a), facts(b)) &&
 				!hasOfficialResultIdentity(current.race, targetDate, current.code, a)) throw new Error(name + ": unverified changed confirmed result " + key);
 		}
 	}
 	const a = raceMap(feeds[PUBLIC_FEEDS[0]], targetDate), b = raceMap(feeds[PUBLIC_FEEDS[1]], targetDate);
 	if (a.size !== b.size || [...a].some(([key, row]) => !isDeepStrictEqual(row.race.result, b.get(key)?.race.result))) throw new Error("Today/detail results differ");
+	if ([...a].some(([key, row]) => !isDeepStrictEqual(row.race.exhibitions ?? [], b.get(key)?.race.exhibitions ?? []) || !isDeepStrictEqual(row.race.startExhibition ?? [], b.get(key)?.race.startExhibition ?? []))) throw new Error("Today/detail exhibition snapshots differ");
 	const schedule = feeds["upcoming-schedule.generated.json"];
 	if (schedule && !isDeepStrictEqual(schedule, baseline?.["upcoming-schedule.generated.json"])) {
 		if (schedule.range?.startDate !== targetDate || stamp(schedule.generatedAt) === null || jstToday(new Date(schedule.generatedAt)) !== targetDate || stamp(schedule.generatedAt) > now.getTime()) throw new Error("Changed upcoming schedule does not belong to the publication day");

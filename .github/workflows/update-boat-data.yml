@@ -357,6 +357,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No generated data changes."
           else
+            EX_BASE_SHA="$(git rev-parse HEAD)"
             git commit -m "Update boat race EX generated data"
 
             echo "=== git status after commit ==="
@@ -369,7 +370,11 @@ jobs:
             fi
 
             for i in 1 2 3; do
-              git pull --rebase origin main
+              git fetch origin main
+              if [[ "$(git rev-parse FETCH_HEAD)" != "$EX_BASE_SHA" ]]; then
+                echo "::error::EX base changed; regenerate instead of rebasing stale derived data"
+                exit 1
+              fi
               echo "--- git push start ---"
               if git push origin HEAD:main; then
                 echo "--- git push done ---"
