@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { SiteHeader } from "./components/layout/SiteHeader";
 import { useBoatOperationalStorageRollover } from "./hooks/useBoatOperationalStorageRollover";
 import { boatTheme } from "./lib/theme";
-import { BoatExPage } from "./pages/BoatExPage";
-import { BoatMonthlyReviewPage } from "./pages/BoatMonthlyReviewPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { MobilePage } from "./pages/MobilePage";
 import { PredictionPage } from "./pages/PredictionPage";
@@ -17,18 +15,12 @@ const pageMap = {
   "#races-page": RacesPage,
   "#prediction-page": PredictionPage,
   "#review-page": ReviewPage,
-  "#boat-ex-page": BoatExPage,
-  "#monthly-review-page": BoatMonthlyReviewPage,
   "#mobile-page": MobilePage,
 } as const;
 
 type PageHash = keyof typeof pageMap;
 
 function normalizeHash(hash: string): PageHash {
-  if (hash === "#venue-features-page") {
-    return "#boat-ex-page";
-  }
-
   if (hash in pageMap) {
     return hash as PageHash;
   }

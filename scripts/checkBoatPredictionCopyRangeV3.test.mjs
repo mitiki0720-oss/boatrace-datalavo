@@ -43,7 +43,7 @@ const pageSource = read("src/pages/PredictionPage.tsx");
 const marker = "【競艇予想依頼｜COPY RANGE｜ルール v3.0】";
 const ranges = [
 	{ key: "1r6r", label: "1R〜6R", variable: "bulkGptMaterialSummary1R6RWithTimeLabels", numbers: [1, 2, 3, 4, 5, 6] },
-	{ key: "7r12r", label: "7R〜12R", variable: "bulkGptMaterialSummary7R12RWithEx", numbers: [7, 8, 9, 10, 11, 12] },
+	{ key: "7r12r", label: "7R〜12R", variable: "bulkGptMaterialSummary7R12RWithTimeLabels", numbers: [7, 8, 9, 10, 11, 12] },
 ];
 const venues = ["桐生", "戸田", "江戸川", "平和島", "多摩川", "浜名湖", "蒲郡", "常滑", "津", "三国", "びわこ", "住之江", "尼崎", "鳴門", "丸亀", "児島", "宮島", "徳山", "下関", "若松", "芦屋", "福岡", "唐津", "大村"];
 function expressionOf(source, name) {
@@ -89,7 +89,7 @@ function fixtureVenue(name, code, date) {
 export function renderRange({ venue, date, key, selectedRaceNo = 1, exContext = null, feed, venueExtra, monthlyMaterial }, source = pageSource) {
 	const spec = ranges.find((r) => r.key === key);
 	const scope = {
-		...copy, ...range, ...material, ...ex, ...support,
+		...ex, ...copy, ...range, ...material, ...support,
 		selectedVenue: venue, selectedVenueRaces: venue?.races ?? [],
 		selectedRace: venue?.races.find((r) => Number(r.raceNo) === selectedRaceNo),
 		activePredictionDate: date, selectedVenueExtra: venueExtra,
@@ -106,7 +106,7 @@ export function renderRange({ venue, date, key, selectedRaceNo = 1, exContext = 
 	const presets = executeExpression(source, "bulkGptMaterialRangePresets", {
 		selectedVenue: venue,
 		bulkGptMaterialSummary1R6RWithTimeLabels: key === "1r6r" ? summary : { materialText: "unused" },
-		bulkGptMaterialSummary7R12RWithEx: key === "7r12r" ? summary : { materialText: "unused" },
+		bulkGptMaterialSummary7R12RWithTimeLabels: key === "7r12r" ? summary : { materialText: "unused" },
 	});
 	return { summary, preset: presets.find((p) => p.key === key), spec };
 }
@@ -143,12 +143,13 @@ for (const [index, name] of venues.entries()) {
 			const opposite = await captureRange({ venue, date, key: spec.key, selectedRaceNo: spec.key === "1r6r" ? 1 : 12 });
 			assert.equal(output.text, opposite.text);
 			assert.ok(output.text.includes("現行DBの代替にしない"));
+			for (const label of ["【EX参照情報】", "【EX会場共有情報", "【KURARI BOAT EX", "Monthly 過去参考", "MY ANALYSIS LOG /", "Venue Selector全文"]) assert.ok(!output.text.includes(label), label);
 			assert.ok(output.text.includes("未取得"));
 		});
 	}
 }
 for (const spec of ranges) {
-	test(spec.label + ": existing missing-R display and copy rejection stay explicit", async () => {
+	test(spec.label + ": missing-R display and explicit placeholder copy", async () => {
 		const date = "2032-02-29", venue = fixtureVenue("三国", "10", date);
 		const missing = spec.numbers[2];
 		venue.races = venue.races.filter((r) => r.raceNo !== missing);
@@ -159,8 +160,8 @@ for (const spec of ranges) {
 		assert.ok(result.summary.materialText.includes("ステータス: Rデータ取得待ち"));
 		assert.ok(result.summary.materialText.includes("別Rへの置換やfake補完はしません"));
 		let wrote = false;
-		await assert.rejects(clipboard.copyBoatPredictionRangePreset(result.preset, async () => { wrote = true; }));
-		assert.equal(wrote, false);
+		await clipboard.copyBoatPredictionRangePreset(result.preset, async () => { wrote = true; });
+		assert.equal(wrote, true);
 	});
 }
 test("real race material is retained byte-for-byte after the prefix", async () => {
@@ -172,7 +173,7 @@ test("real race material is retained byte-for-byte after the prefix", async () =
 		}), copy.getBoatPredictionRaceTimeLabel(copy.getBoatPredictionVenueTimeKind(venue, venue.races), race));
 		assert.ok(out.text.includes(original));
 	}
-	for (const token of ["41.25", "32.15", "6.71", "0.12", "-0.5", "12.3", "source", "Monthly 過去参考"]) {
+	for (const token of ["41.25", "32.15", "6.71", "0.12", "-0.5", "12.3", "source"]) {
 		assert.ok(out.text.includes(token), "Missing existing material " + token);
 	}
 });

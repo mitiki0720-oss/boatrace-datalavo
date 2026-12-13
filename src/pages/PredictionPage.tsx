@@ -24,10 +24,8 @@ import {
 } from "../lib/boatBetParser";
 import {
 	buildBoatPredictionMaterial,
-	buildBoatPredictionVenueContextMaterial,
 	getBoatPredictionExhibitionCardLabel,
 	getBoatPredictionExhibitionAvailability,
-	resolveBoatPredictionWeatherReference,
 } from "../lib/boatPredictionMaterial";
 import {
 	BOAT_PREDICTION_EARLY_RACE_NUMBERS,
@@ -36,27 +34,10 @@ import {
 	buildBoatPredictionRangeMaterial,
 } from "../lib/boatPredictionRangeMaterial";
 import { buildBoatPreRacePredictionSupportBlock } from "../lib/boatPreRacePredictionSupport";
-import { loadBoatMonthlyReviewData } from "../lib/boatMonthlyReview";
-import {
-	buildBoatPredictionMonthlyReviewSnapshot,
-	buildBoatPredictionMonthlyReviewContext,
-	preserveBoatPredictionMonthlyReviewSnapshot,
-	resolveBoatPredictionMonthlyReferenceMonth,
-	type BoatPredictionMonthlyLoadState,
-} from "../lib/boatPredictionMonthlyReviewContext";
-import type { BoatMonthlyReviewData } from "../types/boatMonthlyReview";
-import {
-	buildBoatPredictionGptCopyHeader,
-	buildBoatPredictionGptCopyRaceContext,
-	buildBoatPredictionGptCopyVenueContext,
-	getBoatPredictionGptCopyExReference,
-	loadBoatPredictionGptCopyExContext,
-	type BoatPredictionGptCopyExContext,
-	type BoatPredictionGptCopyExReferenceLevel,
-} from "../lib/boatPredictionGptCopyExContext";
 import {
 	applyBoatPredictionGptCopyTimeLabel,
 	buildBoatPredictionGptCopyRangeInstruction,
+	buildBoatPredictionGptCopyHeader,
 	buildBoatPredictionGptOutputFormatContract,
 	getBoatPredictionRaceTimeLabel,
 	getBoatPredictionRangeTimeKind,
@@ -77,16 +58,7 @@ import {
 	loadBoatVenueExtrasFeed,
 	type BoatVenueExtrasFeed,
 	type BoatVenueExtraRace,
-	type BoatVenueExtraVenue,
 } from "../lib/boatVenueExtrasFeed";
-import {
-	loadBoatVenueFeatureIndex,
-	loadBoatVenueFeatureNote,
-	loadBoatVenueUserInsights,
-	type BoatVenueFeatureIndex,
-	type BoatVenueFeatureNote,
-	type BoatVenueUserInsight,
-} from "../lib/boatVenueFeatures";
 import type { BoatPracticeResultRecord } from "../lib/boatPracticeResultStorage";
 import { withBasePath } from "../lib/assetPath";
 import { pruneBoatLocalRecordsByDate } from "../lib/boatLocalStorageMaintenance";
@@ -201,13 +173,6 @@ const johnsonSummaryStyle = {
 	color: "#345166",
 };
 
-const johnsonSummaryChipStyle = {
-	padding: "6px 10px",
-	borderRadius: "999px",
-	background: "rgba(240, 248, 253, 0.96)",
-	border: "1px solid rgba(93, 199, 232, 0.18)",
-};
-
 const MAX_AUTO_SETTLE_PER_RUN = 288;
 const AUTO_SETTLE_STORAGE_LIMIT_KB = 4500;
 const LOCAL_STORAGE_WARNING_KB = 4000;
@@ -220,40 +185,6 @@ const PREDICTION_SELECTION_STORAGE_KEY = "kurari-boat-data-labo-prediction-selec
 type BoatPredictionTodayFeed = typeof sampleBoatTodayFeed;
 type BoatPredictionVenue = BoatPredictionTodayFeed["venues"][number];
 type BoatPredictionRace = BoatPredictionVenue["races"][number];
-
-const buildPredictionMonthlyReviewMaterial = (params: {
-	monthlyData: BoatMonthlyReviewData | null;
-	loadState: BoatPredictionMonthlyLoadState;
-	predictionDate: string;
-	venue: BoatPredictionVenue;
-	venueExtra: BoatVenueExtraVenue | null;
-	race?: BoatPredictionRace;
-}): string => {
-	const raceExtra = findSelectedRaceExtra(params.venueExtra, params.race);
-	const exhibition = params.race
-		? getBoatPredictionExhibitionAvailability({ race: params.race, raceExtra })
-		: null;
-
-	return buildBoatPredictionMonthlyReviewContext({
-		monthlyData: params.monthlyData,
-		loadState: params.loadState,
-		predictionDate: params.predictionDate,
-		venueName: params.venue.venueName,
-		windSpeed: params.race
-			? resolveBoatPredictionWeatherReference({
-				race: params.race,
-				venue: params.venue,
-				venueExtra: params.venueExtra,
-				raceExtra,
-			}).windSpeed
-			: null,
-		predictionMode: exhibition?.status === "missing"
-			? "pre-race"
-			: exhibition?.status === "partial"
-				? "exhibition-partial"
-				: exhibition?.status === "complete" ? "exhibition-complete" : null,
-	});
-};
 
 type PredictionRaceExhibitionStatus = {
 	level: "ready" | "partial" | "waiting";
@@ -844,9 +775,6 @@ export function PredictionPage() {
 	const [refreshMessage, setRefreshMessage] = useState("");
 	const [selectedVenueId, setSelectedVenueId] = useState<string>("");
 	const [selectedRaceId, setSelectedRaceId] = useState<string>("");
-	const [venueFeatureIndex, setVenueFeatureIndex] = useState<BoatVenueFeatureIndex | null>(null);
-	const [selectedVenueFeatureNote, setSelectedVenueFeatureNote] = useState<BoatVenueFeatureNote | null>(null);
-	const [venueFeatureInsights, setVenueFeatureInsights] = useState<BoatVenueUserInsight[]>([]);
 	const [predictionText, setPredictionText] = useState<string>("");
 	const [predictionTickets, setPredictionTickets] = useState<BoatPredictionTicket[]>([]);
 	const [parsedBetSummary, setParsedBetSummary] = useState<ParsedBoatBetSummary>(emptyBoatBetSummary());
@@ -871,9 +799,6 @@ export function PredictionPage() {
 	const [isResultAutoApplied, setIsResultAutoApplied] = useState(false);
 	const [predictionRecordsVersion, setPredictionRecordsVersion] = useState(0);
 	const [bulkGptMaterialRangeKey, setBulkGptMaterialRangeKey] = useState<"1r6r" | "7r12r">("1r6r");
-	const [gptCopyExContext, setGptCopyExContext] = useState<BoatPredictionGptCopyExContext | null>(null);
-	const [monthlyReviewData, setMonthlyReviewData] = useState<BoatMonthlyReviewData | null>(null);
-	const [monthlyReviewLoadState, setMonthlyReviewLoadState] = useState<BoatPredictionMonthlyLoadState>("loading");
 	const [autoSettleState, setAutoSettleState] = useState({
 		enabled: true,
 		autoSettledCount: 0,
@@ -903,39 +828,6 @@ export function PredictionPage() {
 	const initialVenue = venues[0];
 	const selectedVenue = venues.find((venue) => venue.id === selectedVenueId) ?? initialVenue;
 	const activePredictionDate = currentJstDate;
-	useEffect(() => {
-		let active = true;
-
-		void loadBoatPredictionGptCopyExContext(activePredictionDate).then((context) => {
-			if (active) {
-				setGptCopyExContext(context);
-			}
-		});
-
-		return () => {
-			active = false;
-		};
-	}, [activePredictionDate]);
-	useEffect(() => {
-		let active = true;
-		setMonthlyReviewLoadState("loading");
-
-		void loadBoatMonthlyReviewData()
-			.then((data) => {
-				if (!active) return;
-				setMonthlyReviewData(data);
-				setMonthlyReviewLoadState("ready");
-			})
-			.catch(() => {
-				if (!active) return;
-				setMonthlyReviewData(null);
-				setMonthlyReviewLoadState("unavailable");
-			});
-
-		return () => {
-			active = false;
-		};
-	}, []);
 	const johnsonCoverageSummary = useMemo(() => {
 		const savedPredictionRecords = Object.values(loadBoatPredictionRecords())
 			.filter((record) => record.date === activePredictionDate && Boolean(record.predictionText?.trim()));
@@ -966,35 +858,6 @@ const selectedRaceExtra = useMemo(
 	() => findSelectedRaceExtra(selectedVenueExtra, selectedRace),
 	[selectedVenueExtra, selectedRace],
 );
-
-const monthlyReference = useMemo(() => {
-	if (!monthlyReviewData || monthlyReviewLoadState !== "ready") return null;
-	try {
-		return resolveBoatPredictionMonthlyReferenceMonth({
-			predictionDate: activePredictionDate,
-			monthlyData: monthlyReviewData,
-		});
-	} catch {
-		return null;
-	}
-}, [activePredictionDate, monthlyReviewData, monthlyReviewLoadState]);
-
-const monthlyReferenceStatusText = monthlyReviewLoadState === "loading"
-	? "読込中"
-	: monthlyReference?.referenceMonth
-		? `Reference ${monthlyReference.referenceMonth} COMPLETE`
-		: "Reference 未取得";
-
-const monthlyLatestStatusText = monthlyReference?.latestAvailableMonth
-	? `Latest ${monthlyReference.latestAvailableMonth} ${monthlyReference.latestAvailableStatus ?? ""}`.trim()
-	: monthlyReviewLoadState === "unavailable" ? "Latest 未取得" : "";
-
-const monthlyReviewSnapshot = useMemo(() => buildBoatPredictionMonthlyReviewSnapshot({
-	monthlyData: monthlyReviewData,
-	loadState: monthlyReviewLoadState,
-	predictionDate: activePredictionDate,
-	venueName: selectedVenue?.venueName ?? "",
-}), [activePredictionDate, monthlyReviewData, monthlyReviewLoadState, selectedVenue?.venueName]);
 
 const raceExhibitionStatusMap = useMemo<Record<string, PredictionRaceExhibitionStatus>>(() => {
 	const extraRaces = toArray<Record<string, unknown>>(
@@ -1366,168 +1229,7 @@ const buildPracticeFallbackRaceKey = (params: {
 		};
 	};
 
-	const materialText = selectedVenue && selectedRace
-		? [
-			buildPredictionMonthlyReviewMaterial({
-				monthlyData: monthlyReviewData,
-				loadState: monthlyReviewLoadState,
-				predictionDate: activePredictionDate,
-				venue: selectedVenue,
-				venueExtra: selectedVenueExtra,
-				race: selectedRace,
-			}),
-			"",
-			buildBoatPreRacePredictionSupportBlock({ race: selectedRace, raceExtra: selectedRaceExtra, venueExtra: selectedVenueExtra }),
-			"【通常素材】",
-			buildBoatPredictionMaterial({
-				venue: selectedVenue,
-				race: selectedRace,
-				venueExtra: selectedVenueExtra,
-				raceExtra: selectedRaceExtra,
-				venueFeatureNote: selectedVenueFeatureNote,
-				venueFeatureInsights,
-			}),
-		].join("\n")
-		: "レース情報が選択されていません。";
 	const raceLabel = `${selectedVenue?.venueName ?? "-"} ${selectedRace ? `${selectedRace.raceNo}R` : "-"}`;
-	const bulkGptMaterialSummary1R6R = useMemo(() => {
-		const expectedRaceNumbers = [1, 2, 3, 4, 5, 6];
-		const raceRangeLabel = "1R〜6R";
-
-		if (!selectedVenue) {
-			const materialText = [
-				"GPT貼り付け用素材 1R〜6Rまとめ",
-				`対象日: ${activePredictionDate}`,
-				"対象会場: -",
-				`対象レース範囲: ${raceRangeLabel}`,
-				"",
-				"選択中会場がありません。",
-			].join("\n");
-
-			return {
-				materialText,
-				raceRangeLabel,
-				generatedRaceCount: 0,
-				expectedRaceCount: expectedRaceNumbers.length,
-				readyRaceCount: 0,
-				partialRaceCount: 0,
-				waitingRaceCount: expectedRaceNumbers.length,
-				missingRaceLabels: expectedRaceNumbers.map((raceNo) => `${raceNo}R`),
-			};
-		}
-
-		const racesByRaceNo = new Map<number, BoatPredictionRace>();
-		selectedVenueRaces.forEach((race) => {
-			const raceNo = normalizeBoatRaceNo(race.raceNo);
-			if (raceNo !== null && expectedRaceNumbers.includes(raceNo)) {
-				racesByRaceNo.set(raceNo, race);
-			}
-		});
-
-		const statusCounts = {
-			ready: 0,
-			partial: 0,
-			waiting: 0,
-		};
-		const missingRaceLabels: string[] = [];
-		const venueContextMaterial = buildBoatPredictionVenueContextMaterial({
-			venue: selectedVenue,
-			venueFeatureNote: selectedVenueFeatureNote,
-			venueFeatureInsights,
-		});
-		const sections = expectedRaceNumbers.map((raceNo) => {
-			const race = racesByRaceNo.get(raceNo);
-			const sectionHeader = [
-				"============================================================",
-				`【${activePredictionDate} / ${selectedVenue.venueName} ${raceNo}R】`,
-			];
-
-			if (!race) {
-				missingRaceLabels.push(`${raceNo}R`);
-				return [
-					...sectionHeader,
-					"ステータス: 未取得",
-					"注記: このレースは選択中会場の取得済みデータに存在しません。fake補完はしません。",
-				].join("\n");
-			}
-
-			const raceExtra = findSelectedRaceExtra(selectedVenueExtra, race);
-			const exhibitionStatus = buildExhibitionStatusLabel({
-				race,
-				raceExtra,
-				feedUpdatedAt: todayFeed.generatedAt,
-				extraUpdatedAt: venueExtrasFeed?.generatedAt,
-			});
-
-			statusCounts[exhibitionStatus.level] += 1;
-
-			const exhibitionSummary =
-				exhibitionStatus.level === "ready"
-					? "展示取得済み"
-					: exhibitionStatus.level === "partial"
-						? "展示一部取得。未取得項目は推測で補完しない"
-						: "展示未完了の事前予想素材";
-			const raceMaterial = buildBoatPredictionMaterial({
-				venue: selectedVenue,
-				race,
-				venueExtra: selectedVenueExtra,
-				raceExtra,
-				venueFeatureNote: selectedVenueFeatureNote,
-				venueFeatureInsights,
-				includeVenueContext: false,
-			});
-
-			return [
-				...sectionHeader,
-				`展示タイム取得状況: ${exhibitionSummary}`,
-				`展示詳細: ${exhibitionStatus.title} / ${exhibitionStatus.detail}`,
-				"注記: 取得できない値は推測で埋めない。source-backed data only。",
-				"",
-				buildBoatPreRacePredictionSupportBlock({ race, raceExtra, venueExtra: selectedVenueExtra }),
-				"",
-				raceMaterial,
-			].join("\n");
-		});
-		const generatedRaceCount = expectedRaceNumbers.length - missingRaceLabels.length;
-		const materialText = [
-			"GPT貼り付け用素材 1R〜6Rまとめ",
-			`対象日: ${activePredictionDate}`,
-			`対象会場: ${selectedVenue.venueName}`,
-			`対象レース範囲: ${raceRangeLabel}`,
-			`生成済みレース数: ${generatedRaceCount}/${expectedRaceNumbers.length}R`,
-			`展示タイム取得状況: OK ${statusCounts.ready}R / 一部 ${statusCounts.partial}R / 未取得 ${statusCounts.waiting + missingRaceLabels.length}R`,
-			`未取得レース: ${missingRaceLabels.length > 0 ? missingRaceLabels.join(", ") : "なし"}`,
-			"用途: モーニング/前半予想用",
-			"軽量化: 会場分析・会場特徴ノート・Venue Selector全文・MY ANALYSIS LOGは上部に1回だけ掲載し、各Rでは繰り返しません。",
-			"注記: 展示未取得の場合は展示未完了の事前予想素材として扱う。fake補完は禁止。source-backed data only。",
-			"",
-			"==================== 会場共通情報（このまとめ内で1回だけ） ====================",
-			venueContextMaterial,
-			"",
-			"==================== レース別素材（レース固有情報中心） ====================",
-			sections.join("\n\n"),
-		].join("\n");
-
-		return {
-			materialText,
-			raceRangeLabel,
-			generatedRaceCount,
-			expectedRaceCount: expectedRaceNumbers.length,
-			readyRaceCount: statusCounts.ready,
-			partialRaceCount: statusCounts.partial,
-			waitingRaceCount: statusCounts.waiting,
-			missingRaceLabels,
-		};
-	}, [
-		activePredictionDate,
-		selectedVenue,
-		selectedVenueRaces,
-		selectedVenueExtra,
-		selectedVenueFeatureNote,
-		venueFeatureInsights,
-		todayFeed.generatedAt,
-		venueExtrasFeed?.generatedAt,
-	]);
 	const bulkGptMaterialSummary1R6RWithTimeLabels = useMemo(() => {
 		const expectedRaceNumbers = BOAT_PREDICTION_EARLY_RACE_NUMBERS;
 		const raceRangeLabel = "1R〜6R";
@@ -1547,12 +1249,14 @@ const buildPracticeFallbackRaceKey = (params: {
 
 		const venueTimeKind = getBoatPredictionVenueTimeKind(selectedVenue, selectedVenueRaces);
 		const statusCounts = { ready: 0, partial: 0, waiting: 0 };
-		const exReferenceLevelCounts: Partial<Record<BoatPredictionGptCopyExReferenceLevel, number>> = {};
 		const rangeMaterial = buildBoatPredictionRangeMaterial({
 			races: selectedVenueRaces,
 			expectedRaceNumbers,
 			buildMissingSection: (raceNo) => [
-				"============================================================",
+				"====================",
+				`${raceNo}R`,
+				"====================",
+				"【通常のレース素材】",
 				`【${activePredictionDate} / ${selectedVenue.venueName} ${raceNo}R】`,
 				"[A. レース基本情報]",
 				`会場名: ${selectedVenue.venueName}`,
@@ -1564,14 +1268,6 @@ const buildPracticeFallbackRaceKey = (params: {
 			].join("\n"),
 			buildRaceSection: (race) => {
 			const raceExtra = findSelectedRaceExtra(selectedVenueExtra, race);
-			const exReference = getBoatPredictionGptCopyExReference({
-				venue: selectedVenue,
-				race,
-				venueExtra: selectedVenueExtra,
-				raceExtra,
-				exContext: gptCopyExContext,
-			});
-			exReferenceLevelCounts[exReference.level] = (exReferenceLevelCounts[exReference.level] ?? 0) + 1;
 			const exhibitionStatus = buildExhibitionStatusLabel({
 				race,
 				raceExtra,
@@ -1584,37 +1280,18 @@ const buildPracticeFallbackRaceKey = (params: {
 					race,
 					venueExtra: selectedVenueExtra,
 					raceExtra,
-					venueFeatureNote: selectedVenueFeatureNote,
-					venueFeatureInsights,
+
 					includeVenueContext: false,
 				}), getBoatPredictionRaceTimeLabel(venueTimeKind, race));
-				const exMaterial = buildBoatPredictionGptCopyRaceContext({
-					feed: todayFeed,
-					venue: selectedVenue,
-					race,
-					venueExtra: selectedVenueExtra,
-					raceExtra,
-					venueTimeKind,
-					exContext: gptCopyExContext,
-				});
 				return buildBoatPredictionRaceMaterialSection({
-					raceNo: Number(race.raceNo),
+					raceNo: normalizeBoatRaceNo(race.raceNo)!,
 					normalMaterial,
-					preRaceSupport: buildBoatPreRacePredictionSupportBlock({ race, raceExtra, venueExtra: selectedVenueExtra }),
-					exMaterial,
+					preRaceSupport: buildBoatPreRacePredictionSupportBlock({ race, raceExtra, venueExtra: selectedVenueExtra, materialOnly: true }),
+
 				});
 			},
 		});
 		const selectedRaces = rangeMaterial.availableRaces;
-		const monthlyReferenceRace = selectedRaces[0];
-		const monthlyMaterial = buildPredictionMonthlyReviewMaterial({
-			monthlyData: monthlyReviewData,
-			loadState: monthlyReviewLoadState,
-			predictionDate: activePredictionDate,
-			venue: selectedVenue,
-			venueExtra: selectedVenueExtra,
-			race: monthlyReferenceRace,
-		});
 		const rangeTimeKind = getBoatPredictionRangeTimeKind(venueTimeKind, selectedRaces);
 		const rangePurposeLabel = getBoatPredictionRangePurposeLabel(rangeTimeKind, raceRangeLabel);
 		const materialText = [
@@ -1633,24 +1310,14 @@ const buildPracticeFallbackRaceKey = (params: {
 				rangePurposeLabel,
 				venueTimeKind,
 				rangeTimeKind,
-				exContext: gptCopyExContext,
+				extraGeneratedAt: venueExtrasFeed?.generatedAt,
+
 			}),
 			"",
 			buildBoatPredictionGptOutputFormatContract({
 				date: activePredictionDate,
 				venueName: selectedVenue.venueName,
 				raceNumbers: expectedRaceNumbers,
-			}),
-			"",
-			monthlyMaterial,
-			"",
-			buildBoatPredictionGptCopyVenueContext({ venue: selectedVenue, exContext: gptCopyExContext }),
-			"",
-			"【通常会場素材】",
-			buildBoatPredictionVenueContextMaterial({
-				venue: selectedVenue,
-				venueFeatureNote: selectedVenueFeatureNote,
-				venueFeatureInsights,
 			}),
 			"",
 			rangeMaterial.materialText,
@@ -1660,7 +1327,7 @@ const buildPracticeFallbackRaceKey = (params: {
 			materialText,
 			raceRangeLabel,
 			rangeTimeKind,
-			exReferenceLevelCounts,
+
 			generatedRaceCount: rangeMaterial.generatedRaceCount,
 			expectedRaceCount: rangeMaterial.expectedRaceCount,
 			readyRaceCount: statusCounts.ready,
@@ -1670,156 +1337,15 @@ const buildPracticeFallbackRaceKey = (params: {
 		};
 	}, [
 		activePredictionDate,
-		gptCopyExContext,
-		monthlyReviewData,
-		monthlyReviewLoadState,
+
 		selectedVenue,
 		selectedVenueRaces,
 		selectedVenueExtra,
-		selectedVenueFeatureNote,
-		venueFeatureInsights,
+
 		todayFeed,
 		venueExtrasFeed?.generatedAt,
 	]);
-	const bulkGptMaterialSummary7R12R = useMemo(() => {
-		const expectedRaceNumbers = [7, 8, 9, 10, 11, 12];
-		const raceRangeLabel = "7R〜12R";
-
-		if (!selectedVenue) {
-			const materialText = [
-				"GPT貼り付け用素材 7R〜12Rまとめ",
-				`対象日: ${activePredictionDate}`,
-				"対象会場: -",
-				`対象レース範囲: ${raceRangeLabel}`,
-				"",
-				"選択中会場がありません。",
-			].join("\n");
-
-			return {
-				materialText,
-				raceRangeLabel,
-				generatedRaceCount: 0,
-				expectedRaceCount: expectedRaceNumbers.length,
-				readyRaceCount: 0,
-				partialRaceCount: 0,
-				waitingRaceCount: expectedRaceNumbers.length,
-				missingRaceLabels: expectedRaceNumbers.map((raceNo) => `${raceNo}R`),
-			};
-		}
-
-		const racesByRaceNo = new Map<number, BoatPredictionRace>();
-		selectedVenueRaces.forEach((race) => {
-			const raceNo = normalizeBoatRaceNo(race.raceNo);
-			if (raceNo !== null && expectedRaceNumbers.includes(raceNo)) {
-				racesByRaceNo.set(raceNo, race);
-			}
-		});
-
-		const statusCounts = {
-			ready: 0,
-			partial: 0,
-			waiting: 0,
-		};
-		const missingRaceLabels: string[] = [];
-		const venueContextMaterial = buildBoatPredictionVenueContextMaterial({
-			venue: selectedVenue,
-			venueFeatureNote: selectedVenueFeatureNote,
-			venueFeatureInsights,
-		});
-		const sections = expectedRaceNumbers.map((raceNo) => {
-			const race = racesByRaceNo.get(raceNo);
-			const sectionHeader = [
-				"============================================================",
-				`【${activePredictionDate} / ${selectedVenue.venueName} ${raceNo}R】`,
-			];
-
-			if (!race) {
-				missingRaceLabels.push(`${raceNo}R`);
-				return [
-					...sectionHeader,
-					"ステータス: 未取得",
-					"注記: このレースは選択中会場の取得済みデータに存在しません。fake補完はしません。",
-				].join("\n");
-			}
-
-			const raceExtra = findSelectedRaceExtra(selectedVenueExtra, race);
-			const exhibitionStatus = buildExhibitionStatusLabel({
-				race,
-				raceExtra,
-				feedUpdatedAt: todayFeed.generatedAt,
-				extraUpdatedAt: venueExtrasFeed?.generatedAt,
-			});
-
-			statusCounts[exhibitionStatus.level] += 1;
-
-			const exhibitionSummary =
-				exhibitionStatus.level === "ready"
-					? "展示取得済み"
-					: exhibitionStatus.level === "partial"
-						? "展示一部取得。未取得項目は推測で補完しない"
-						: "展示未完了の事前予想素材";
-			const raceMaterial = buildBoatPredictionMaterial({
-				venue: selectedVenue,
-				race,
-				venueExtra: selectedVenueExtra,
-				raceExtra,
-				venueFeatureNote: selectedVenueFeatureNote,
-				venueFeatureInsights,
-				includeVenueContext: false,
-			});
-
-			return [
-				...sectionHeader,
-				`展示タイム取得状況: ${exhibitionSummary}`,
-				`展示詳細: ${exhibitionStatus.title} / ${exhibitionStatus.detail}`,
-				"注記: 取得できない値は推測で埋めない。source-backed data only。",
-				"",
-				buildBoatPreRacePredictionSupportBlock({ race, raceExtra, venueExtra: selectedVenueExtra }),
-				"",
-				raceMaterial,
-			].join("\n");
-		});
-		const generatedRaceCount = expectedRaceNumbers.length - missingRaceLabels.length;
-		const materialText = [
-			"GPT貼り付け用素材 7R〜12Rまとめ",
-			`対象日: ${activePredictionDate}`,
-			`対象会場: ${selectedVenue.venueName}`,
-			`対象レース範囲: ${raceRangeLabel}`,
-			`生成済みレース数: ${generatedRaceCount}/${expectedRaceNumbers.length}R`,
-			`展示タイム取得状況: OK ${statusCounts.ready}R / 一部 ${statusCounts.partial}R / 未取得 ${statusCounts.waiting + missingRaceLabels.length}R`,
-			`未取得レース: ${missingRaceLabels.length > 0 ? missingRaceLabels.join(", ") : "なし"}`,
-			"用途: 後半予想用",
-			"軽量化: 会場分析・会場特徴ノート・Venue Selector全文・MY ANALYSIS LOGは上部に1回だけ掲載し、各Rでは繰り返しません。",
-			"注記: 展示未取得の場合は展示未完了の事前予想素材として扱う。fake補完は禁止。source-backed data only。",
-			"",
-			"==================== 会場共通情報（このまとめ内で1回だけ） ====================",
-			venueContextMaterial,
-			"",
-			"==================== レース別素材（レース固有情報中心） ====================",
-			sections.join("\n\n"),
-		].join("\n");
-
-		return {
-			materialText,
-			raceRangeLabel,
-			generatedRaceCount,
-			expectedRaceCount: expectedRaceNumbers.length,
-			readyRaceCount: statusCounts.ready,
-			partialRaceCount: statusCounts.partial,
-			waitingRaceCount: statusCounts.waiting,
-			missingRaceLabels,
-		};
-	}, [
-		activePredictionDate,
-		selectedVenue,
-		selectedVenueRaces,
-		selectedVenueExtra,
-		selectedVenueFeatureNote,
-		venueFeatureInsights,
-		todayFeed.generatedAt,
-		venueExtrasFeed?.generatedAt,
-	]);
-	const bulkGptMaterialSummary7R12RWithEx = useMemo(() => {
+	const bulkGptMaterialSummary7R12RWithTimeLabels = useMemo(() => {
 		const expectedRaceNumbers = BOAT_PREDICTION_LATE_RACE_NUMBERS;
 		const raceRangeLabel = "7R〜12R";
 
@@ -1829,7 +1355,6 @@ const buildPracticeFallbackRaceKey = (params: {
 					"GPTへの素材 7R〜12Rまとめ",
 					`対象日: ${activePredictionDate}`,
 					"対象会場: 未選択",
-					"EX分析: 会場未選択のため未取得",
 				].join("\n"),
 				raceRangeLabel,
 				generatedRaceCount: 0,
@@ -1843,12 +1368,14 @@ const buildPracticeFallbackRaceKey = (params: {
 
 		const venueTimeKind = getBoatPredictionVenueTimeKind(selectedVenue, selectedVenueRaces);
 		const statusCounts = { ready: 0, partial: 0, waiting: 0 };
-		const exReferenceLevelCounts: Partial<Record<BoatPredictionGptCopyExReferenceLevel, number>> = {};
 		const rangeMaterial = buildBoatPredictionRangeMaterial({
 			races: selectedVenueRaces,
 			expectedRaceNumbers,
 			buildMissingSection: (raceNo) => [
-				"============================================================",
+				"====================",
+				`${raceNo}R`,
+				"====================",
+				"【通常のレース素材】",
 				`【${activePredictionDate} / ${selectedVenue.venueName} ${raceNo}R】`,
 				"[A. レース基本情報]",
 				`会場名: ${selectedVenue.venueName}`,
@@ -1860,14 +1387,6 @@ const buildPracticeFallbackRaceKey = (params: {
 			].join("\n"),
 			buildRaceSection: (race) => {
 			const raceExtra = findSelectedRaceExtra(selectedVenueExtra, race);
-			const exReference = getBoatPredictionGptCopyExReference({
-				venue: selectedVenue,
-				race,
-				venueExtra: selectedVenueExtra,
-				raceExtra,
-				exContext: gptCopyExContext,
-			});
-			exReferenceLevelCounts[exReference.level] = (exReferenceLevelCounts[exReference.level] ?? 0) + 1;
 			const exhibitionStatus = buildExhibitionStatusLabel({
 				race,
 				raceExtra,
@@ -1880,45 +1399,21 @@ const buildPracticeFallbackRaceKey = (params: {
 				race,
 				venueExtra: selectedVenueExtra,
 				raceExtra,
-				venueFeatureNote: selectedVenueFeatureNote,
-				venueFeatureInsights,
+
 				includeVenueContext: false,
 			}), getBoatPredictionRaceTimeLabel(venueTimeKind, race));
 
-				const exMaterial = buildBoatPredictionGptCopyRaceContext({
-					feed: todayFeed,
-					venue: selectedVenue,
-					race,
-					venueExtra: selectedVenueExtra,
-					raceExtra,
-					venueTimeKind,
-					exContext: gptCopyExContext,
-				});
 				return buildBoatPredictionRaceMaterialSection({
-					raceNo: Number(race.raceNo),
+					raceNo: normalizeBoatRaceNo(race.raceNo)!,
 					normalMaterial: currentMaterial,
-					preRaceSupport: buildBoatPreRacePredictionSupportBlock({ race, raceExtra, venueExtra: selectedVenueExtra }),
-					exMaterial,
+					preRaceSupport: buildBoatPreRacePredictionSupportBlock({ race, raceExtra, venueExtra: selectedVenueExtra, materialOnly: true }),
+
 				});
 			},
 		});
 		const selectedRaces = rangeMaterial.availableRaces;
-		const monthlyReferenceRace = selectedRaces[0];
-		const monthlyMaterial = buildPredictionMonthlyReviewMaterial({
-			monthlyData: monthlyReviewData,
-			loadState: monthlyReviewLoadState,
-			predictionDate: activePredictionDate,
-			venue: selectedVenue,
-			venueExtra: selectedVenueExtra,
-			race: monthlyReferenceRace,
-		});
 		const rangeTimeKind = getBoatPredictionRangeTimeKind(venueTimeKind, selectedRaces);
 		const rangePurposeLabel = getBoatPredictionRangePurposeLabel(rangeTimeKind, raceRangeLabel);
-		const normalVenueContext = buildBoatPredictionVenueContextMaterial({
-			venue: selectedVenue,
-			venueFeatureNote: selectedVenueFeatureNote,
-			venueFeatureInsights,
-		});
 		const materialText = [
 			buildBoatPredictionGptCopyRangeInstruction({
 				date: activePredictionDate,
@@ -1935,7 +1430,8 @@ const buildPracticeFallbackRaceKey = (params: {
 				rangePurposeLabel,
 				venueTimeKind,
 				rangeTimeKind,
-				exContext: gptCopyExContext,
+				extraGeneratedAt: venueExtrasFeed?.generatedAt,
+
 			}),
 			"",
 			buildBoatPredictionGptOutputFormatContract({
@@ -1943,13 +1439,6 @@ const buildPracticeFallbackRaceKey = (params: {
 				venueName: selectedVenue.venueName,
 				raceNumbers: expectedRaceNumbers,
 			}),
-			"",
-			monthlyMaterial,
-			"",
-			buildBoatPredictionGptCopyVenueContext({ venue: selectedVenue, exContext: gptCopyExContext }),
-			"",
-			"【通常会場素材】",
-			normalVenueContext,
 			"",
 			"【レース別素材】",
 			rangeMaterial.materialText,
@@ -1959,7 +1448,7 @@ const buildPracticeFallbackRaceKey = (params: {
 			materialText,
 			raceRangeLabel,
 			rangeTimeKind,
-			exReferenceLevelCounts,
+
 			generatedRaceCount: rangeMaterial.generatedRaceCount,
 			expectedRaceCount: rangeMaterial.expectedRaceCount,
 			readyRaceCount: statusCounts.ready,
@@ -1969,14 +1458,11 @@ const buildPracticeFallbackRaceKey = (params: {
 		};
 	}, [
 		activePredictionDate,
-		gptCopyExContext,
-		monthlyReviewData,
-		monthlyReviewLoadState,
+
 		selectedVenue,
 		selectedVenueRaces,
 		selectedVenueExtra,
-		selectedVenueFeatureNote,
-		venueFeatureInsights,
+
 		todayFeed,
 		venueExtrasFeed?.generatedAt,
 	]);
@@ -1986,14 +1472,12 @@ const buildPracticeFallbackRaceKey = (params: {
 			label: "1R〜6R",
 			materialText: bulkGptMaterialSummary1R6RWithTimeLabels.materialText,
 			generatedRaceCount: bulkGptMaterialSummary1R6RWithTimeLabels.generatedRaceCount,
-			includesExContext: true,
 		},
 		{
 			key: "7r12r",
 			label: "7R〜12R",
-			materialText: bulkGptMaterialSummary7R12RWithEx.materialText,
-			generatedRaceCount: bulkGptMaterialSummary7R12RWithEx.generatedRaceCount,
-			includesExContext: true,
+			materialText: bulkGptMaterialSummary7R12RWithTimeLabels.materialText,
+			generatedRaceCount: bulkGptMaterialSummary7R12RWithTimeLabels.generatedRaceCount,
 		},
 	] : [];
 	const effectiveBulkGptMaterialRangeKey = bulkGptMaterialRangePresets.some(
@@ -2003,8 +1487,7 @@ const buildPracticeFallbackRaceKey = (params: {
 		: bulkGptMaterialRangePresets[0]?.key ?? "1r6r";
 	const activeBulkGptMaterialSummary = {
 		rangeTimeKind: undefined,
-		exReferenceLevelCounts: undefined,
-		...(effectiveBulkGptMaterialRangeKey === "7r12r" ? bulkGptMaterialSummary7R12RWithEx : bulkGptMaterialSummary1R6RWithTimeLabels),
+		...(effectiveBulkGptMaterialRangeKey === "7r12r" ? bulkGptMaterialSummary7R12RWithTimeLabels : bulkGptMaterialSummary1R6RWithTimeLabels),
 	};
 	const venueCount = venues.length;
 	const isWaitingForTodayFeed = venueCount === 0 && !isTodayFeedStale;
@@ -2660,40 +2143,6 @@ const handleSelectRace = (raceId: string) => {
 };
 
 	useEffect(() => {
-		let cancelled = false;
-		loadBoatVenueFeatureIndex().then((loadedIndex) => {
-			if (!cancelled) {
-				setVenueFeatureIndex(loadedIndex);
-			}
-		});
-		return () => {
-			cancelled = true;
-		};
-	}, []);
-
-	useEffect(() => {
-		setVenueFeatureInsights(loadBoatVenueUserInsights());
-	}, []);
-
-	useEffect(() => {
-		if (!selectedVenue?.venueName) {
-			setSelectedVenueFeatureNote(null);
-			return;
-		}
-
-		let cancelled = false;
-		setSelectedVenueFeatureNote(null);
-		loadBoatVenueFeatureNote(selectedVenue.venueName, venueFeatureIndex).then((note) => {
-			if (!cancelled) {
-				setSelectedVenueFeatureNote(note);
-			}
-		});
-		return () => {
-			cancelled = true;
-		};
-	}, [selectedVenue, venueFeatureIndex]);
-
-	useEffect(() => {
 		if (!selectedVenue || !selectedRace || !selectedRaceKey) {
 			return;
 		}
@@ -2842,10 +2291,7 @@ const handleSelectRace = (raceId: string) => {
 			invalidBetRows: synced.invalidBetRows,
 			duplicateBetRows: synced.duplicateBetRows,
 			totalStakeYen: synced.betSummary.totalStakeYen,
-			monthlyReviewContext: preserveBoatPredictionMonthlyReviewSnapshot(
-				savedPredictionRecord?.monthlyReviewContext,
-				monthlyReviewSnapshot,
-			),
+			monthlyReviewContext: savedPredictionRecord?.monthlyReviewContext,
 			updatedAt: savedAt,
 			savedAt,
 		};
@@ -2923,10 +2369,7 @@ const handleSelectRace = (raceId: string) => {
 					invalidBetRows: synced.invalidBetRows,
 					duplicateBetRows: synced.duplicateBetRows,
 					totalStakeYen: synced.betSummary.totalStakeYen,
-					monthlyReviewContext: preserveBoatPredictionMonthlyReviewSnapshot(
-						predictionRecords[selectedRaceKey]?.monthlyReviewContext,
-						monthlyReviewSnapshot,
-					),
+					monthlyReviewContext: predictionRecords[selectedRaceKey]?.monthlyReviewContext,
 					updatedAt: savedAt,
 					savedAt,
 				};
@@ -3742,7 +3185,6 @@ body:has(.prediction-page-root) {
 
 					@media (max-width: 900px) {
 
-
 						.prediction-page-root {
 							padding-top: 14px;
 						}
@@ -3827,14 +3269,6 @@ body:has(.prediction-page-root) {
 
 				<div className={panelGridClassName} data-prediction-workspace="compact-two-column">
 					<div style={{ display: "grid", gap: "8px", minWidth: 0 }}>
-						<div
-							data-boat-monthly-status="true"
-							style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center", minWidth: 0 }}
-						>
-							<span style={johnsonSummaryChipStyle}>MONTHLY</span>
-							<span style={johnsonSummaryChipStyle}>{monthlyReferenceStatusText}</span>
-							{monthlyLatestStatusText ? <span style={johnsonSummaryChipStyle}>{monthlyLatestStatusText}</span> : null}
-						</div>
 						<BoatGptBulkMaterialPanel
 							materialText={activeBulkGptMaterialSummary.materialText}
 							venueName={selectedVenue?.venueName ?? "-"}
@@ -3842,7 +3276,7 @@ body:has(.prediction-page-root) {
 							rawRaceCount={selectedVenueRaces.length}
 							raceRangeLabel={activeBulkGptMaterialSummary.raceRangeLabel}
 							rangeTimeKind={activeBulkGptMaterialSummary.rangeTimeKind}
-							exReferenceLevelCounts={activeBulkGptMaterialSummary.exReferenceLevelCounts}
+
 							generatedRaceCount={activeBulkGptMaterialSummary.generatedRaceCount}
 							expectedRaceCount={activeBulkGptMaterialSummary.expectedRaceCount}
 							readyRaceCount={activeBulkGptMaterialSummary.readyRaceCount}
@@ -3850,7 +3284,7 @@ body:has(.prediction-page-root) {
 							waitingRaceCount={activeBulkGptMaterialSummary.waitingRaceCount}
 							missingRaceLabels={activeBulkGptMaterialSummary.missingRaceLabels}
 							activeRangeKey={effectiveBulkGptMaterialRangeKey}
-							includesExContext={Boolean(activeBulkGptMaterialSummary.exReferenceLevelCounts)}
+
 							rangePresets={bulkGptMaterialRangePresets}
 							onSelectRange={(key) => {
 								if (key === "1r6r" || key === "7r12r") setBulkGptMaterialRangeKey(key);

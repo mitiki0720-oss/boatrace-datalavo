@@ -15,7 +15,6 @@ export function buildBoatPredictionRaceMaterialSection(params: {
 	raceNo: number;
 	normalMaterial: string;
 	preRaceSupport?: string;
-	exMaterial: string;
 }): string {
 	return [
 		"====================",
@@ -24,8 +23,6 @@ export function buildBoatPredictionRaceMaterialSection(params: {
 		"【通常のレース素材】",
 		params.normalMaterial,
 		params.preRaceSupport,
-		"【EX参照情報】",
-		params.exMaterial,
 	].filter((line): line is string => Boolean(line)).join("\n");
 }
 

@@ -1,4 +1,4 @@
-import type { BoatRaceItem, BoatTodayVenueItem } from "./boatraceTypes";
+import type { BoatRaceItem, BoatTodayVenueItem, BoatTodayFeed } from "./boatraceTypes";
 
 export type BoatPredictionVenueTimeKind = "morning" | "summer" | "day" | "night" | "midnight" | "unknown";
 
@@ -222,3 +222,36 @@ export const buildBoatPredictionGptOutputFormatContract = ({
 
 export const applyBoatPredictionGptCopyTimeLabel = (material: string, timeLabel: BoatPredictionVenueTimeKind): string =>
 	material.replace(/^時間帯:.*$/m, `時間帯: ${formatBoatPredictionSessionLabel(timeLabel)}`);
+
+
+// The copy header reports only the current official-feed provenance, never legacy analysis.
+export function buildBoatPredictionGptCopyHeader({
+	feed, venue, races, raceRangeLabel, rangePurposeLabel, venueTimeKind, rangeTimeKind, extraGeneratedAt,
+}: {
+	feed: BoatTodayFeed;
+	venue: BoatTodayVenueItem;
+	races: BoatRaceItem[];
+	raceRangeLabel: string;
+	rangePurposeLabel: string;
+	venueTimeKind: BoatPredictionVenueTimeKind;
+	rangeTimeKind: BoatPredictionVenueTimeKind;
+	extraGeneratedAt?: string;
+}): string {
+	const display = (value: unknown) => String(value ?? "").trim() || "未取得";
+	return [
+		"GPTへの素材",
+		`日付: ${display(venue.date ?? feed.date)}`,
+		`会場: ${display(venue.venueName)}`,
+		`開催・節: ${display(venue.title)}`,
+		`運用日: ${display(feed.date)}`,
+		`対象レース範囲: ${raceRangeLabel}（実在: ${races.map((race) => `${race.raceNo}R`).join(" / ") || "未取得"}）`,
+		`会場時間帯: ${formatBoatPredictionSessionLabel(venueTimeKind)}`,
+		`コピー範囲時間帯: ${formatBoatPredictionSessionLabel(rangeTimeKind)}`,
+		`用途: ${rangePurposeLabel}`,
+		"このコピー素材のsource:",
+		`- source name: ${display(venue.source ?? feed.source)}`,
+		`- source acquired at (feed timestamp): ${display(venue.generatedAt ?? feed.generatedAt)}`,
+		`- Venue Official Extras generatedAt: ${display(extraGeneratedAt)}`,
+		"- 上記は配信データの時点。各Rの締切前取得・公式原本確認を保証するものではありません。",
+	].join("\n");
+}

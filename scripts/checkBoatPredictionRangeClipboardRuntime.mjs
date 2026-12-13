@@ -9,35 +9,25 @@ const module = { exports: {} };
 new Function("exports", "module", compiled)(module.exports, module);
 const { copyBoatPredictionRangePreset } = module.exports;
 
-const exLabels = [
-	"【KURARI BOAT EX 当日予想coverage】",
-	"【KURARI BOAT EX 天候・水面 履歴】",
-	"【KURARI BOAT EX 履歴latest-day venue-evidence】",
-	"【KURARI BOAT EX レース帯履歴】",
-	"【EXレース分析】",
-	"【EX選手情報】",
-	"【KURARI BOAT EX 選手特徴】",
-	"【source-backed / cautions】",
-];
 const buildPayload = (key, venue, raceNumbers) => ({
 	key,
 	label: key === "1r6r" ? "1R〜6R" : "7R〜12R",
 	materialText: [
+		"【競艇予想依頼｜COPY RANGE｜ルール v3.0】",
 		"【GPT素材ヘッダー】",
 		`対象会場: ${venue}`,
-		`【EX会場共有情報 / ${venue}】`,
 		...raceNumbers.map((raceNo) => [
 			"====================",
 			`${raceNo}R`,
 			"====================",
 			"【通常のレース素材】",
+			"[A. レース基本情報]",
 			`会場名: ${venue}`,
 			"日付: 2026-09-06",
 			`レース番号: ${raceNo}R`,
 			`race_id: ${venue}-${raceNo}`,
 			"【事前予想サポート】",
-			"【EX参照情報】",
-			...exLabels,
+			"[D. 出走表 基本データ]",
 		].join("\n")),
 	].join("\n"),
 });

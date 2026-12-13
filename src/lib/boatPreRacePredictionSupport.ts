@@ -92,7 +92,7 @@ const buildFramePurposeLabel = (frameNo: number): string => {
 	}
 };
 
-const buildRacerMaterialLine = (racer: BoatRacerItem, registrationPeriods: Map<string, string>): string => {
+const buildRacerMaterialLine = (racer: BoatRacerItem, registrationPeriods: Map<string, string>, materialOnly = false): string => {
 	const source = racer as RacerMaterialRecord;
 	const registrationNo = normalizeRegistrationNo(racer.registrationNo);
 	const registrationPeriod = formatRegistrationPeriod(readRegistrationPeriod(source)) || registrationPeriods.get(registrationNo) || "";
@@ -119,7 +119,7 @@ const buildRacerMaterialLine = (racer: BoatRacerItem, registrationPeriods: Map<s
 	].join(" / ");
 
 	return [
-		`- ${racer.frameNo}号艇 ${displayValue(racer.name)}: ${buildFramePurposeLabel(racer.frameNo)}`,
+		`- ${racer.frameNo}号艇 ${displayValue(racer.name)}${materialOnly ? "" : `: ${buildFramePurposeLabel(racer.frameNo)}`}`,
 		`  - プロフィール: ${profile}`,
 		`  - 成績・ST・F/L: ${performance}`,
 		`  - モーター・ボート: ${equipment}`,
@@ -183,14 +183,21 @@ export function buildBoatPreRacePredictionSupportBlock(params: {
 	race: BoatRaceItem;
 	raceExtra?: BoatVenueExtraRace | null;
 	venueExtra?: BoatVenueExtraVenue | null;
+	materialOnly?: boolean;
 }): string {
 	const mode = resolveBoatPredictionMode(params);
 	const registrationPeriods = buildExactRegistrationPeriodMap(params.venueExtra);
 	const racerByFrame = (frameNo: number) => getRacerByFrame(params.race, frameNo);
 	const racerLines = [1, 2, 3, 4, 5, 6].map((frameNo) => {
 		const racer = racerByFrame(frameNo);
-		return racer ? buildRacerMaterialLine(racer, registrationPeriods) : buildMissingRacerMaterialLine(frameNo);
+		return racer ? buildRacerMaterialLine(racer, registrationPeriods, params.materialOnly) : buildMissingRacerMaterialLine(frameNo);
 	});
+
+	if (params.materialOnly) return [
+		"【艇別の事前材料】",
+		`- 展示タイム: ${mode.exhibitionAvailability.exhibitionTimeFrameCount}/6艇`,
+		...racerLines,
+	].join("\n");
 
 	return [
 		"【事前予想サポート】",

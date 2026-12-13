@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import type { BoatPredictionGptCopyExReferenceLevel } from "../../lib/boatPredictionGptCopyExContext";
 import { formatBoatPredictionSessionLabel, type BoatPredictionVenueTimeKind } from "../../lib/boatPredictionGptCopy";
 import { copyBoatPredictionRangePreset } from "../../lib/boatPredictionRangeClipboard";
 import { boatTheme } from "../../lib/theme";
@@ -10,7 +9,7 @@ type BoatGptMaterialRangePreset = {
 	label: string;
 	materialText: string;
 	generatedRaceCount: number;
-	includesExContext?: boolean;
+
 };
 
 type BoatGptBulkMaterialPanelProps = {
@@ -34,8 +33,8 @@ type BoatGptBulkMaterialPanelProps = {
 	savedPredictionCount: number;
 	johnsonizedCount: number;
 	pendingJohnsonCount: number;
-	includesExContext?: boolean;
-	exReferenceLevelCounts?: Partial<Record<BoatPredictionGptCopyExReferenceLevel, number>>;
+
+
 };
 
 const panelStyle: CSSProperties = {
@@ -196,16 +195,12 @@ export function BoatGptBulkMaterialPanel({
 	savedPredictionCount,
 	johnsonizedCount,
 	pendingJohnsonCount,
-	includesExContext = false,
-	exReferenceLevelCounts,
+
+
 }: BoatGptBulkMaterialPanelProps) {
 	const [statusText, setStatusText] = useState("");
 	const statusTimerRef = useRef<number | null>(null);
 	const exportAvailable = savedPredictionCount > 0;
-	const exReferenceRaceCount = Object.values(exReferenceLevelCounts ?? {}).reduce(
-		(total, count) => total + (count ?? 0),
-		0,
-	);
 	const materialStatusLabel = generatedRaceCount === expectedRaceCount && expectedRaceCount > 0
 		? `完全 ${generatedRaceCount}/${expectedRaceCount}R`
 		: generatedRaceCount > 0
@@ -284,7 +279,7 @@ export function BoatGptBulkMaterialPanel({
 			<div style={{ display: "grid", gap: "7px" }}>
 				<p style={eyebrowStyle}>GPT Material</p>
 				<h3 style={titleStyle}>GPT貼り付け用素材</h3>
-				<p style={descriptionStyle}>選択会場の1R〜6R・7R〜12Rを固定6枠でコピーします。未取得Rは取得待ちとして残します。</p>
+				<p style={descriptionStyle}>選択会場の1R〜6R・7R〜12Rを固定6枠でコピーします。未取得Rは取得待ちとして残します。会場・選手の蓄積分析は現行DBを参照してください。</p>
 			</div>
 
 			<div className="boat-gpt-material-summary" style={summaryGridStyle}>
@@ -306,8 +301,8 @@ export function BoatGptBulkMaterialPanel({
 				<span style={chipStyle}>展示一部 {partialRaceCount}R</span>
 				<span style={chipStyle}>事前予想 {waitingRaceCount + missingRaceLabels.length}R</span>
 				{rangeTimeKind ? <span style={chipStyle}>時間帯 {formatBoatPredictionSessionLabel(rangeTimeKind)}</span> : null}
-				{includesExContext ? <span style={chipStyle}>EX分析入り</span> : null}
-				{exReferenceRaceCount > 0 ? <span style={chipStyle}>EX参照 {exReferenceRaceCount}R</span> : null}
+
+
 			</div>
 
 			<div style={sectionStyle}>
