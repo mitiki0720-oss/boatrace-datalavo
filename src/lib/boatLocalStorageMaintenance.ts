@@ -1,3 +1,4 @@
+import { isBoatIdbActive, readBoatIdbMap, getBoatIdbBytes } from "./boatIndexedDbEngine";
 import {
 	loadBoatPredictionRecords,
 	pruneBoatPredictionRecordsByDate,
@@ -83,6 +84,7 @@ const matchesBoatVenueStorageTarget = (record: VenueRecord, target: BoatVenueSto
 };
 
 const readReviewDrafts = (): Record<string, string> => {
+	const indexed=readBoatIdbMap<string>("reviewDrafts");if(indexed)return indexed;
 	if (!canUseStorage()) {
 		return {};
 	}
@@ -118,6 +120,7 @@ const getTargetDraftKeys = (drafts: Record<string, string>, target: BoatVenueSto
 const getJsonBytes = (value: unknown): number => new Blob([JSON.stringify(value)]).size;
 
 export function getBoatLocalStorageUsageBytes(): number {
+	if(isBoatIdbActive())return getBoatIdbBytes();
 	if (!canUseStorage()) {
 		return 0;
 	}
@@ -164,12 +167,14 @@ export function inspectBoatVenueLocalStorage(
 	};
 }
 
-export function cleanupBoatVenueLocalStorage(
+export async function cleanupBoatVenueLocalStorage(
 	target: BoatVenueStorageTarget,
 	scope: BoatVenueStorageCleanupScope,
-): BoatVenueStorageCleanupResult {
+): Promise<BoatVenueStorageCleanupResult> {
 	const inspection = inspectBoatVenueLocalStorage(target);
 	const usageBytesBefore = getBoatLocalStorageUsageBytes();
+	// S2 test mode: no bulk deletion until archive and migration acceptance in S3/S4.
+	if(isBoatIdbActive())return {...inspection,scope,ok:false,removedCount:0,usageBytesBefore,usageBytesAfter:usageBytesBefore};
 	let ok = true;
 	let removedCount = 0;
 
@@ -206,9 +211,9 @@ export function cleanupBoatVenueLocalStorage(
 		const predictionCount = Object.keys(predictionRecords).length - Object.keys(nextPredictions).length;
 		const practiceCount = Object.keys(practiceRecords).length - Object.keys(nextPractice).length;
 		const johnsonCount = Object.keys(johnsonRecords).length - Object.keys(nextJohnson).length;
-		const predictionResult = predictionCount > 0 ? saveBoatPredictionRecords(nextPredictions) : { ok: true };
-		const practiceResult = practiceCount > 0 ? saveBoatPracticeResultRecords(nextPractice) : { ok: true };
-		const johnsonResult = johnsonCount > 0 ? saveBoatJohnsonPredictionRecords(nextJohnson) : { ok: true };
+		const predictionResult = predictionCount > 0 ? await saveBoatPredictionRecords(nextPredictions) : { ok: true };
+		const practiceResult = practiceCount > 0 ? await saveBoatPracticeResultRecords(nextPractice) : { ok: true };
+		const johnsonResult = johnsonCount > 0 ? await saveBoatJohnsonPredictionRecords(nextJohnson) : { ok: true };
 
 		ok = ok && predictionResult.ok && practiceResult.ok && johnsonResult.ok;
 		if (predictionResult.ok) removedCount += predictionCount;
@@ -238,20 +243,21 @@ export type PruneBoatLocalRecordsByDateResult = {
 	johnson: SaveBoatJohnsonPredictionRecordsResult;
 };
 
-export function pruneBoatLocalRecordsByDate(params: PruneBoatLocalRecordsByDateParams): PruneBoatLocalRecordsByDateResult {
+export async function pruneBoatLocalRecordsByDate(params: PruneBoatLocalRecordsByDateParams): Promise<PruneBoatLocalRecordsByDateResult> {
 	const activeDate = String(params.activeDate || "").trim();
 	const keepDates = activeDate ? [activeDate] : [];
+	if(isBoatIdbActive())return {activeDate,keepDates,prediction:{ok:false,records:loadBoatPredictionRecords(),reason:"unknown"},practice:{ok:false,records:loadBoatPracticeResultRecords(),reason:"unknown"},johnson:{ok:false,records:loadBoatJohnsonPredictionRecords(),reason:"unknown"}};
 
 	return {
 		activeDate,
 		keepDates,
-		prediction: saveBoatPredictionRecords(
+		prediction: await saveBoatPredictionRecords(
 			pruneBoatPredictionRecordsByDate(loadBoatPredictionRecords(), keepDates),
 		),
-		practice: saveBoatPracticeResultRecords(
+		practice: await saveBoatPracticeResultRecords(
 			pruneBoatPracticeResultRecordsByDate(loadBoatPracticeResultRecords(), keepDates),
 		),
-		johnson: saveBoatJohnsonPredictionRecords(
+		johnson: await saveBoatJohnsonPredictionRecords(
 			pruneBoatJohnsonPredictionRecordsByDate(loadBoatJohnsonPredictionRecords(), keepDates),
 		),
 	};

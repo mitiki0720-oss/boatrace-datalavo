@@ -1,3 +1,4 @@
+import { readBoatIdbMap, writeBoatIdbMaps, isBoatIdbActive } from "./boatIndexedDbEngine";
 import type { BoatPredictionRecord, BoatJohnsonPredictionPayload, BoatJohnsonPredictionRecord } from "./boatraceTypes";
 import type { BoatPracticeResultRecord, BoatPracticeResultRecordMap } from "./boatPracticeResultStorage";
 import { hydrateBoatPredictionRecord, type BoatPredictionRecordMap } from "./boatPredictionStorage";
@@ -8,7 +9,6 @@ export const BOAT_JOHNSON_PREDICTION_STORAGE_KEY = "kurari-boat-data-labo-johnso
 
 export type BoatJohnsonPredictionRecordMap = Record<string, BoatJohnsonPredictionRecord>;
 
-const BOAT_JOHNSON_FALLBACK_KEEP_DAYS = 1;
 
 const readPracticeNumber = (value: unknown): number => {
 	if (typeof value === "number" && Number.isFinite(value)) {
@@ -95,10 +95,6 @@ const reduceBoatJohnsonPredictionRecords = (records: BoatJohnsonPredictionRecord
 		return acc;
 	}, {});
 
-const selectLatestPredictionDates = (records: BoatJohnsonPredictionRecordMap, keepDays = BOAT_JOHNSON_FALLBACK_KEEP_DAYS): string[] =>
-	Array.from(new Set(Object.values(records).map((record) => record.date).filter(Boolean)))
-		.sort((left, right) => right.localeCompare(left))
-		.slice(0, keepDays);
 
 export function pruneBoatJohnsonPredictionRecordsByDate(
 	records: BoatJohnsonPredictionRecordMap,
@@ -121,6 +117,8 @@ export type SaveBoatJohnsonPredictionRecordsResult = {
 };
 
 export function loadBoatJohnsonPredictionRecords(): BoatJohnsonPredictionRecordMap {
+	const indexed=readBoatIdbMap<BoatJohnsonPredictionRecord>("johnson");
+	if(indexed)return indexed;
 	if (!canUseStorage()) {
 		return {};
 	}
@@ -148,40 +146,19 @@ export function loadBoatJohnsonPredictionRecords(): BoatJohnsonPredictionRecordM
 	}
 }
 
-export function saveBoatJohnsonPredictionRecords(records: BoatJohnsonPredictionRecordMap): SaveBoatJohnsonPredictionRecordsResult {
-	if (!canUseStorage()) {
-		return { ok: true, records };
+export async function saveBoatJohnsonPredictionRecords(records:BoatJohnsonPredictionRecordMap):Promise<SaveBoatJohnsonPredictionRecordsResult>{
+	if(isBoatIdbActive()){
+		const result=await writeBoatIdbMaps({johnson:records});
+		return result.ok?{ok:true,records}:{ok:false,records:loadBoatJohnsonPredictionRecords(),reason:result.reason};
 	}
-
-	const normalizedRecords = reduceBoatJohnsonPredictionRecords(sortBoatJohnsonPredictionRecordsByRecency(Object.values(records)));
-
-	try {
-		window.localStorage.setItem(BOAT_JOHNSON_PREDICTION_STORAGE_KEY, JSON.stringify(normalizedRecords));
-		return { ok: true, records: normalizedRecords };
-	} catch (error) {
-		if (error instanceof DOMException && error.name === "QuotaExceededError") {
-			const fallbackRecords = pruneBoatJohnsonPredictionRecordsByDate(normalizedRecords, selectLatestPredictionDates(normalizedRecords));
-
-			try {
-				window.localStorage.setItem(BOAT_JOHNSON_PREDICTION_STORAGE_KEY, JSON.stringify(fallbackRecords));
-				return { ok: true, records: fallbackRecords, reason: "quota-exceeded" };
-			} catch (fallbackError) {
-				console.error("[boat-johnson-prediction-storage] compact save failed", fallbackError);
-				return { ok: false, records: fallbackRecords, reason: "quota-exceeded" };
-			}
-		}
-
-		console.error("[boat-johnson-prediction-storage] save failed", error);
-		return { ok: false, records: normalizedRecords, reason: "unknown" };
-	}
+	if(!canUseStorage())return {ok:false,records,reason:"unknown"};
+	const normalizedRecords=reduceBoatJohnsonPredictionRecords(sortBoatJohnsonPredictionRecordsByRecency(Object.values(records)));
+	try{window.localStorage.setItem(BOAT_JOHNSON_PREDICTION_STORAGE_KEY,JSON.stringify(normalizedRecords));return {ok:true,records:normalizedRecords};}
+	catch(error){return {ok:false,records:loadBoatJohnsonPredictionRecords(),reason:error instanceof DOMException&&error.name==="QuotaExceededError"?"quota-exceeded":"unknown"};}
 }
-
-export function upsertBoatJohnsonPredictionRecord(record: BoatJohnsonPredictionRecord): SaveBoatJohnsonPredictionRecordsResult {
-	const records = loadBoatJohnsonPredictionRecords();
-	return saveBoatJohnsonPredictionRecords({
-		...records,
-		[record.raceKey]: record,
-	});
+export async function upsertBoatJohnsonPredictionRecord(record:BoatJohnsonPredictionRecord):Promise<SaveBoatJohnsonPredictionRecordsResult>{
+	const records=loadBoatJohnsonPredictionRecords();
+	return saveBoatJohnsonPredictionRecords({...records,[record.raceKey]:{...records[record.raceKey],...record}});
 }
 
 export function buildBoatJohnsonRecordFromPredictionRecord(

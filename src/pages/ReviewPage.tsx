@@ -1,3 +1,4 @@
+import { isBoatIdbActive, getBoatStorageWarning, BOAT_STORAGE_EVENT } from "../lib/boatIndexedDbEngine";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageShell } from "../components/layout/PageShell";
 import { withBasePath } from "../lib/assetPath";
@@ -425,6 +426,7 @@ export function ReviewPage() {
 		};
 	}, []);
 
+	useEffect(()=>{const listener=()=>{const warning=getBoatStorageWarning();if(warning)setStatusMessage(warning);};window.addEventListener(BOAT_STORAGE_EVENT,listener);return()=>window.removeEventListener(BOAT_STORAGE_EVENT,listener);},[]);
 	useEffect(() => () => {
 		Object.values(exportFeedbackTimers.current).forEach((timer) => window.clearTimeout(timer));
 	}, []);
@@ -733,7 +735,8 @@ export function ReviewPage() {
 		setStatusMessage(ok ? `${label}を保存しました` : `${label}の保存に失敗しました`);
 	};
 
-	const handleVenueStorageCleanup = (scope: BoatVenueStorageCleanupScope) => {
+	const handleVenueStorageCleanup = async (scope: BoatVenueStorageCleanupScope) => {
+		if(isBoatIdbActive()){setStatusMessage("移行検証中は会場単位の整理を保留します。");return;}
 		if (getBoatOperationDate() !== operationalToday) {
 			setOperationalToday(getBoatOperationDate());
 			return;
@@ -779,7 +782,7 @@ export function ReviewPage() {
 			return;
 		}
 
-		const result = cleanupBoatVenueLocalStorage(selectedStorageTarget, scope);
+		const result = await cleanupBoatVenueLocalStorage(selectedStorageTarget, scope);
 		setPredictionPayload(loadBoatPredictionRecords());
 		setJohnsonPayload(loadBoatJohnsonPredictionRecords());
 		setPracticePayload(loadBoatPracticeResultRecords());
