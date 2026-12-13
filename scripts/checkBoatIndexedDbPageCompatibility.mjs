@@ -14,7 +14,7 @@ function browserDriver(){
  const yes=(v,m)=>{if(!v)throw Error(m)};
  const frame=document.createElement("iframe");frame.style="width:1280px;height:900px";document.body.append(frame);
  const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
- const wait=async(f,label,timeout=30000)=>{const end=Date.now()+timeout;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error("timeout "+label+" "+(doc()?.body?.innerText||"").slice(0,900))};
+ const wait=async(f,label,timeout=30000)=>{const end=Date.now()+timeout;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error("timeout "+label+" "+(doc()?.body?.innerText||"").slice(-4000))};
  const K={predictions:"kurari-boat-data-labo-prediction-records",practice:"kurari-boat-data-labo-practice-results",johnson:"kurari-boat-data-labo-johnson-predictions",reviewDrafts:"kurari-boat-data-labo-review-summary-drafts"};
  const base="/boatrace-datalavo/?boatStorageS2=1";
  const txt=["【展開予想】","S3原文保持🐟","【買い目📝】","厚め2点","01 1-2-3","02 1-3-2","本線3点","03 1-2-4","04 1-3-4","05 1-4-2","中穴3点","06 2-1-3","07 2-1-4","08 3-1-2","大穴2点","09 4-1-2","10 5-1-2","【設計メモ】","原文保持"].join("\n");
@@ -34,8 +34,9 @@ function browserDriver(){
    win().__s3copy="";const second=await wait(()=>doc().querySelector('button[data-range-key="7r12r"]'),"back range");second.click();const back=await wait(()=>win().__s3copy,"back copy");
    yes(front!==back&&front.includes("COPY RANGE")&&back.includes("COPY RANGE"),"front/back text");results.push("actual Copy Range front/back");
    const ta=doc().querySelector(".boat-prediction-paste-textarea");
-   Object.getOwnPropertyDescriptor(win().HTMLTextAreaElement.prototype,"value").set.call(ta,txt);ta.dispatchEvent(new (win().Event)("input",{bubbles:true}));
-   await sleep(400);button(doc(),"保存").click();
+   ta.focus();ta.select();yes(doc().execCommand("insertText",false,txt),"native editor insertion");
+   await wait(()=>ta.value===txt&&doc().body.innerText.includes(txt.split("\n").length+"行"),"React editor state");
+   results.push("native input and React editor state");button(doc(),"保存").click();
    await wait(()=>doc().body.innerText.includes("予想を保存しました"),"durable save");results.push("Prediction UI save");
    const old=doc();win().location.reload();
    await wait(()=>doc()!==old&&doc().querySelector(".boat-prediction-paste-textarea")?.value===txt,"reopen exact text");results.push("Prediction reload exact raw text");
