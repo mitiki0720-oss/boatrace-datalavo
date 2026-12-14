@@ -26,7 +26,7 @@ export function parseCommonRacerHistory(html,kind,id,targetDate){
  const labels=$("dt").toArray().filter(e=>compact($(e).text())==="登録番号").map(e=>compact($(e).next("dd").text()));
  if(labels.length!==1||labels[0]!==id)return null;
  const tables=$("table").toArray();
- const getTable=label=>{const hits=tables.filter(e=>compact($(e).find("thead").text()).startsWith(label));return hits.length===1?hits[0]:null;};
+ const getTable=label=>{const hits=tables.filter(e=>compact($(e).find("thead").text()).replace(/\s+/gu,"").startsWith(label.replace(/\s+/gu,"")));return hits.length===1?hits[0]:null;};
  if(kind==="back3"){
   const table=getTable("開催期間 ボートレース場");
   if(!table)return null;
