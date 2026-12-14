@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'src/App.tsx'
+      - 'src/lib/assetPath.ts'
+      - '.github/workflows/deploy-pages.yml'
       - 'src/pages/RacesPage.tsx'
       - 'src/lib/boatVenueExtrasFeed.ts'
       - 'scripts/boatRetainedPublicAssets.mjs'
@@ -26,19 +28,23 @@ jobs:
         run: |
           node scripts/checkBoatMidnightCutover.mjs
           node --test scripts/resetBoatDailyFeeds.test.mjs scripts/checkBoatPredictionCopyRangeV3.test.mjs
-      - name: Build opt-in image delivery variant
-        env:
-          VITE_BOAT_SPOTLIGHT_WEBP: "1"
-        run: |
-          npm run build
-          node scripts/checkBoatRetiredPublicAssets.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Lossless WebP conversion and source protection
+      - name: Restore verified static image derivatives
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/boat-webp-v1
+          key: boat-webp-v1-${{ runner.os }}-${{ hashFiles('scripts/optimizeBoatSpotlights.py', 'public/races-page/**/*.png', 'public/dashboard/*.png', 'public/prediction-page/**/*.png', 'public/review-page/**/*.png', 'public/mobile-page/**/*.png') }}
+      - name: Prepare static images
         run: |
-          python -m pip install 'Pillow>=12,<13'
-          python -c 'import PIL; print("Pillow", PIL.__version__)'
-          python scripts/optimizeBoatSpotlights.py
+          python -m pip install 'Pillow==12.3.0'
+          python scripts/optimizeBoatSpotlights.py prepare --cache-dir "$RUNNER_TEMP/boat-webp-v1"
+          echo "VITE_BOAT_WEBP_MAP=$(cat "$RUNNER_TEMP/boat-webp-v1/map.json")" >> "$GITHUB_ENV"
+      - name: Build optimized image delivery variant
+        run: |
+          npm run build
+          node scripts/checkBoatRetiredPublicAssets.mjs
+          python scripts/optimizeBoatSpotlights.py apply --cache-dir "$RUNNER_TEMP/boat-webp-v1"
       - name: Local PC and mobile browser navigation, image decode and Copy Range
         run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --l3

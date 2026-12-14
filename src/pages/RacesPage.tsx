@@ -940,8 +940,7 @@ const narutoMeetResultStyle = {
 const racePageBackgroundImageSrc = withBasePath("races-page/races-page-bg-water-sky-sparkle.png");
 const raceHeroImageSrc = withBasePath("races-page/races-hero-boat-team.png");
 
-// Staging-only opt-in until all 24 lossless conversions and browser tests pass.
-const getVenueSpotlightImageSrc = (fileName: string) => withBasePath(`races-page/venue-spotlights/${import.meta.env.VITE_BOAT_SPOTLIGHT_WEBP === "1" ? fileName.replace(/\.png$/, ".webp") : fileName}`);
+const getVenueSpotlightImageSrc = (fileName: string) => withBasePath(`races-page/venue-spotlights/${fileName}`);
 
 const heroShellStyle = {
   marginTop: "270px",

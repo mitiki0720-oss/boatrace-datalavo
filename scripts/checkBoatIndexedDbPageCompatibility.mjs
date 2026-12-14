@@ -136,12 +136,22 @@ function browserL3Driver(){
   yes(image.src.endsWith(".webp"),"spotlight still PNG");
   results.push({page:"races",image:"webp",width:image.naturalWidth,height:image.naturalHeight});
   await route("#prediction-page",".boat-prediction-paste-textarea");
-  await wait(()=>doc().querySelector('button[data-range-key="1r6r"]'),"copy range");
-  results.push({page:"prediction",copyRange:true});
+  const front=await wait(()=>doc().querySelector('button[data-range-key="1r6r"]'),"copy range");
+  front.click();
+  const copied=await wait(()=>win().__s3copy,"actual front clipboard");
+  yes(copied.includes("COPY RANGE"),"Copy Range header absent");
+  win().__s3copy="";
+  const back=await wait(()=>doc().querySelector('button[data-range-key="7r12r"]'),"back range");
+  back.click();
+  const copiedBack=await wait(()=>win().__s3copy,"actual back clipboard");
+  yes(copiedBack.includes("COPY RANGE")&&copiedBack!==copied,"front/back copy mismatch");
+  results.push({page:"prediction",copyRange:true,frontChars:copied.length,backChars:copiedBack.length});
   await route("#review-page","main","今日の結果整理");
   frame.style.width="390px";
   await route("#mobile-page","h1","Mobile Race Deck");
-  results.push({page:"mobile",width:390,loaded:true});
+  await sleep(500);
+  const mobileResources=resources();
+  results.push({page:"mobile",width:390,loaded:true,cumulativeResources:mobileResources.length,cumulativeEncodedBodyBytes:mobileResources.reduce((n,x)=>n+x.bytes,0)});
   await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
  }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error)})})}}
  void run();

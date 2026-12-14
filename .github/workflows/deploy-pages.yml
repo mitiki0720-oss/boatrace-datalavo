@@ -102,6 +102,25 @@ jobs:
         if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: node scripts/auditBoatDailyPredictionMaterial.mjs
 
+      - uses: actions/setup-python@v5
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
+        with:
+          python-version: '3.12'
+      - name: Restore verified static image derivatives
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/boat-webp-v1
+          key: boat-webp-v1-${{ runner.os }}-${{ hashFiles('scripts/optimizeBoatSpotlights.py', 'public/races-page/**/*.png', 'public/dashboard/*.png', 'public/prediction-page/**/*.png', 'public/review-page/**/*.png', 'public/mobile-page/**/*.png') }}
+      - name: Prepare static images
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
+        run: |
+          if python -m pip install 'Pillow==12.3.0' && python scripts/optimizeBoatSpotlights.py prepare --cache-dir "$RUNNER_TEMP/boat-webp-v1"; then
+            echo "VITE_BOAT_WEBP_MAP=$(cat "$RUNNER_TEMP/boat-webp-v1/map.json")" >> "$GITHUB_ENV"
+            echo "BOAT_WEBP_READY=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Static image optimization unavailable; preserve original PNG delivery"
+          fi
       - name: Build site
         if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: npm run build
@@ -109,6 +128,10 @@ jobs:
       - name: Verify retained public assets and retired asset absence
         if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: node scripts/checkBoatRetiredPublicAssets.mjs
+
+      - name: Apply verified static image derivatives
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' && env.BOAT_WEBP_READY == '1' }}
+        run: python scripts/optimizeBoatSpotlights.py apply --cache-dir "$RUNNER_TEMP/boat-webp-v1"
 
       - name: Write revision marker into the verified artifact
         if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
