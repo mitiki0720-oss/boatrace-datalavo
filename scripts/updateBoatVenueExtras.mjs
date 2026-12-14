@@ -2674,7 +2674,7 @@ async function fetchHtml(url, captureHistory) {
 	}
 
 	const html = await response.text();
-	captureHistory?.(historyResponseEvidence(url, response.url, getJstTimestamp()));
+	if (typeof captureHistory === "function") captureHistory(historyResponseEvidence(url, response.url, getJstTimestamp()));
 	return html;
 }
 
@@ -2955,7 +2955,7 @@ async function fetchFukuokaHtml(url, captureHistory) {
 	}
 
 	const html = await response.text();
-	captureHistory?.(historyResponseEvidence(url, response.url, getJstTimestamp()));
+	if (typeof captureHistory === "function") captureHistory(historyResponseEvidence(url, response.url, getJstTimestamp()));
 	return html;
 }
 
@@ -4306,7 +4306,7 @@ function parseWakamatsuSeriesResults(html) {
 	return rows.sort((left, right) => left.frameNo - right.frameNo);
 }
 
-function parseWakamatsuCourseStats(html) {
+export function parseWakamatsuCourseStats(html) {
 	const $ = load(html);
 	const table = $(".category-racecourse table").first().get(0) ?? findTableByKeywords($, ["進入コース", "進入回数", "平均ST"]);
 
@@ -4410,15 +4410,15 @@ function parseWakamatsuRecent3(html, { local = false } = {}) {
 	return rows.sort((left, right) => left.frameNo - right.frameNo);
 }
 
-function parseWakamatsuNationalRecent3(html) {
+export function parseWakamatsuNationalRecent3(html) {
 	return parseWakamatsuRecent3(html, { local: false });
 }
 
-function parseWakamatsuLocalRecent3(html) {
+export function parseWakamatsuLocalRecent3(html) {
 	return parseWakamatsuRecent3(html, { local: true });
 }
 
-function parseWakamatsuFramePast10(html) {
+export function parseWakamatsuFramePast10(html) {
 	const $ = load(html);
 	const table = $(".category-waku10 table").first().get(0) ?? findTableByKeywords($, ["枠番別データ", "平均ST"]);
 
@@ -7850,7 +7850,7 @@ function parseFukuokaRacerComments(html) {
 		.filter((row) => row.comment || row.motorComment);
 }
 
-function parseFukuokaFramePast10(html) {
+export function parseFukuokaFramePast10(html) {
 	const $ = load(html);
 	const table = $(".category-waku10 table.Waku10").first().get(0) ?? findTableByKeywords($, ["枠番別過去10走", "平均ST"]);
 
@@ -19073,7 +19073,13 @@ export function preservePredictionHistory(output, previous, commonFeed) {
 					}catch{return false;}
 				});
 			for (const key of predictionHistoryKeys) {
-				if (valid(race[key],key)) continue;
+				if (valid(race[key],key)) {
+					if (race.predictionHistorySnapshots?.[key]) {
+						delete race.predictionHistorySnapshots[key];
+						if (!Object.keys(race.predictionHistorySnapshots).length) delete race.predictionHistorySnapshots;
+					}
+					continue;
+				}
 				const candidates = [oldRace?.[key], oldRace?.predictionHistorySnapshots?.[key],race.predictionHistorySnapshots?.[key]].filter(rows=>valid(rows,key));
 				candidates.sort((a,b)=>Date.parse(b[0].historyEvidence.fetchedAt)-Date.parse(a[0].historyEvidence.fetchedAt));
 				if (candidates.length) race.predictionHistorySnapshots={...(race.predictionHistorySnapshots??{}),[key]:candidates[0]};

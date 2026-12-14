@@ -913,12 +913,13 @@ const pastHistoryEnd = (value: unknown, targetDate: string) => {
 const historyIdentityMatches = (row:MaterialRecord,racer:BoatRacerItem) => {
 	const id=readMaterialString(row.registrationNo??row.registerNo);
 	if(id)return /^\d{4}$/u.test(id)&&id===readMaterialString(racer.registrationNo);
-	const name=readFirstMaterialString(row.playerName,row.racerName,row.name).normalize("NFKC").replace(/\s+/gu,"");
-	return !!name&&name===readMaterialString(racer.name).normalize("NFKC").replace(/\s+/gu,"");
+	return false; // A name or frame alone cannot establish racer identity.
 };
 const historyEvidenceValid = (row:MaterialRecord,key:string,venue:BoatTodayVenueItem,race:BoatRaceItem) => {
 	const ev=readFirstRecord(row.historyEvidence);
 	const date=venue.date, deadline=Date.parse(date+"T"+race.deadlineTime+":00+09:00");
+	const expectedVenue = key.startsWith("fukuoka") ? "22" : key.startsWith("wakamatsu") ? "20" : "";
+	if(!expectedVenue||String(venue.venueCode??"").padStart(2,"0")!==expectedVenue)return false;
 	const fetched=Date.parse(readMaterialString(ev?.fetchedAt));
 	if(!ev||!Number.isFinite(deadline)||!Number.isFinite(fetched)||fetched>=deadline||fetched<Date.parse(date+"T00:00:00+09:00")||
 		readMaterialString(ev.date)!==date.replace(/-/g,"")||Number(ev.raceNo)!==Number(race.raceNo))return false;
@@ -942,10 +943,13 @@ const buildStructuredHistoryLines=(key:string,rows:MaterialRecord[],racers:BoatR
 		if(!selected.length){lines.push(head+": 未取得／選手同定未確認");continue;}
 		const evidence=readFirstRecord(selected[0].historyEvidence);
 		const source=readMaterialString(selected[0].source);
-		if(!source){lines.push(head+": 出典未確認・予想利用保留");continue;}
+		const domains:Record<string,string>={wakamatsu:"wmb.jp",fukuoka:"boatrace-fukuoka.com",toda:"boatrace-toda.jp",hamanako:"boatrace-hamanako.jp",tsu:"boatrace-tsu.com",biwako:"boatrace-biwako.jp",kojima:"kojimaboat.jp",ashiya:"boatrace-ashiya.com",tokuyama:"boatrace-tokuyama.jp",tokoname:"boatrace-tokoname.jp",tamagawa:"boatrace-tamagawa.com",omura:"omurakyotei.jp",karatsu:"boatrace-karatsu.jp",miyajima:"boatrace-miyajima.com",amagasaki:"boatrace-amagasaki.jp"};
+		const expectedDomain=Object.entries(domains).find(([prefix])=>key.startsWith(prefix))?.[1];
+		if(!source||!expectedDomain||source!==expectedDomain||selected.some(row=>readMaterialString(row.source)!==source)){lines.push(head+": 出典未確認・予想利用保留");continue;}
 		const verified=selected.every(row=>historyEvidenceValid(row,key,venue,race));
-		const stamp=verified?"締切前取得 "+readMaterialString(evidence?.fetchedAt)+" / "+readMaterialString(evidence?.sourceUrl):
-			"source "+source+" / 取得時点未確認（過去日付が確認できる履歴のみ参考）";
+		const observed=readMaterialString(evidence?.fetchedAt);
+		const stamp=verified?"締切前取得 "+observed+" / "+readMaterialString(evidence?.sourceUrl):
+			"source "+source+" / 取得日時 "+toDisplay(observed)+"（締切前証跡未確認・対象日前履歴のみ参考）";
 		if(/Recent[35]$/u.test(key)){
 			const history=selected.flatMap(row=>readExtraValueRows(row.histories??row.recentSeries));
 			const count=key.endsWith("5")?5:3;
@@ -958,7 +962,7 @@ const buildStructuredHistoryLines=(key:string,rows:MaterialRecord[],racers:BoatR
 			continue;
 		}
 		// Undated frame/course aggregates must never be promoted merely because rows exist.
-		if(!verified){lines.push(head+": 取得元 "+source+" / 締切前証跡未確認・予想利用保留");continue;}
+		if(!verified){lines.push(head+": 取得元 "+source+" / 取得日時 "+toDisplay(observed)+" / 締切前証跡未確認・予想利用保留");continue;}
 		lines.push(head+" / "+stamp);
 		if(/Frame(?:Past10|Last10|Stats)$/u.test(key)){
 			const row=selected[0];

@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import ts from "typescript";
+import { load as cheerioLoad } from "cheerio";
+import { readPastCourseCell, preservePredictionHistory } from "./updateBoatVenueExtras.mjs";
+const $=cheerioLoad('<table><tr><td><img alt="3コース"></td><td><img alt="2" title="4"></td><td><img src="mystery6.png"></td><td>１</td></tr></table>');
+const cells=$("td").toArray();
+assert.deepEqual(cells.map(c=>readPastCourseCell($,c)),["3","","","1"]);
+const read=p=>fs.readFileSync(p,"utf8");
+const load=(path,deps={})=>{
+ const module={exports:{}};
+ const js=ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+ new Function("exports","module","require",js)(module.exports,module,id=>{if(id in deps)return deps[id];throw Error(id);});
+ return module.exports;
+};
+const {buildBoatPredictionMaterial:build}=load("src/lib/boatPredictionMaterial.ts",{
+ "./boatPredictionGptCopy":load("src/lib/boatPredictionGptCopy.ts"),"./boatExhibitionParticipation":load("src/lib/boatExhibitionParticipation.ts"),
+ "./boatVenueFeatures":{buildBoatVenueFeatureFullMaterial:()=>"",buildBoatVenueUserInsightMaterial:()=>""}
+});
+const date="2026-12-14",raceNo=3,deadlineTime="16:12";
+const racers=Array.from({length:6},(_,i)=>({frameNo:i+1,name:"test-"+(i+1),registrationNo:String(4001+i),class:"A1"}));
+const race={raceNo,deadlineTime,racers,exhibitions:[]};
+const venue={id:"wakamatsu",venueCode:"20",venueName:"若松",date,races:[race]};
+const ev=kind=>({date:"20261214",raceNo,fetchedAt:date+"T15:01:00+09:00",sourceUrl:"https://www.wmb.jp/modules/yosou/group-syussou.php?day=20261214&race=3&if=1&kind="+kind});
+const base=r=>({frameNo:r.frameNo,registerNo:r.registrationNo,playerName:r.name,source:"wmb.jp"});
+const frame=racers.map(r=>({...base(r),historyEvidence:ev(5),courseHistory:["1","","3"],finishHistory:["1","転","3"],startTimingHistory:[".13","F.02",""],frameWinRate:"7.00",frameAverageStart:".15",frameStartOrder:"2.3"}));
+const recent=racers.map(r=>({...base(r),historyEvidence:ev(3),histories:[{venueName:"唐津",grade:"一般",dateRange:"26/11/26～26/11/30",results:"5336転"},{venueName:"若松",dateRange:"26/12/13～26/12/14",results:"66666666"},{venueName:"不明",dateRange:"11/01～11/03",results:"55555555"}]}));
+const course=racers.map(r=>({...base(r),historyEvidence:ev(2),courseRows:Array.from({length:6},(_,i)=>({courseNo:i+1,entryCount:String(20+i),averageStart:".18",firstCount:"0",secondCount:"4",thirdCount:"3",unsafe:"LEAK_COURSE"}))}));
+const raceExtra={raceNo,wakamatsuFramePast10:frame,wakamatsuNationalRecent3:recent,wakamatsuCourseStats:course,wakamatsuSeriesResults:[{comment:"LEAK_CURRENT_SERIES"}]};
+const out=build({venue,race,raceExtra,includeVenueContext:false});
+assert.equal(out.split("コース: 進入回数").length-1,36);
+assert.equal(out.split("過去10走（公式掲載順）").length-1,6);
+assert.equal(out.split("26/11/26～26/11/30 / 着順 5336転").length-1,6);
+assert.ok(out.includes("ST F.02 / 着 転"));
+assert.ok(out.includes("1着回数 0"));
+for(const token of ["LEAK_","66666666","55555555"])assert.ok(!out.includes(token),token);
+const later=frame.map(row=>({...row,historyEvidence:{...row.historyEvidence,fetchedAt:date+"T16:13:00+09:00"},finishHistory:["6","6","6","6","6","6","6","6","6","6"]}));
+const common={date,venues:[venue]},old={date,venues:[{venueCode:"20",races:[raceExtra]}]},latest={date,venues:[{venueCode:"20",races:[{...raceExtra,wakamatsuFramePast10:later}]}]};
+preservePredictionHistory(latest,old,common);
+const restored=latest.venues[0].races[0];
+assert.deepEqual(restored.predictionHistorySnapshots.wakamatsuFramePast10,frame);
+assert.deepEqual(restored.wakamatsuFramePast10,later);
+const replay=build({venue,race,raceExtra:restored,includeVenueContext:false});
+assert.ok(replay.includes("ST F.02 / 着 転"));
+const held=build({venue,race,raceExtra:{...raceExtra,wakamatsuFramePast10:later},includeVenueContext:false});
+assert.ok(!held.includes("ST F.02 / 着 転"));
+assert.ok(held.includes("締切前証跡未確認・予想利用保留"));
+const wrong=frame.map(r=>({...r,registerNo:"9999"}));
+const wrongOut=build({venue,race,raceExtra:{...raceExtra,wakamatsuFramePast10:wrong},includeVenueContext:false});
+assert.ok(!wrongOut.includes("ST F.02 / 着 転"));
+const fukuoka={...venue,venueCode:"22",venueName:"福岡"};
+const unavailable=build({venue:fukuoka,race,raceExtra:{},includeVenueContext:false});
+for(const label of ["福岡全国直近3節","福岡当地直近3節","福岡コース別成績"])assert.ok(unavailable.includes(label));
+console.log("[Q1-D PASS] image-label safety, 36 course rows, 6x10 positions, dated histories, source identity, cutoff retention, missing Fukuoka routes");
