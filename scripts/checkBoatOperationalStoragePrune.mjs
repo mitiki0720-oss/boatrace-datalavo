@@ -251,7 +251,12 @@ for (const [key,mod,read,save] of [
  storage.setItem(key,JSON.stringify(records));
  const exact=storage.getItem(key);
  storage.failKeys.add(key);
- const failed=mod[save](records);
+ // Prediction edits use an explicit race key in production. Legacy rows can
+ // legitimately reparse and generate new parsedAt values during bulk comparison.
+ // Exercise quota failure on the supported explicit-save path, not the bulk HOLD.
+ const failed=key===BOAT_PREDICTION_STORAGE_KEY
+  ? mod[save](records,Object.keys(records)[0])
+  : mod[save](records);
  assert.equal(failed.ok,false);
  assert.equal(failed.reason,"quota-exceeded");
  assert.equal(storage.getItem(key),exact);
