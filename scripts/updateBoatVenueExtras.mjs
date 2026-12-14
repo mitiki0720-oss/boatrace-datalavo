@@ -618,6 +618,29 @@ function readCellText($, cell) {
 	return compactText($(cell).text());
 }
 
+// An image is not a numeric course unless the official markup explicitly says so.
+export function readPastCourseCell($, cell) {
+	const candidates = [readCellText($, cell)];
+	$(cell).find("img").each((_,img)=>{
+		candidates.push($(img).attr("alt") ?? "", $(img).attr("title") ?? "");
+	});
+	const values = new Set(candidates.map(value=>String(value).normalize("NFKC").trim().match(/^([1-6])(?:コース|号艇)?$/u)?.[1]).filter(Boolean));
+	return values.size === 1 ? [...values][0] : "";
+}
+
+function historyResponseEvidence(requestedUrl, responseUrl, fetchedAt) {
+	try {
+		const requested = new URL(requestedUrl), actual = new URL(responseUrl);
+		if (requested.origin !== actual.origin || requested.pathname !== actual.pathname ||
+			[...requested.searchParams].some(([k,v])=>actual.searchParams.get(k)!==v)) return undefined;
+		return {sourceUrl:actual.href, fetchedAt, date:requested.searchParams.get("day"), raceNo:Number(requested.searchParams.get("race"))};
+	} catch {return undefined;}
+}
+
+function attachHistoryEvidence(rows, evidence) {
+	return rows.map(row=>({...row,...(evidence?{historyEvidence:evidence}:{})}));
+}
+
 function readCellSegments($, cell) {
 	const segments = [];
 	let current = "";
@@ -2637,7 +2660,7 @@ function createKaratsuWarnings(sourceStatus, settledMap, extraWarnings = []) {
 	return [...warnings, ...extraWarnings.filter(Boolean)];
 }
 
-async function fetchHtml(url) {
+async function fetchHtml(url, captureHistory) {
 	const response = await fetch(url, {
 		headers: {
 			"user-agent": "Mozilla/5.0 (compatible; KURARI-DATALAVO/1.0; +https://example.com)",
@@ -2650,7 +2673,9 @@ async function fetchHtml(url) {
 		throw new Error(`HTTP ${response.status} ${response.statusText}`);
 	}
 
-	return response.text();
+	const html = await response.text();
+	captureHistory?.(historyResponseEvidence(url, response.url, getJstTimestamp()));
+	return html;
 }
 
 async function fetchTokonameHtml(url) {
@@ -2915,7 +2940,7 @@ function toMikuniksRaceUrl(raceNo) {
 	return new URL(String(Number(raceNo)), MIKUNIKS_RACES_BASE_URL).toString();
 }
 
-async function fetchFukuokaHtml(url) {
+async function fetchFukuokaHtml(url, captureHistory) {
 	const response = await fetch(url, {
 		headers: {
 			"user-agent": "Mozilla/5.0",
@@ -2929,7 +2954,9 @@ async function fetchFukuokaHtml(url) {
 		throw new Error(`HTTP ${response.status} ${response.statusText}`);
 	}
 
-	return response.text();
+	const html = await response.text();
+	captureHistory?.(historyResponseEvidence(url, response.url, getJstTimestamp()));
+	return html;
 }
 
 async function fetchKojimaHtml(url) {
@@ -4417,7 +4444,8 @@ function parseWakamatsuFramePast10(html) {
 
 			rows.push({
 				frameNo,
-				courseHistory: firstCells.slice(3, 13).map((cell) => readCellText($, cell)).slice(0, 10),
+				...parseWakamatsuIdentity($, firstCells[1]),
+				courseHistory: firstCells.slice(3, 13).map((cell) => readPastCourseCell($, cell)).slice(0, 10),
 				finishHistory: secondCells.slice(1, 11).map((cell) => readCellText($, cell)).slice(0, 10),
 				startTimingHistory: [],
 				frameWinRate: readCellText($, firstCells[13]),
@@ -7357,7 +7385,8 @@ async function fetchWakamatsuRaceExtra({ date, raceNo }) {
 	};
 
 	const entries = Object.entries(urls);
-	const settled = await Promise.allSettled(entries.map(([, url]) => fetchHtml(url)));
+	const historyEvidence = {};
+	const settled = await Promise.allSettled(entries.map(([key, url]) => fetchHtml(url, evidence=>{historyEvidence[key]=evidence;})));
 	const htmlByKey = Object.fromEntries(
 		entries.map(([key], index) => [key, settled[index]?.status === "fulfilled" ? settled[index].value : ""]),
 	);
@@ -7368,10 +7397,10 @@ async function fetchWakamatsuRaceExtra({ date, raceNo }) {
 	const startExhibition = parseWakamatsuStartExhibition(htmlByKey.start);
 	const originalExhibition = parseWakamatsuOriginalExhibition(htmlByKey.original);
 	const wakamatsuSeriesResults = parseWakamatsuSeriesResults(htmlByKey.series);
-	const wakamatsuCourseStats = parseWakamatsuCourseStats(htmlByKey.course);
-	const wakamatsuNationalRecent3 = parseWakamatsuNationalRecent3(htmlByKey.national3);
-	const wakamatsuLocalRecent3 = parseWakamatsuLocalRecent3(htmlByKey.local3);
-	const wakamatsuFramePast10 = parseWakamatsuFramePast10(htmlByKey.frame10);
+	const wakamatsuCourseStats = attachHistoryEvidence(parseWakamatsuCourseStats(htmlByKey.course), historyEvidence.course);
+	const wakamatsuNationalRecent3 = attachHistoryEvidence(parseWakamatsuNationalRecent3(htmlByKey.national3), historyEvidence.national3);
+	const wakamatsuLocalRecent3 = attachHistoryEvidence(parseWakamatsuLocalRecent3(htmlByKey.local3), historyEvidence.local3);
+	const wakamatsuFramePast10 = attachHistoryEvidence(parseWakamatsuFramePast10(htmlByKey.frame10), historyEvidence.frame10);
 	const wakamatsuScoreRateGuide = parseWakamatsuScoreRateGuide(htmlByKey.score);
 	const weatherActual = parseWakamatsuWeatherActual(htmlByKey.start);
 	const weatherCondition = normalizeVenueWeatherCondition(weatherActual, {
@@ -7850,7 +7879,7 @@ function parseFukuokaFramePast10(html) {
 			registerNo: identity.registerNo,
 			playerName: identity.playerName,
 			profile: identity.profile,
-			courseHistory: firstCells.slice(3, 13).map((cell) => readCellText($, cell)).slice(0, 10),
+			courseHistory: firstCells.slice(3, 13).map((cell) => readPastCourseCell($, cell)).slice(0, 10),
 			finishHistory: secondCells.slice(1, 11).map((cell) => readCellText($, cell)).slice(0, 10),
 			startTimingHistory: [],
 			frameWinRate: readCellText($, firstCells[13]),
@@ -9170,12 +9199,13 @@ async function buildTodaVenueExtras(feed, date) {
 }
 
 async function fetchFukuokaRaceExtra({ date, raceNo, sharedScoreHtml = "" }) {
+	let frameHistoryEvidence;
 	const settled = await Promise.allSettled([
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "syussou" })),
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "cyokuzen" })),
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "tenji_info" })),
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "setsukan" })),
-		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "waku10" })),
+		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "waku10" }), evidence=>{frameHistoryEvidence=evidence;}),
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "tokuhayami" })),
 	]);
 
@@ -9206,7 +9236,7 @@ async function fetchFukuokaRaceExtra({ date, raceNo, sharedScoreHtml = "" }) {
 	const fukuokaMotorEvaluation = parseFukuokaMotorEvaluation(fukuokaEntryRows, fukuokaBeforeInfo);
 	const fukuokaSeriesResults = parseFukuokaSeriesResults(seriesHtml);
 	const fukuokaRacerComments = parseFukuokaRacerComments(syussouHtml);
-	const fukuokaFramePast10 = parseFukuokaFramePast10(frame10Html);
+	const fukuokaFramePast10 = attachHistoryEvidence(parseFukuokaFramePast10(frame10Html), frameHistoryEvidence);
 	const fukuokaScoreRateGuide = parseFukuokaScoreRateGuide(scoreHtml, fukuokaEntryRows, sharedScoreHtml);
 	const fukuokaCourseStats = parseFukuokaCourseStats();
 	const fukuokaNationalRecent3 = parseFukuokaNationalRecent3();
@@ -19014,6 +19044,44 @@ async function createHeiwajimaVenue(feed) {
 	}
 }
 
+const predictionHistoryKeys = ["wakamatsuCourseStats","wakamatsuFramePast10","fukuokaFramePast10"];
+export function preservePredictionHistory(output, previous, commonFeed) {
+	if (output?.date !== commonFeed?.date) return;
+	const date = output.date;
+	for (const venue of output.venues ?? []) {
+		const common = commonFeed.venues?.find(v=>String(v.venueCode)===String(venue.venueCode));
+		const oldVenue = previous?.date===date ? previous.venues?.find(v=>String(v.venueCode)===String(venue.venueCode)) : undefined;
+		for (const race of venue.races ?? []) {
+			const commonRace = common?.races?.find(r=>Number(r.raceNo)===Number(race.raceNo));
+			const oldRace = oldVenue?.races?.find(r=>Number(r.raceNo)===Number(race.raceNo));
+			const deadline = Date.parse(date+"T"+(commonRace?.deadlineTime??"")+":00+09:00");
+			if (!Number.isFinite(deadline)) continue;
+			const valid = (rows, key) => Array.isArray(rows) && rows.length===6 && new Set(rows.map(r=>Number(r.frameNo))).size===6 &&
+				rows.every(row=>{
+					const id = String(row.registrationNo??row.registerNo??"");
+					const expected = commonRace.racers?.find(r=>Number(r.frameNo)===Number(row.frameNo));
+					const ev = row.historyEvidence;
+					const at = Date.parse(ev?.fetchedAt??"");
+					if (!id || id!==String(expected?.registrationNo??"") || ev?.date!==date.replaceAll("-","") ||
+						Number(ev?.raceNo)!==Number(race.raceNo)||!Number.isFinite(at)||at>=deadline||
+						at<Date.parse(date+"T00:00:00+09:00")) return false;
+					try{
+						const u=new URL(ev.sourceUrl);
+						const pathOk=key==="fukuokaFramePast10"?u.origin==="https://www.boatrace-fukuoka.com"&&u.pathname==="/modules/yosou/waku10.php":
+							u.origin==="https://www.wmb.jp"&&u.pathname==="/modules/yosou/group-syussou.php"&&u.searchParams.get("kind")===(key==="wakamatsuCourseStats"?"2":"5");
+						return pathOk&&u.searchParams.get("day")===ev.date&&Number(u.searchParams.get("race"))===Number(race.raceNo);
+					}catch{return false;}
+				});
+			for (const key of predictionHistoryKeys) {
+				if (valid(race[key],key)) continue;
+				const candidates = [oldRace?.[key], oldRace?.predictionHistorySnapshots?.[key],race.predictionHistorySnapshots?.[key]].filter(rows=>valid(rows,key));
+				candidates.sort((a,b)=>Date.parse(b[0].historyEvidence.fetchedAt)-Date.parse(a[0].historyEvidence.fetchedAt));
+				if (candidates.length) race.predictionHistorySnapshots={...(race.predictionHistorySnapshots??{}),[key]:candidates[0]};
+			}
+		}
+	}
+}
+
 export async function main(rawOptions = parseUpdateBoatVenueExtrasOptions()) {
 	setOutputDirectory(rawOptions.outputDir);
 	const timestamps = getJstTimestampParts(rawOptions.targetDate);
@@ -19163,6 +19231,7 @@ export async function main(rawOptions = parseUpdateBoatVenueExtrasOptions()) {
 		venues,
 	};
 	const preservationResult = preserveVenueExtrasFeed(output, previousVenueExtrasFeed, { generatedAt });
+	preservePredictionHistory(output, previousVenueExtrasFeed, feed);
 
 	await mkdir(path.dirname(venueExtrasPath), { recursive: true });
 	await writeFile(venueExtrasPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
