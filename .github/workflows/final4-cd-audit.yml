@@ -1,0 +1,103 @@
+name: FINAL-4 C D isolated compatibility audit
+on:
+  push:
+    branches: [final4-cd-compatibility-20261214]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Extend isolated fixtures only
+        shell: bash
+        run: |
+          cat >> scripts/checkBoatPredictionStorageCompact.test.mjs <<'UNIT'
+          
+          test("FINAL4 C: 168 legacy rows, omission guard, bulk-change guard, quota, normal save and exact round trip",()=>{
+           const records=Object.fromEntries(Array.from({length:168},(_,i)=>{const r=record(i,{extraFixture:{zero:0,empty:"",nullValue:null,order:[3,1,2]}});return [r.raceKey,r]}));
+           const legacy=JSON.stringify(records);
+           const f=fixtureStorage({[KEY]:legacy,"unrelated-keirin":"untouched","kurari-boat-data-labo-practice-results":"practice-sentinel","kurari-boat-data-labo-johnson-predictions":"johnson-sentinel","kurari-boat-data-labo-review-summary-drafts":"draft-sentinel"});
+           const baseline=read();assert.equal(f.writes,0);
+           const omitted={...baseline};delete omitted["fixture-0"];
+           assert.equal(save(omitted).ok,false);assert.equal(f.writes,0);assert.equal(f.map.get(KEY),legacy);
+           const changed=json(baseline);changed["fixture-1"].predictionText+=" unauthorized";
+           assert.equal(save(changed).ok,false);assert.equal(f.writes,0);assert.equal(f.map.get(KEY),legacy);
+           f.fail=true;assert.equal(save(baseline).ok,false);assert.equal(f.map.get(KEY),legacy);f.fail=false;
+           assert.equal(save(baseline).ok,true);
+           const packed=f.map.get(KEY),parsed=JSON.parse(packed);
+           assert.equal(Object.keys(parsed).length,168);
+           for(const [k,v] of Object.entries(records))assert.deepEqual(json(restore(parsed[k])),json(v),k);
+           assert.deepEqual(json(read()),json(baseline));
+           assert.equal(f.map.get("unrelated-keirin"),"untouched");
+           assert.equal(f.map.get("kurari-boat-data-labo-practice-results"),"practice-sentinel");
+           assert.equal(f.map.get("kurari-boat-data-labo-johnson-predictions"),"johnson-sentinel");
+           assert.equal(f.map.get("kurari-boat-data-labo-review-summary-drafts"),"draft-sentinel");
+           console.log("[FINAL4-C]",JSON.stringify({records:168,exactRestored:168,omissionHold:true,bulkChangeHold:true,quotaOriginalPreserved:true,otherKeysPreserved:true,legacyBytes:bytes(legacy),compactBytes:bytes(packed),scope:"synthetic"}));
+          });
+          
+          UNIT
+          cat > "$RUNNER_TEMP/final4-review.js" <<'BROWSER'
+          
+            // Isolated runner only: compare both representations with the actual Review UI.
+            const pairs=[["betSectionText","betSectionText"],["parseWarnings","warnings"],["parseStatus","parseStatus"],["parsedAt","parsedAt"],["parserVersion","parserVersion"],["invalidBetRows","invalidRows"],["duplicateBetRows","duplicateRows"],["totalStakeYen","totalStakeYen"]];
+            const legacyRecord={...record,rawPredictionText:record.predictionText,betSummary:{...record.betSummary,bets:record.parsedBets}};
+            for(const [a,b] of pairs)if(Object.hasOwn(record,a)&&!Object.hasOwn(legacyRecord.betSummary,b))legacyRecord.betSummary[b]=record[a];
+            const legacy=JSON.stringify({...read(),[record.raceKey]:legacyRecord});
+            const review=async(raw,label)=>{
+             const prior=doc();localStorage.setItem(K+"prediction-records",raw);
+             frame.src="/boatrace-datalavo/?final4="+label+"#review-page";
+             await wait(()=>doc()!==prior&&doc().querySelector(".boat-review-venue-card"),"review load "+label);
+             const venue=await wait(()=>Array.from(doc().querySelectorAll(".boat-review-venue-card")).find(b=>b.querySelector(".boat-review-venue-head strong")?.textContent===record.venueName),"review venue");
+             venue.click();
+             await wait(()=>doc().querySelector(".boat-review-detail h2")?.textContent.includes(record.venueName),"selected venue");
+             await wait(()=>doc().querySelector(".boat-review-detail .boat-review-chip-row")?.innerText.includes("予想 1R"),"one local prediction visible");
+             const metrics=doc().querySelector(".boat-review-detail").innerText;
+             const overview=doc().querySelector(".boat-review-performance").innerText;
+             const exports={};
+             for(const title of ["PREDICTION COPY","RESULT COPY"]){
+              const card=await wait(()=>Array.from(doc().querySelectorAll(".boat-review-copy-card")).find(x=>x.textContent.includes(title)&&!x.querySelector("button").disabled),title);
+              const buttons=card.querySelectorAll("button");
+              win().__s3copy="";const previous=win().__s3downloads.length;buttons[0].click();
+              const copied=await wait(()=>win().__s3copy,title+" clipboard");
+              buttons[1].click();const downloaded=await wait(()=>win().__s3downloads.length>previous&&win().__s3downloads[previous],title+" TXT");
+              yes(downloaded===copied||downloaded==="\uFEFF"+copied,title+" clipboard TXT exact");
+              exports[title]={copied,downloaded};
+             }
+             yes(exports["PREDICTION COPY"].copied.includes(txt),"fixture raw text exported");
+             yes(localStorage.getItem(K+"prediction-records")===raw,"review changed prediction storage");
+             return {metrics,overview,exports};
+            };
+            const oldReview=await review(legacy,"legacy");
+            const newReview=await review(compact,"compact");
+            yes(JSON.stringify(oldReview)===JSON.stringify(newReview),"Review metrics / copy / TXT differ");
+            yes(localStorage.getItem("unrelated-s5")==="untouched","other origin key changed");
+            results.push({final4D:true,reviewMetricsExact:true,predictionCopyExact:true,predictionTxtExact:true,resultCopyExact:true,resultTxtExact:true,scope:"synthetic local browser",predictionChars:newReview.exports["PREDICTION COPY"].copied.length,resultChars:newReview.exports["RESULT COPY"].copied.length});
+          
+          BROWSER
+          python3 - <<'PY'
+          import pathlib,os
+          p=pathlib.Path('scripts/checkBoatIndexedDbPageCompatibility.mjs')
+          s=p.read_text()
+          anchor='  results.push("normal UI JSON export: exact text and 10 bets; unrelated keys unchanged");'
+          assert s.count(anchor)==1
+          s=s.replace(anchor,anchor+pathlib.Path(os.environ['RUNNER_TEMP'],'final4-review.js').read_text())
+          p.write_text(s)
+          PY
+      - name: C - exact codec, normal storage save and fail-closed protection
+        run: node --test scripts/checkBoatPredictionStorageCompact.test.mjs
+      - name: Review and parser regression
+        run: |
+          node scripts/checkBoatPredictionBetParser.mjs
+          node --test scripts/checkBoatReviewLiveResults.test.mjs scripts/checkBoatPredictionCopyRangeV3.test.mjs
+      - run: npm run build
+      - name: Backup readback and tampering protection
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s4
+      - name: D - normal UI save, reload, JSON, Review, copy and TXT parity
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s5
