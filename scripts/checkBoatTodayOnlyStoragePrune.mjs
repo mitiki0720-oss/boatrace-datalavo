@@ -28,7 +28,7 @@ const predictionPageSource = readSource(path.join("src", "pages", "PredictionPag
 const notifySource = readSource(path.join("scripts", "notifyBoatSlackHits.mjs"));
 
 assert.doesNotMatch(johnsonStorageSource, /BOAT_JOHNSON_FALLBACK_KEEP_DAYS/);
-assert.match(operationalPruneSource, /const nextRecords = \{ \.\.\.records \}/);
+assert.match(operationalPruneSource, /date >= params\.activeDate/);
 assert.match(operationalPruneSource, /HOLD/);
 assert.match(localMaintenanceSource, /ok: false, removedCount: 0/);
 assert.match(predictionPageSource, /pruneBoatJohnsonPredictionRecordsByDate\(johnsonSaveResult.records, \[activePredictionDate\]\)/);

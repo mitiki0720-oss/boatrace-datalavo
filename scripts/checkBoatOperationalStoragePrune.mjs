@@ -180,8 +180,8 @@ assert.equal(getBoatOperationDate(new Date("2026-06-04T17:00:00.000Z")), "2026-0
 const pureWarnings = [];
 const pureRecords = { old: {date:"2026-06-03"}, previous: {date:"2026-06-04"}, current: {date:"2026-06-05"}, future: {date:"2026-06-06"}, invalid: {date:""} };
 const purePruned = pruneBoatRecordMapByOperationalDate(pureRecords,{activeDate:"2026-06-05",previousDate:"2026-06-04",archiveVerifiedDates:["2026-06-03"],label:"fixture",warnings:pureWarnings});
-assert.deepEqual(purePruned.records,pureRecords);
-assert.equal(purePruned.removedCount,0);
+assert.deepEqual(Object.keys(purePruned.records).sort(),["current","future","invalid"]);
+assert.equal(purePruned.removedCount,2);
 assert.ok(pureWarnings.some(w=>w.includes("HOLD")));
 function seedOperationalStorage() {
 	storage.clear();
@@ -213,18 +213,29 @@ function seedOperationalStorage() {
 
 seedOperationalStorage();
 storage.setItem(BOAT_OPERATIONAL_STORAGE_PRUNE_MARKER_KEY,"2026-06-04");
-const before = [...storage.map.entries()];
-for (const reason of ["mount","focus","visibilitychange","pageshow","reload"]) {
- const result=await pruneBoatOperationalStorageOnce({activeDate:"2026-06-05",previousDate:"2026-06-04",archiveVerifiedDates:["2026-06-03","2026-06-04"],reason});
- assert.equal(result.skipped,false);
- assert.deepEqual(result.result.removed,{prediction:0,practice:0,johnson:0});
- assert.ok(result.result.warnings.length);
- assert.deepEqual([...storage.map.entries()],before,"rollover must not modify any raw bytes");
+
+const keys = [BOAT_PREDICTION_STORAGE_KEY, BOAT_PRACTICE_RESULT_STORAGE_KEY, BOAT_JOHNSON_PREDICTION_STORAGE_KEY];
+const before = Object.fromEntries(keys.map(k=>[k,getJson(k)]));
+const result=await pruneBoatOperationalStorageOnce({activeDate:"2026-06-05",previousDate:"2026-06-04",archiveVerifiedDates:[],reason:"02:00 JST"});
+assert.deepEqual(result.result.removed,{prediction:2,practice:2,johnson:2});
+for(const key of keys) {
+ const expected=Object.fromEntries(Object.entries(before[key]).filter(([,r])=>!["2026-06-03","2026-06-04"].includes(r.date)));
+ assert.deepEqual(getJson(key),expected,"all surviving raw fields unchanged");
 }
+assert.equal(storage.getItem(BOAT_OPERATIONAL_STORAGE_PRUNE_MARKER_KEY),"2026-06-05");
+const after=[...storage.map.entries()];
+for(const reason of ["mount","focus","visibilitychange","pageshow","reload"]) {
+ const again=await pruneBoatOperationalStorageOnce({activeDate:"2026-06-05",reason});
+ assert.equal(again.skipped,true);
+ assert.deepEqual([...storage.map.entries()],after);
+}
+storage.setItem(BOAT_OPERATIONAL_STORAGE_PRUNE_MARKER_KEY,"2026-06-04");
 const bad=storage.getItem(BOAT_PREDICTION_STORAGE_KEY);
 storage.setItem(BOAT_PREDICTION_STORAGE_KEY,"{invalid");
 const corrupt=await pruneBoatOperationalStorageOnce({activeDate:"2026-06-05"});
+assert.equal(corrupt.result.prediction.ok,false);
 assert.ok(corrupt.result.warnings.length);
+assert.equal(storage.getItem(BOAT_OPERATIONAL_STORAGE_PRUNE_MARKER_KEY),"2026-06-04");
 assert.equal(storage.getItem(BOAT_PREDICTION_STORAGE_KEY),"{invalid");
 storage.setItem(BOAT_PREDICTION_STORAGE_KEY,bad);
 for (const [key,mod,read,save] of [
@@ -250,7 +261,7 @@ storage.clear();
 const many=Object.fromEntries(Array.from({length:201},(_,i)=>["p"+i,practiceRecord("p"+i,"2026-06-05")]));
 assert.equal(practiceStorage.saveBoatPracticeResultRecords(many).ok,true);
 assert.equal(Object.keys(getJson(BOAT_PRACTICE_RESULT_STORAGE_KEY)).length,201,"no automatic 200/120 row trim");
-console.log("[S7] rollover byte parity, omitted keys HOLD, invalid raw HOLD, quota preservation, 201 practice rows");
+console.log("[S7] prior days expired, surviving raw fields exact, invalid raw HOLD, quota preservation, 201 practice rows");
 originalConsoleInfo("[check:boat-operational-storage-prune] passed");
 console.info = originalConsoleInfo;
 console.warn = originalConsoleWarn;
