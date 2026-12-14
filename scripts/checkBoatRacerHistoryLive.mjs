@@ -32,3 +32,26 @@ for(const [code,n,kind,url,parse] of configs){
 }
 console.log("[Q1-D SUMMARY]",JSON.stringify({pass,hold,samples:configs.length}));
 if(hold)process.exitCode=1;
+
+// Discover the exact common-official DOM for a future bounded per-racer fallback.
+// Read-only; no output is used as prediction data by this probe.
+const target=feed.venues.find(v=>String(v.venueCode).padStart(2,"0")==="22")?.races.find(r=>Number(r.raceNo)===7)?.racers[0];
+if(target){
+ const id=String(target.registrationNo);
+ for(const type of ["back3","course"]){
+  const url="https://www.boatrace.jp/owpc/pc/data/racersearch/"+type+"?toban="+id;
+  try{
+   const response=await fetch(url,{headers:{"user-agent":"Mozilla/5.0","accept-language":"ja"},signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw Error("HTTP "+response.status);
+   const u=new URL(response.url);
+   if(u.origin!=="https://www.boatrace.jp"||u.pathname!=="/owpc/pc/data/racersearch/"+type||u.searchParams.get("toban")!==id)throw Error("redirect identity");
+   const html=await response.text(),$=load(html);
+   const compact=x=>String(x??"").replace(/\s+/g," ").trim();
+   const headings=$("h1,h2,h3,h4,.title16_title,.title7_mainLabel").toArray().map(e=>({tag:e.tagName,cls:$(e).attr("class"),text:compact($(e).text()).slice(0,120)})).filter(x=>x.text);
+   const tables=$("table").toArray().map(e=>({cls:$(e).attr("class"),before:compact($(e).parent().prev().text()).slice(0,100),head:compact($(e).find("thead").text()).slice(0,200),rows:$(e).find("tbody tr").slice(0,7).toArray().map(r=>$(r).children("td,th").toArray().map(c=>({text:compact($(c).text()).slice(0,180),images:$(c).find("img").toArray().map(img=>$(img).attr("alt")),classes:$(c).attr("class")})))}));
+   const profileLabels=$("dt").toArray().filter(e=>compact($(e).text())==="登録番号").map(e=>compact($(e).next().text()));
+   console.log("[Q1-D COMMON PROBE]",JSON.stringify({type,id,url,profileLabels,headings,tables}).slice(0,26000));
+  }catch(error){console.log("[Q1-D COMMON HOLD]",type,id,String(error));}
+  await new Promise(resolve=>setTimeout(resolve,750));
+ }
+}
