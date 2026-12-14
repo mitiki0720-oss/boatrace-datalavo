@@ -1,0 +1,71 @@
+name: FINAL-3 live read-only browser audit
+on:
+  push:
+    branches: [final3-live-audit-20261214]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser driver
+        run: npm install --prefix "$RUNNER_TEMP/boat-live-audit" --no-save --ignore-scripts playwright@1.55.0
+      - name: Audit exact published revision, public feeds and browser console
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/boat-live-audit"
+          cat > audit.mjs <<'JS'
+          import { chromium } from 'playwright';
+          import { createHash } from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const base='https://mitiki0720-oss.github.io/boatrace-datalavo/';
+          const expected='8e16b2805b05b8569ea1280a553baa59526d4eb6';
+          const date='2026-12-14';
+          const get=async path=>{const u=new URL(path,base);u.searchParams.set('final3',String(Date.now()));return fetch(u,{cache:'no-store',signal:AbortSignal.timeout(15000),headers:{'Cache-Control':'no-cache'}})};
+          let marker;
+          for(let i=0;i<24;i++){try{const r=await get('deployment-revision.json');if(r.ok)marker=await r.json();if(marker?.sourceSha===expected&&marker?.jstDate===date)break;}catch(e){console.log('[marker retry]',e.message)}await new Promise(r=>setTimeout(r,5000));}
+          console.log('[LIVE MARKER]',JSON.stringify(marker));assert.equal(marker?.sourceSha,expected);assert.equal(marker?.jstDate,date);
+          const feeds={};
+          for(const name of ['today.generated.json','today-race-details.generated.json','venue-extras.generated.json','upcoming-schedule.generated.json']){
+            const r=await get('data/boatrace/'+name);assert.equal(r.status,200,name);const buf=Buffer.from(await r.arrayBuffer());const v=JSON.parse(buf.toString());feeds[name]={bytes:buf.length,sha256:createHash('sha256').update(buf).digest('hex'),date:v.date??null,venues:Array.isArray(v.venues)?v.venues.length:null,races:Array.isArray(v.venues)?v.venues.reduce((a,x)=>a+(Array.isArray(x.races)?x.races.length:0),0):null};
+            if(name!=='upcoming-schedule.generated.json')assert.equal(v.date,date,name);
+          }
+          console.log('[LIVE FEEDS]',JSON.stringify(feeds));assert.equal(feeds['today.generated.json'].sha256,feeds['today-race-details.generated.json'].sha256);
+          assert.equal(feeds['today.generated.json'].sha256,'3482791461cf99620e71eac50e646e6880eb649687c8f08e18d9de14550847de');
+          assert.equal(feeds['venue-extras.generated.json'].sha256,'72d18f99128a26929f7966e09a0f7a85e46ae94f837ce508bf050a52daf447a6');
+          const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
+          const failures=[];const results=[];
+          const routes=[['dashboard-page','h2','Fresh water insights'],['races-page','main','今日のレース'],['prediction-page','.boat-prediction-paste-textarea',null],['review-page','main','今日の結果整理'],['mobile-page','h1','Mobile Race Deck']];
+          try{
+            for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
+              const context=await browser.newContext({viewport,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
+              const page=await context.newPage();let events=[];let requests=[];
+              const safe=u=>{try{let x=new URL(u);return x.origin+x.pathname}catch{return String(u).slice(0,300)}};
+              page.on('console',m=>{if(['error','warning'].includes(m.type()))events.push({kind:m.type(),text:m.text().slice(0,500)})});
+              page.on('pageerror',e=>events.push({kind:'pageerror',text:e.message.slice(0,500)}));
+              page.on('response',r=>{if(r.status()>=400)events.push({kind:'http',status:r.status(),url:safe(r.url())});if(r.url().startsWith(base))requests.push({status:r.status(),url:safe(r.url())})});
+              page.on('requestfailed',r=>events.push({kind:'requestfailed',url:safe(r.url()),error:r.failure()?.errorText}));
+              for(const [route,selector,expectedText] of routes){
+                events=[];requests=[];
+                try{
+                  const response=await page.goto(base+'#'+route,{waitUntil:'domcontentloaded',timeout:30000});
+                  const target=page.locator(selector).first();await target.waitFor({state:'visible',timeout:20000});
+                  if(expectedText)await page.waitForFunction(({selector,expectedText})=>[...document.querySelectorAll(selector)].some(x=>x.textContent.includes(expectedText)),{selector,expectedText},{timeout:20000});
+                  await page.waitForLoadState('networkidle',{timeout:20000}).catch(()=>{});
+                  const view=await page.evaluate(()=>({title:document.title,images:[...document.images].filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.getAttribute('src')),bodyChars:document.body.innerText.length}));
+                  const record={viewport:viewport.width,route,documentStatus:response?.status()??null,view,events,feedRequests:requests.filter(x=>x.url.includes('/data/boatrace/')&&x.url.endsWith('.json'))};results.push(record);
+                  if(view.images.length||events.some(x=>['error','pageerror','http','requestfailed'].includes(x.kind)&&x.error!=='net::ERR_ABORTED'))failures.push({viewport:viewport.width,route,reason:'browser diagnostic',events,brokenImages:view.images});
+                }catch(e){failures.push({viewport:viewport.width,route,error:e.message,events});}
+              }
+              await context.close();
+            }
+          }finally{await browser.close();}
+          console.log('[LIVE BROWSER]',JSON.stringify(results));console.log('[LIVE FAILURES]',JSON.stringify(failures));
+          const end=await get('deployment-revision.json');assert.equal((await end.json()).sourceSha,expected,'published revision changed during audit');
+          assert.equal(failures.length,0);assert.equal(results.length,10);
+          JS
+          node audit.mjs
