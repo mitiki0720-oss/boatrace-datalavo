@@ -50,7 +50,7 @@ def parse_k_row(line,day,venue,race):
 
 def parse_k_detail(text,expected_date):
     venue=None;race=None;day=None;day_no=None;rows=[];accepted=[];seen=set();held=Counter()
-    meetings={};race_keys=set();unknown_prefix=Counter();duplicate_keys=set()
+    meetings={};race_keys=set();unknown_prefix=Counter();duplicate_keys=set();unknown_context=Counter()
     def flush():
         nonlocal rows
         if race is not None:
@@ -91,11 +91,14 @@ def parse_k_detail(text,expected_date):
                 # Token only: no names, odds or payout data in logs.
                 token=line.strip().split()[0]
                 unknown_prefix[token if re.fullmatch(r"[A-Z0-9]{1,3}",token) else "OTHER"]+=1
+                # Only allow-listed labels and structural counts; never log result text.
+                label=next((v for v in ("単勝","複勝","2連単","2連複","3連単","3連複","拡連複","決まり手","返還","中止","不成立") if token==v),"UNCLASSIFIED")
+                unknown_context[label]+=1
     flush()
     accepted=[r for r in accepted if (r["venueCode"],r["raceNo"]) not in duplicate_keys]
     seen-=duplicate_keys
     return {"rows":accepted,"held":dict(held),"raceKeys":race_keys,"acceptedKeys":seen,
-            "meetings":meetings,"unknownPrefix":dict(unknown_prefix)}
+            "meetings":meetings,"unknownPrefix":dict(unknown_prefix),"unknownContext":dict(unknown_context)}
 
 def parse_k(text,expected_date):
     d=parse_k_detail(text,expected_date)
