@@ -1,6 +1,7 @@
 // Read-only audit of the exact already-configured venue tabs. No generated JSON writes.
 import fs from "node:fs";
 import {load} from "cheerio";
+import {parseCommonRacerHistory} from "./boatCommonRacerHistory.mjs";
 import {parseWakamatsuFramePast10,parseWakamatsuNationalRecent3,parseWakamatsuLocalRecent3,parseWakamatsuCourseStats,parseFukuokaFramePast10} from "./updateBoatVenueExtras.mjs";
 const feed=JSON.parse(fs.readFileSync("public/data/boatrace/today-race-details.generated.json","utf8"));
 const date=feed.date.replaceAll("-","");
@@ -51,7 +52,10 @@ if(target){
    const tables=$("table").toArray().map(e=>({cls:$(e).attr("class"),before:compact($(e).parent().prev().text()).slice(0,100),head:compact($(e).find("thead").text()).slice(0,200),rows:$(e).find("tbody tr").slice(0,7).toArray().map(r=>$(r).children("td,th").toArray().map(c=>({text:compact($(c).text()).slice(0,180),images:$(c).find("img").toArray().map(img=>$(img).attr("alt")),classes:$(c).attr("class")})))}));
    const profileLabels=$("dt").toArray().filter(e=>compact($(e).text())==="登録番号").map(e=>compact($(e).next().text()));
    console.log("[Q1-D COMMON PROBE]",JSON.stringify({type,id,url,profileLabels,headings,tables}).slice(0,26000));
-  }catch(error){console.log("[Q1-D COMMON HOLD]",type,id,String(error));}
+   const parsed=parseCommonRacerHistory(html,type,id,feed.date);
+   console.log("[Q1-D COMMON PARSED]",JSON.stringify({type,id,count:type==="back3"?parsed?.histories?.filter(h=>h.dateRange).length??0:parsed?.courseRows?.length??0}));
+   if(!parsed)throw Error("common official parser returned no verified data");
+  }catch(error){console.log("[Q1-D COMMON HOLD]",type,id,String(error));process.exitCode=1;}
   await new Promise(resolve=>setTimeout(resolve,750));
  }
 }

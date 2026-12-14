@@ -890,7 +890,7 @@ const structuredHistoryKey = (key: string) => /(?:NationalRecent[35]|LocalRecent
 	&& !["shimonosekiRacerCourseStats","edogawaRacerCourseStats","gamagoriCourseStats","mikuniCourseResults"].includes(key);
 const historyFinish = (value: unknown) => {
 	const t=readMaterialString(value).normalize("NFKC");
-	return /^[1-6FL欠転妨落失不返中沈責選棄事故\s・/-]+$/u.test(t) ? t : "";
+	return /^[1-6FL欠転妨落失不返中沈責選棄事故\s・/\[\]-]+$/u.test(t) ? t : "";
 };
 const historyMetric = (value: unknown) => {
 	const t=readMaterialString(value).normalize("NFKC");
@@ -925,6 +925,10 @@ const historyEvidenceValid = (row:MaterialRecord,key:string,venue:BoatTodayVenue
 		readMaterialString(ev.date)!==date.replace(/-/g,"")||Number(ev.raceNo)!==Number(race.raceNo))return false;
 	try{
 		const u=new URL(readMaterialString(ev.sourceUrl));
+		if(key==="fukuokaNationalRecent3"||key==="fukuokaCourseStats") {
+			const id=readMaterialString(row.registerNo??row.registrationNo), path=key==="fukuokaNationalRecent3"?"back3":"course";
+			return row.source==="boatrace.jp"&&ev.scope==="common-racer-national"&&ev.registrationNo===id&&/^\d{4}$/u.test(id)&&u.origin==="https://www.boatrace.jp"&&u.pathname==="/owpc/pc/data/racersearch/"+path&&u.searchParams.getAll("toban").length===1&&u.searchParams.get("toban")===id;
+		}
 		const kind:Record<string,string>={wakamatsuCourseStats:"2",wakamatsuNationalRecent3:"3",wakamatsuLocalRecent3:"4",wakamatsuFramePast10:"5"};
 		const pathOk=key==="fukuokaFramePast10"?u.origin==="https://www.boatrace-fukuoka.com"&&u.pathname==="/modules/yosou/waku10.php":
 			u.origin==="https://www.wmb.jp"&&u.pathname==="/modules/yosou/group-syussou.php"&&!!kind[key]&&u.searchParams.get("kind")===kind[key];
@@ -944,11 +948,13 @@ const buildStructuredHistoryLines=(key:string,rows:MaterialRecord[],racers:BoatR
 		const evidence=readFirstRecord(selected[0].historyEvidence);
 		const source=readMaterialString(selected[0].source);
 		const domains:Record<string,string>={wakamatsu:"wmb.jp",fukuoka:"boatrace-fukuoka.com",toda:"boatrace-toda.jp",hamanako:"boatrace-hamanako.jp",tsu:"boatrace-tsu.com",biwako:"boatrace-biwako.jp",kojima:"kojimaboat.jp",ashiya:"boatrace-ashiya.com",tokuyama:"boatrace-tokuyama.jp",tokoname:"boatrace-tokoname.jp",tamagawa:"boatrace-tamagawa.com",omura:"omurakyotei.jp",karatsu:"boatrace-karatsu.jp",miyajima:"boatrace-miyajima.com",amagasaki:"boatrace-amagasaki.jp"};
-		const expectedDomain=Object.entries(domains).find(([prefix])=>key.startsWith(prefix))?.[1];
+		const commonNational=(key==="fukuokaNationalRecent3"||key==="fukuokaCourseStats")&&source==="boatrace.jp";
+		const expectedDomain=commonNational?"boatrace.jp":Object.entries(domains).find(([prefix])=>key.startsWith(prefix))?.[1];
 		if(!source||!expectedDomain||source!==expectedDomain||selected.some(row=>readMaterialString(row.source)!==source)){lines.push(head+": 出典未確認・予想利用保留");continue;}
 		const verified=selected.every(row=>historyEvidenceValid(row,key,venue,race));
 		const observed=readMaterialString(evidence?.fetchedAt);
-		const stamp=verified?"締切前取得 "+observed+" / "+readMaterialString(evidence?.sourceUrl):
+		if(commonNational&&!verified){lines.push(head+": 共通公式の締切前証跡未確認・予想利用保留");continue;}
+		const stamp=verified?(commonNational?"共通公式・全国成績"+(key==="fukuokaCourseStats"?"（集計期間未確認）":"")+" / ":"")+"締切前取得 "+observed+" / "+readMaterialString(evidence?.sourceUrl):
 			"source "+source+" / 取得日時 "+toDisplay(observed)+"（締切前証跡未確認・対象日前履歴のみ参考）";
 		if(/Recent[35]$/u.test(key)){
 			const history=selected.flatMap(row=>readExtraValueRows(row.histories??row.recentSeries));
@@ -976,7 +982,7 @@ const buildStructuredHistoryLines=(key:string,rows:MaterialRecord[],racers:BoatR
 				const hits=courses.filter(row=>readMaterialNumber(row.courseNo??row.course)===c);
 				if(hits.length!==1){lines.push("  "+c+"コース: 未取得／重複");continue;}
 				const row=hits[0];
-				const pairs:[string,unknown][]=[["進入回数",row.entryCount],["進入率",row.entryRate],["平均ST",row.averageStart??row.averageStartTiming],["1着回数",row.firstCount],["2着回数",row.secondCount],["3着回数",row.thirdCount],["1着率",row.firstRate],["2着率",row.secondRate],["3着率",row.thirdRate],["4着率",row.fourthRate],["5着率",row.fifthRate],["6着率",row.sixthRate]];
+				const pairs:[string,unknown][]=[["進入回数",row.entryCount],["進入率",row.entryRate],["3連対率",row.thirdPlaceRateTotal],["平均ST",row.averageStart??row.averageStartTiming],["平均S順",row.averageStartOrder],["1着回数",row.firstCount],["2着回数",row.secondCount],["3着回数",row.thirdCount],["1着率",row.firstRate],["2着率",row.secondRate],["3着率",row.thirdRate],["4着率",row.fourthRate],["5着率",row.fifthRate],["6着率",row.sixthRate]];
 				lines.push("  "+c+"コース: "+(pairs.map(([label,value])=>historyMetric(value)?label+" "+historyMetric(value):"").filter(Boolean).join(" / ")||"詳細未取得"));
 			}
 		}
@@ -1004,7 +1010,7 @@ const buildExtraCollectionBlock = (
 			const explicitFukuokaMissing=context.venue.venueName==="福岡"&&key.startsWith("fukuoka")&&["fukuokaNationalRecent3","fukuokaLocalRecent3","fukuokaCourseStats"].includes(key);
 			if(rows.length||saved.length||explicitFukuokaMissing){
 				lines.push("■ "+(extraKeyLabels[key]??key));
-				if(!rows.length&&!saved.length){lines.push("- 未取得（公式の対応ページ／取得経路未確認）");continue;}
+				if(!rows.length&&!saved.length){lines.push(key==="fukuokaLocalRecent3"?"- 未取得（当地専用取得経路未確認）":"- 未取得（共通公式補完の取得／締切前証跡未確認）");continue;}
 				lines.push(...buildStructuredHistoryLines(key,raceRows,racers,context.venue,context.race,saved));
 			}
 			continue;

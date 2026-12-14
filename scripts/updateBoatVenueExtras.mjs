@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { load } from "cheerio";
+import { createCommonHistoryCollector, commonHistoryEvidenceValid } from "./boatCommonRacerHistory.mjs";
 import { preserveVenueExtrasFeed, readJsonIfExists } from "./boatExhibitionSnapshotPreservation.mjs";
 import { getJstTimestamp as getSharedJstTimestamp, getJstTimestampParts, normalizeTargetDate } from "./boatRaceDate.mjs";
 
@@ -9309,7 +9310,7 @@ async function fetchFukuokaRaceExtra({ date, raceNo, sharedScoreHtml = "" }) {
 	};
 }
 
-async function createFukuokaVenue(feed, date) {
+async function createFukuokaVenue(feed, date, previousVenue) {
 	const fukuokaVenue = findVenue(feed, FUKUOKA_VENUE_NAME);
 
 	if (!fukuokaVenue) {
@@ -9321,9 +9322,13 @@ async function createFukuokaVenue(feed, date) {
 		const races = getRaceList(fukuokaVenue);
 		const sharedScoreHtml = await fetchFukuokaHtml(toFukuokaScoreRankingUrl()).catch(() => "");
 		const raceExtras = [];
+		const historyCollector = createCommonHistoryCollector({date,races,previousVenue});
 
 		for (const race of races) {
-			raceExtras.push(await fetchFukuokaRaceExtra({ date, raceNo: race.raceNo, sharedScoreHtml }));
+			const extra=await fetchFukuokaRaceExtra({ date, raceNo: race.raceNo, sharedScoreHtml });
+			const fallback=await historyCollector.collect(race,extra.fukuokaEntryRows);
+			for(const [key,rows] of Object.entries(fallback)) if(!extra[key]?.length) extra[key]=rows;
+			raceExtras.push(extra);
 			await sleep(REQUEST_INTERVAL_MS);
 		}
 
@@ -19044,7 +19049,7 @@ async function createHeiwajimaVenue(feed) {
 	}
 }
 
-const predictionHistoryKeys = ["wakamatsuCourseStats","wakamatsuFramePast10","fukuokaFramePast10"];
+const predictionHistoryKeys = ["wakamatsuCourseStats","wakamatsuFramePast10","fukuokaFramePast10","fukuokaCourseStats","fukuokaNationalRecent3"];
 export function preservePredictionHistory(output, previous, commonFeed) {
 	if (output?.date !== commonFeed?.date) return;
 	const date = output.date;
@@ -19066,6 +19071,7 @@ export function preservePredictionHistory(output, previous, commonFeed) {
 						Number(ev?.raceNo)!==Number(race.raceNo)||!Number.isFinite(at)||at>=deadline||
 						at<Date.parse(date+"T00:00:00+09:00")) return false;
 					try{
+						if (key==="fukuokaCourseStats"||key==="fukuokaNationalRecent3") return String(venue.venueCode).padStart(2,"0")==="22"&&commonHistoryEvidenceValid(row,key,date,race.raceNo,deadline);
 						const u=new URL(ev.sourceUrl);
 						const pathOk=key==="fukuokaFramePast10"?u.origin==="https://www.boatrace-fukuoka.com"&&u.pathname==="/modules/yosou/waku10.php":
 							u.origin==="https://www.wmb.jp"&&u.pathname==="/modules/yosou/group-syussou.php"&&u.searchParams.get("kind")===(key==="wakamatsuCourseStats"?"2":"5");
@@ -19210,7 +19216,7 @@ export async function main(rawOptions = parseUpdateBoatVenueExtrasOptions()) {
 		venueMap.set(todaVenue.venueName, mergeVenueRecord(venueMap.get(todaVenue.venueName) ?? null, todaVenue));
 	}
 
-	const fukuokaVenue = await createFukuokaVenue(targetFeed, date);
+	const fukuokaVenue = await createFukuokaVenue(targetFeed, date, previousVenueExtrasFeed?.venues?.find(v=>String(v.venueCode).padStart(2,"0")==="22"));
 	if (fukuokaVenue) {
 		venueMap.set(fukuokaVenue.venueName, mergeVenueRecord(venueMap.get(fukuokaVenue.venueName) ?? null, fukuokaVenue));
 	}
