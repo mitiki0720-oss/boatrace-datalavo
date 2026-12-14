@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { hasOfficialResultIdentity, hasExplicitOfficialResultInvalidation } from "./boatExhibitionSnapshotPreservation.mjs";
+import { getBoatOperationalDateKey } from "./lib/boatOperationalDate.mjs";
 
 export const PUBLIC_FEEDS = ["today.generated.json", "today-race-details.generated.json", "venue-extras.generated.json"];
 const confirmed = (x) => ["confirmed", "finished"].includes(x?.status);
@@ -18,10 +19,13 @@ export function validDate(value) {
 }
 const result = (status, reason, date) => ({ status, reason, targetDate: validDate(date) ? date : "", allowed: status === "READY", exitCode: status === "READY" ? 0 : status.startsWith("SKIPPED_") ? 20 : 1 });
 export function checkTargetDate(targetDate, now, phase = "start") {
-	const today = jstToday(now);
+	const today = getBoatOperationalDateKey(now);
 	if (!validDate(targetDate)) return result("PUBLICATION_ERROR", "Missing or invalid target date", targetDate);
 	if (targetDate < today) return result(phase === "start" ? "SKIPPED_OLD_DATE" : "SKIPPED_DATE_CHANGED", "Target " + targetDate + " is older than JST today " + today, targetDate);
-	if (targetDate > today) return result("PUBLICATION_ERROR", "Future target date " + targetDate + "; JST today " + today, targetDate);
+	if (targetDate > today) {
+		if(targetDate===jstToday(now)) return result("SKIPPED_BEFORE_CUTOVER", "New day is not active before 02:00 JST",targetDate);
+		return result("PUBLICATION_ERROR", "Future target date " + targetDate + "; JST active day " + today, targetDate);
+	}
 	return result("READY", "Target matches JST today " + today, targetDate);
 }
 function raceMap(feed, targetDate) {
@@ -142,7 +146,7 @@ export function evaluatePublication({ phase, targetDate, now = new Date(), plan,
 }
 export function runGuard(argv, io) {
 	const arg = (key, fallback) => { const i = argv.indexOf(key); return i < 0 ? fallback : argv[i + 1]; };
-	const phase = arg("--phase", "check"), now = io.now(), today = jstToday(now);
+	const phase = arg("--phase", "check"), now = io.now(), today = getBoatOperationalDateKey(now);
 	const planPath = arg("--plan"), requested = arg("--target-date");
 	const plan = phase === "start" || phase === "inspect" ? null : io.readPlan(planPath);
 	const targetDate = requested === "auto" ? today : requested ?? plan?.targetDate;

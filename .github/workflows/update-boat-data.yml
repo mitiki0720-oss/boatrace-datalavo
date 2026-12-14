@@ -30,11 +30,11 @@ on:
         default: ""
         type: string
   schedule:
-    # JST 00:05, 06:05, 08:00 initial; 07:13-23:13 every 30 min (UTC cron).
+    # JST 02:05, 06:05, 08:00 initial; 07:13-23:13 every 30 min (UTC cron).
     # 12:43 and 21:43 use existing broad results recovery; other slots use bounded delta.
     # 23:30 final retains all-race result and exhibition backfill.
     # Event status (:00/:30) and midnight (:20/:50) keep their separate schedules.
-    - cron: "5 15 * * *"
+    - cron: "5 17 * * *"
     - cron: "5 21 * * *"
     - cron: "0 23 * * *"
     - cron: "13 0-14,22-23 * * *"

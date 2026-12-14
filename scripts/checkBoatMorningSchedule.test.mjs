@@ -15,7 +15,7 @@ const hash = (text) => createHash("sha256").update(text).digest("hex");
 
 test("08:00 JST cron is added once and earlier schedules remain", () => {
 	const cronLines = [...workflow.matchAll(/^\s+- cron: "([^"]+)"$/gm)].map((match) => match[1]);
-	assert.deepEqual(cronLines, ["5 15 * * *", "5 21 * * *", morningCron, "13 0-14,22-23 * * *", "43 0-2,4-11,13,22-23 * * *", "43 3,12 * * *", "30 14 * * *"]);
+	assert.deepEqual(cronLines, ["5 17 * * *", "5 21 * * *", morningCron, "13 0-14,22-23 * * *", "43 0-2,4-11,13,22-23 * * *", "43 3,12 * * *", "30 14 * * *"]);
 	assert.match(workflow, /group: boat-race-generated-data-main\s+cancel-in-progress: false/);
 });
 
