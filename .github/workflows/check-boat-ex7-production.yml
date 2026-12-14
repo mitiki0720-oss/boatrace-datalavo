@@ -1,0 +1,17 @@
+name: Boat EX7 production read-only measurements
+on:
+  push:
+    branches: [boat-ex7-production-measurement]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Measure actual published website in a fresh Chromium profile
+        run: node scripts/auditBoatProductionDelivery.mjs
