@@ -108,7 +108,7 @@ test("read-only actual committed daily JSON audit at its recorded capture time",
 
 test("Q1 odds provenance, missing source, cutoff and atomic fallback",()=>{
  const rows=[];
- for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++)if(new Set([a,b,c]).size===3)rows.push({combination:[a,b,c].join("-"),odds:String(rows.length+1)});
+ for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++)if(new Set([a,b,c]).size===3)rows.push({combination:[a,b,c].join("-"),odds:String(rows.length+1),popularity:undefined});
  const evidence={source:"official:owpc-html+odds3t",sourceUrl:"https://www.boatrace.jp/owpc/pc/race/odds3t?rno=1&jcd=21&hd=20261214",updatedAt:"2026-12-14T10:00:00+09:00",fetchedAt:"2026-12-14T10:01:00+09:00",deadlineAt:"2026-12-14T10:10:00+09:00",updatedAtKind:"official-display",closing:false,timeKind:"pre-cutoff"};
  assert.equal(inspectTrifectaOdds(rows).status,"complete");
  assert.equal(inspectTrifectaOdds([...rows,rows[0]]).duplicate,1);

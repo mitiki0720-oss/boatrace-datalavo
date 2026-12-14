@@ -2159,25 +2159,27 @@ export function parseDetailedResultPage(html) {
 }
 
 function createFinalOddsSnapshot(oddsPreview) {
-	if (!oddsPreview) {
-		return null;
-	}
-
+	if (!oddsPreview) return null;
 	const normalized = normalizeOddsPreview(oddsPreview, oddsPreview?.updatedAt ?? "");
-	const hasOdds = (normalized.trifectaTop?.length ?? 0) > 0 || (normalized.exactaTop?.length ?? 0) > 0 || (normalized.quinellaTop?.length ?? 0) > 0 || (normalized.trifectaAll?.length ?? 0) > 0;
-
-	if (!hasOdds) {
-		return null;
-	}
-
+	const closing = evidence => evidence?.closing === true &&
+		evidence.timeKind === "cutoff" &&
+		Number.isFinite(Date.parse(evidence.fetchedAt ?? "")) &&
+		Number.isFinite(Date.parse(evidence.deadlineAt ?? "")) &&
+		Date.parse(evidence.fetchedAt) >= Date.parse(evidence.deadlineAt);
+	const three = closing(normalized.trifectaEvidence) && normalized.trifectaAll.length > 0 &&
+		inspectTrifectaOdds(normalized.trifectaAll).status !== "invalid";
+	const two = closing(normalized.twoTicketEvidence);
+	if (!three && !two) return null;
 	return {
-		trifectaTop: normalized.trifectaTop,
-		exactaTop: normalized.exactaTop,
-		quinellaTop: normalized.quinellaTop,
-		trifectaAll: normalized.trifectaAll,
-		exactaAll: normalized.exactaAll,
-		quinellaAll: normalized.quinellaAll,
-		updatedAt: normalized.updatedAt,
+		trifectaTop: three ? normalized.trifectaTop : [],
+		exactaTop: two ? normalized.exactaTop : [],
+		quinellaTop: two ? normalized.quinellaTop : [],
+		trifectaAll: three ? normalized.trifectaAll : [],
+		exactaAll: two ? normalized.exactaAll : [],
+		quinellaAll: two ? normalized.quinellaAll : [],
+		updatedAt: three ? normalized.trifectaEvidence.updatedAt : normalized.twoTicketEvidence.updatedAt,
+		trifectaEvidence: three ? normalized.trifectaEvidence : undefined,
+		twoTicketEvidence: two ? normalized.twoTicketEvidence : undefined,
 	};
 }
 
@@ -2440,7 +2442,7 @@ export function mergeOddsIntoRace(baseOddsPreview, officialOddsPreview, generate
 	// The rows, timestamp and provenance for a ticket are selected as a unit.
 	const newQuality = inspectTrifectaOdds(official.trifectaAll);
 	const oldQuality = inspectTrifectaOdds(base.trifectaAll);
-	const oldAt = Date.parse(base.trifectaEvidence?.updatedAt ?? base.updatedAt ?? "");
+	const oldAt = Date.parse(base.trifectaEvidence?.updatedAt ?? "");
 	const newAt = Date.parse(official.trifectaEvidence?.updatedAt ?? "");
 	const older = Number.isFinite(oldAt) && Number.isFinite(newAt) && newAt < oldAt;
 	const takeThree = official.trifectaAll.length > 0 && !older &&
@@ -2460,7 +2462,10 @@ export function mergeOddsIntoRace(baseOddsPreview, officialOddsPreview, generate
 		updatedAt: three.trifectaEvidence?.updatedAt ?? three.updatedAt ?? null,
 		trifectaEvidence: three.trifectaEvidence,
 		twoTicketEvidence: two.twoTicketEvidence,
-		sourceObservations: [three.trifectaEvidence, two.twoTicketEvidence].filter(Boolean),
+		sourceObservations: [
+			...(three.sourceObservations ?? []).filter(item => item?.url === three.trifectaEvidence?.sourceUrl),
+			...(two.sourceObservations ?? []).filter(item => item?.url === two.twoTicketEvidence?.sourceUrl),
+		],
 		preCutoffTrifecta: verifiedPreTrifecta(three.trifectaAll, three.trifectaEvidence) ? undefined : retained,
 	};
 }

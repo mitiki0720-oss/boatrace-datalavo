@@ -1457,7 +1457,7 @@ const preOddsEvidenceValid = (evidence: MaterialRecord | null, race: BoatRaceIte
 	try {
 		const u = new URL(readMaterialString(evidence.sourceUrl));
 		return u.origin === "https://www.boatrace.jp" && u.pathname === "/owpc/pc/race/"+ticket &&
-			u.searchParams.get("hd") === date.replaceAll("-","") && u.searchParams.get("jcd") === venueCode &&
+			u.searchParams.get("hd") === date.replace(/-/g,"") && u.searchParams.get("jcd") === venueCode &&
 			Number(u.searchParams.get("rno")) === Number(race.raceNo);
 	} catch { return false; }
 };
@@ -1516,7 +1516,10 @@ const buildOddsBlock = (race: BoatRaceItem, venue: BoatTodayVenueItem, raceExtra
 		.filter(row => !fullKeys.has(readMaterialString(row.combination)));
 	const total = full.length + topOnly.length;
 	const timeKind = readMaterialString(evidence?.timeKind);
+	const legacyCutoff = Date.parse(readMaterialString(venue.date)+"T"+readMaterialString(race.deadlineTime)+":00+09:00");
+	const legacyAt = Date.parse(updatedAt);
 	const cutoffLabel = timeKind === "cutoff" || timeKind === "cutoff-or-later" ? "締切時・締切後" :
+		!evidence && Number.isFinite(legacyCutoff) && Number.isFinite(legacyAt) && legacyAt >= legacyCutoff ? "締切時・締切後の可能性（証跡なし）" :
 		timeKind === "pre-cutoff" && preOddsEvidenceValid(evidence,race,venue,"odds3t") ? "締切前" : "未確認";
 	const lines = [
 		"券種: 3連単",
