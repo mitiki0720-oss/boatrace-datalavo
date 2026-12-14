@@ -9,14 +9,14 @@ const feed=JSON.parse(readFileSync(join(dist,"data/boatrace/today.generated.json
 const fixed=Date.parse(feed.generatedAt||feed.date+"T12:00:00+09:00");
 assert.ok(feed.venues?.length&&Number.isFinite(fixed),"valid committed fixture");
 const injected="<script>(()=>{const RealDate=Date,fixed="+fixed+";class TestDate extends RealDate{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}window.Date=TestDate;window.__s3copy='';window.__s3downloads=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__s3copy=t}}});const create=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{if(b instanceof Blob)b.text().then(t=>window.__s3downloads.push(t));return create(b)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)return;return click.call(this)};})();</script>";
-function browserDriver(){
+function browserDriver(ex6=false){
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
  const yes=(v,m)=>{if(!v)throw Error(m)};
  const frame=document.createElement("iframe");frame.style="width:1280px;height:900px";document.body.append(frame);
  const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
  const wait=async(f,label,timeout=30000)=>{const end=Date.now()+timeout;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error("timeout "+label+" "+(doc()?.body?.innerText||"").slice(-4000))};
  const K={predictions:"kurari-boat-data-labo-prediction-records",practice:"kurari-boat-data-labo-practice-results",johnson:"kurari-boat-data-labo-johnson-predictions",reviewDrafts:"kurari-boat-data-labo-review-summary-drafts"};
- const base="/boatrace-datalavo/?boatStorageS2=1";
+ const base=ex6?"/boatrace-datalavo/":"/boatrace-datalavo/?boatStorageS2=1";
  const txt=["【展開予想】","S3原文保持🐟","【買い目📝】","厚め2点","01 1-2-3","02 1-3-2","本線3点","03 1-2-4","04 1-3-4","05 1-4-2","中穴3点","06 2-1-3","07 2-1-4","08 3-1-2","大穴2点","09 4-1-2","10 5-1-2","【設計メモ】","原文保持"].join("\n");
  const route=async(hash,selector,phrase)=>{win().location.hash=hash;await wait(()=>{const e=doc().querySelector(selector);return e&&(!phrase||e.textContent.includes(phrase))},hash);results.push(hash+" render")};
  const button=(container,label)=>Array.from(container.querySelectorAll("button")).find(b=>b.textContent.trim()===label&&!b.disabled);
@@ -44,10 +44,11 @@ function browserDriver(){
      request.onupgradeneeded=()=>{request.transaction.abort();};
      request.onsuccess=()=>{const db=request.result;const tx=db.transaction("records","readonly");const q=tx.objectStore("records").getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close();tx.onabort=()=>{db.close();reject(tx.error)};};
    });
-   const rows=await readRows();
+   const currentRows=()=>ex6?Promise.resolve(Object.entries(JSON.parse(localStorage.getItem(K.predictions)||"{}")).map(([key,value])=>({kind:"predictions",key,value}))):readRows();
+   const rows=await currentRows();
    const saved=rows.filter(x=>x.kind==="predictions"&&x.value.rawPredictionText===txt&&x.value.predictionText===txt);
-   yes(saved.length===1,"one durable IDB record with exact prediction and raw text");
-   results.push("Prediction UI save: exact committed IDB record");
+   yes(saved.length===1,"one durable record with exact prediction and raw text");
+   results.push("Prediction UI save: exact committed "+(ex6?"localStorage":"IDB")+" record");
    
    const old=doc();win().location.reload();
    await wait(()=>doc()!==old&&doc().querySelector(".boat-prediction-paste-textarea"),"reload editor");
@@ -57,15 +58,21 @@ function browserDriver(){
    const raceButton=await wait(()=>Array.from(doc().querySelectorAll("button")).find(b=>b.innerText.split("\n").some(t=>t.trim()===record.raceNo+"R")),"saved race button");
    raceButton.click();
    await wait(()=>doc().querySelector(".boat-prediction-paste-textarea")?.value===txt,"reopen exact text");
-   yes((await readRows()).some(x=>x.kind==="predictions"&&x.key===saved[0].key&&x.value.rawPredictionText===txt),"exact persisted raw after reload");results.push("Prediction reload exact raw text");
+   yes((await currentRows()).some(x=>x.kind==="predictions"&&x.key===saved[0].key&&x.value.rawPredictionText===txt),"exact persisted raw after reload");results.push("Prediction reload exact raw text");
    await route("#review-page","main","今日の結果整理");
+   if(ex6){
+     yes(!doc().body.innerText.includes("MONTHLY FEEDBACK"),"retired Monthly UI absent");
+     const pred=await wait(()=>Array.from(doc().querySelectorAll(".boat-review-copy-card")).find(x=>x.textContent.includes("PREDICTION COPY")&&button(x,"コピー")),"Review prediction export");
+     win().__s3copy="";button(pred,"コピー").click();const originalText=await wait(()=>win().__s3copy,"Review prediction copy");yes(originalText.includes(txt),"prediction copy retains original text");
+     button(pred,"TXT").click();await wait(()=>win().__s3downloads.some(x=>x===originalText||x==="\uFEFF"+originalText),"prediction TXT bytes");results.push("Review prediction clipboard/TXT parity and original text");
+   }
    const card=await wait(()=>Array.from(doc().querySelectorAll(".boat-review-copy-card")).find(x=>x.textContent.includes("RESULT COPY")&&button(x,"コピー")),"Review result export");
    win().__s3copy="";button(card,"コピー").click();const summary=await wait(()=>win().__s3copy,"Review result copy");yes(summary.includes("【全着順】"),"result rank section");
    button(card,"TXT").click();await wait(()=>win().__s3downloads.some(x=>x===summary||x==="\uFEFF"+summary),"Review TXT bytes");results.push("Review result clipboard/TXT parity");
    await route("#mobile-page","h1","Mobile Race Deck");
    await route("#dashboard-page","h2","Fresh water insights");
-   for(const [k,v] of Object.entries(original))yes(localStorage.getItem(k)===v,"legacy source changed "+k);
-   yes(localStorage.getItem("unrelated-s3-sentinel")==="untouched","unrelated storage changed");results.push("legacy and unrelated storage unchanged");
+   if(ex6){yes((await currentRows()).some(x=>x.key===saved[0].key&&x.value.rawPredictionText===txt),"saved original survived all pages");yes(!(await indexedDB.databases()).some(x=>x.name?.includes("kurari-boatrace-storage")),"normal pages do not activate IndexedDB");}else for(const [k,v] of Object.entries(original))yes(localStorage.getItem(k)===v,"legacy source changed "+k);
+   yes(localStorage.getItem("unrelated-s3-sentinel")==="untouched","unrelated storage changed");results.push(ex6?"saved raw text retained and unrelated storage unchanged":"legacy and unrelated storage unchanged");
    await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
   }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error),stack:error.stack})})}
  }
@@ -114,7 +121,9 @@ function browserS4Driver(){
  void run();
 }
 
-const driver="("+(process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
+const ex6=process.argv.includes("--ex6");
+const driver="("+(process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")("+JSON.stringify(ex6)+");";
+const retiredRequests=[];
 const profile=mkdtempSync(join(tmpdir(),"boat-storage-s3-"));
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg"};
 let server,child,timer;
@@ -122,6 +131,7 @@ try{
  const result=await new Promise((done,fail)=>{
   server=createServer((req,res)=>{
    const path=new URL(req.url,"http://127.0.0.1").pathname;
+   if(ex6&&/\/boatrace-datalavo\/(?:data\/(?:boatrace-ex|monthly-review|boatrace\/venue-features)|venue-features-page)(?:\/|$)/.test(path))retiredRequests.push(path);
    if(path==="/s3-result"&&req.method==="POST"){let body="";req.on("data",x=>body+=x);req.on("end",()=>{res.end("ok");try{done(JSON.parse(body))}catch(e){fail(e)}});return}
    if(path==="/s3-test"){res.setHeader("content-type","text/html; charset=utf-8");res.end("<!doctype html><meta charset=utf-8><script type=module src=/s3-driver.js></script>");return}
    if(path==="/s3-driver.js"){res.setHeader("content-type","text/javascript; charset=utf-8");res.end(driver);return}
@@ -137,5 +147,5 @@ try{
   });
   timer=setTimeout(()=>fail(Error("S3 browser timeout")),180000);
  });
- console.log("[boat-s3-page-compatibility]",JSON.stringify(result,null,2));assert.equal(result.ok,true,result.error);
+ console.log(ex6?"[boat-ex6-page-compatibility]":"[boat-s3-page-compatibility]",JSON.stringify({...result,...(ex6?{retiredRequests}: {})},null,2));assert.equal(result.ok,true,result.error);if(ex6)assert.deepEqual(retiredRequests,[],"normal page requests must not load retired data");
 }finally{clearTimeout(timer);child?.kill();server?.close();try{rmSync(profile,{recursive:true,force:true})}catch{}}

@@ -1,0 +1,29 @@
+name: Boat EX6 actual browser compatibility
+on:
+  push:
+    branches: [boat-ex6-live-ui-regression]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/checkBoatIndexedDbPageCompatibility.mjs'
+      - '.github/workflows/check-boat-ex6-browser.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/checkBoatVenueExMonthlyNavigation.mjs
+      - run: npm run build
+      - run: node scripts/checkBoatRetiredPublicAssets.mjs
+      - name: Actual five pages, localStorage save and clipboard/TXT parity
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --ex6
+      - name: Existing S4 staging-only verification
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s4
