@@ -1,5 +1,6 @@
 import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
+import { compactVenueExtrasFeed, restoreVenueExtrasFeed } from "../src/lib/boatVenueExtrasCodec.mjs";
 
 // Source archives remain untouched. Only the delivery boundary is filtered.
 export const RETIRED_WEB_ASSETS = Object.freeze([
@@ -50,7 +51,14 @@ export function retainedPublicAssets() {
         const target = resolve(out, name);
         if (!existsSync(target)) throw Error("Missing daily asset: " + name);
         const bytes = readFileSync(target);
-        const compact = Buffer.from(JSON.stringify(JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/, ""))) + "\n");
+        const original = JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/, ""));
+        let wire = original;
+        // Opt-in at the delivery boundary ONLY; no public source file or scheduled updater changes.
+        if (name === "data/boatrace/venue-extras.generated.json" && process.env.BOAT_L4C_COMPACT_VENUE_EXTRAS === "1") {
+          wire = compactVenueExtrasFeed(original);
+          if (JSON.stringify(restoreVenueExtrasFeed(wire)) !== JSON.stringify(original)) throw Error("L4C: non-exact restoration; build blocked");
+        }
+        const compact = Buffer.from(JSON.stringify(wire) + "\n");
         if (compact.length < bytes.length) writeFileSync(target, compact);
       }
     },

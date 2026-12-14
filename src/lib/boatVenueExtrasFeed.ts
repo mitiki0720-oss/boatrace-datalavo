@@ -1,6 +1,7 @@
 import type { BoatRaceItem, BoatTodayVenueItem } from "./boatraceTypes";
 import { withBasePath } from "./assetPath";
 import { getBoatOperationDate } from "./boatOperationDate";
+import { restoreVenueExtrasFeed } from "./boatVenueExtrasCodec.mjs";
 
 export type BoatVenueExtraRace = {
 	raceNo?: number | string;
@@ -76,7 +77,7 @@ async function fetchRawExtras(): Promise<BoatVenueExtrasFeed | null> {
 	try {
 		const response = await fetch(buildNoCacheFeedUrl(BOAT_VENUE_EXTRAS_URL), { cache: "no-store" });
 		if (!response.ok) return null;
-		const payload = await response.json() as BoatVenueExtrasFeed;
+		const payload = restoreVenueExtrasFeed(await response.json()) as BoatVenueExtrasFeed;
 		return payload && Array.isArray(payload.venues) ? payload : null;
 	} catch { return null; }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { pruneBoatOperationalStorageOnce } from "../lib/boatOperationalStoragePrune";
-import { getBoatReviewArchiveVerifiedDates, loadBoatReviewArchiveIndex } from "../lib/boatReviewArchive";
+import { getNextBoatOperationCutover } from "../lib/boatOperationDate";
 
 export function useBoatOperationalStorageRollover(): void {
 	const runRef = useRef<Promise<unknown> | null>(null);
@@ -15,18 +15,9 @@ export function useBoatOperationalStorageRollover(): void {
 				return;
 			}
 
-			runRef.current = loadBoatReviewArchiveIndex()
-				.then((index) => pruneBoatOperationalStorageOnce({
-					reason,
-					archiveVerifiedDates: getBoatReviewArchiveVerifiedDates(index),
-				}))
-				.catch((error) => {
-					console.warn("[boat-operational-prune] browser prune failed", error);
-					return pruneBoatOperationalStorageOnce({ reason, archiveVerifiedDates: [] });
-				})
-				.finally(() => {
-					runRef.current = null;
-				});
+			runRef.current = pruneBoatOperationalStorageOnce({ reason })
+				.catch(error => console.warn("[boat-operational-prune] browser prune failed", error))
+				.finally(() => { runRef.current = null; });
 		};
 
 		const runWhenVisible = (reason: string) => {
@@ -39,12 +30,22 @@ export function useBoatOperationalStorageRollover(): void {
 		const handleFocus = () => runPrune("focus");
 		const handleVisibilityChange = () => runWhenVisible("visibilitychange");
 
+		let timer: number;
+		const scheduleCutover = () => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				runPrune("02:00 JST");
+				scheduleCutover();
+			}, Math.max(50, getNextBoatOperationCutover() - Date.now() + 50));
+		};
 		runPrune("mount");
+		scheduleCutover();
 		window.addEventListener("pageshow", handlePageShow);
 		window.addEventListener("focus", handleFocus);
 		document.addEventListener("visibilitychange", handleVisibilityChange);
 
 		return () => {
+			window.clearTimeout(timer);
 			window.removeEventListener("pageshow", handlePageShow);
 			window.removeEventListener("focus", handleFocus);
 			document.removeEventListener("visibilitychange", handleVisibilityChange);

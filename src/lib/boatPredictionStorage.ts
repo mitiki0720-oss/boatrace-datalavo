@@ -14,9 +14,68 @@ export const BOAT_PREDICTION_STORAGE_KEY = "kurari-boat-data-labo-prediction-rec
 
 export type BoatPredictionRecordMap = Record<string, BoatPredictionRecord>;
 
-const canUseStorage = () => typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+// Persist only exact duplicate values once. The in-memory/export schema stays unchanged.
+// Retaining parsedBets also supports readers of the preceding application version.
+type StoredBoatBetSummary = Omit<ParsedBoatBetSummary, "bets" | "totalStakeYen"> & { bets?: ParsedBoatBet[]; totalStakeYen?: number };
+type StoredBoatPredictionRecord = Omit<BoatPredictionRecord, "betSummary"> & { betSummary?: StoredBoatBetSummary };
+type StoredBoatPredictionRecordMap = Record<string, StoredBoatPredictionRecord>;
 
-const BOAT_PREDICTION_FALLBACK_KEEP_DAYS = 2;
+// Keep the top-level field for previous-version readers; omit only the exact duplicate in betSummary.
+const SUMMARY_DUPLICATE_PAIRS = [
+	["betSectionText", "betSectionText"], ["parseWarnings", "warnings"],
+	["parseStatus", "parseStatus"], ["parsedAt", "parsedAt"],
+	["parserVersion", "parserVersion"], ["invalidBetRows", "invalidRows"],
+	["duplicateBetRows", "duplicateRows"], ["totalStakeYen", "totalStakeYen"],
+] as const;
+const own = (obj: object, key: string) => Object.prototype.hasOwnProperty.call(obj, key);
+const fields = (obj: object) => obj as Record<string, unknown>;
+
+export function compactBoatPredictionRecordForStorage(record: StoredBoatPredictionRecord): StoredBoatPredictionRecord {
+	const compact: StoredBoatPredictionRecord = { ...record };
+	if (typeof record.rawPredictionText === "string" && record.rawPredictionText === record.predictionText) {
+		delete compact.rawPredictionText;
+	}
+	if (record.betSummary && typeof record.betSummary === "object" && !Array.isArray(record.betSummary)) {
+		const summary: StoredBoatBetSummary = { ...record.betSummary };
+		if (Array.isArray(record.parsedBets) && Array.isArray(summary.bets) &&
+			JSON.stringify(record.parsedBets) === JSON.stringify(summary.bets)) {
+			delete summary.bets;
+		}
+		for (const [top, nested] of SUMMARY_DUPLICATE_PAIRS) {
+			if (own(record, top) && own(summary, nested) && fields(record)[top] !== undefined &&
+				JSON.stringify(fields(record)[top]) === JSON.stringify(fields(summary)[nested])) {
+				delete fields(summary)[nested];
+			}
+		}
+		compact.betSummary = summary;
+	}
+	return compact;
+}
+
+export function restoreBoatPredictionRecordFromStorage(record: StoredBoatPredictionRecord): BoatPredictionRecord {
+	const { betSummary, ...rest } = record;
+	const summary = betSummary ? { ...betSummary } : undefined;
+	if (summary) {
+		for (const [top, nested] of SUMMARY_DUPLICATE_PAIRS) {
+			if (!own(summary, nested) && own(rest, top)) fields(summary)[nested] = fields(rest)[top];
+		}
+	}
+	return {
+		...rest,
+		rawPredictionText: rest.rawPredictionText ?? rest.predictionText,
+		betSummary: summary
+			? { ...summary, bets: summary.bets ?? rest.parsedBets ?? [], totalStakeYen: summary.totalStakeYen ?? rest.totalStakeYen ?? 0 }
+			: undefined,
+	};
+}
+
+export function serializeBoatPredictionRecordsForStorage(records: BoatPredictionRecordMap): string {
+	return JSON.stringify(Object.fromEntries(
+		Object.entries(records).map(([key, record]) => [key, compactBoatPredictionRecordForStorage(record)]),
+	));
+}
+
+const canUseStorage = () => typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 
 const isRecordLike = (value: unknown): value is BoatPredictionRecordMap => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -182,10 +241,6 @@ const reduceBoatPredictionRecords = (records: BoatPredictionRecord[]): BoatPredi
 		return acc;
 	}, {});
 
-const selectLatestPredictionDates = (records: BoatPredictionRecordMap, keepDays = BOAT_PREDICTION_FALLBACK_KEEP_DAYS): string[] => Array.from(
-	new Set(Object.values(records).map((record) => record.date).filter(Boolean)),
-).sort((left, right) => right.localeCompare(left)).slice(0, keepDays);
-
 export function pruneBoatPredictionRecordsByDate(records: BoatPredictionRecordMap, keepDates: string[]): BoatPredictionRecordMap {
 	const keepDateSet = new Set(keepDates.filter(Boolean));
 	if (keepDateSet.size <= 0) {
@@ -273,8 +328,8 @@ export function loadBoatPredictionRecords(): BoatPredictionRecordMap {
 			return {};
 		}
 
-		const records = Object.entries(parsed as BoatPredictionRecordMap).reduce<BoatPredictionRecordMap>((acc, [key, record]) => {
-			acc[key] = hydrateBoatPredictionRecord(record);
+		const records = Object.entries(parsed as StoredBoatPredictionRecordMap).reduce<BoatPredictionRecordMap>((acc, [key, record]) => {
+			acc[key] = hydrateBoatPredictionRecord(restoreBoatPredictionRecordFromStorage(record));
 			return acc;
 		}, {});
 
@@ -285,7 +340,7 @@ export function loadBoatPredictionRecords(): BoatPredictionRecordMap {
 	}
 }
 
-export function saveBoatPredictionRecords(records: BoatPredictionRecordMap): SaveBoatPredictionRecordsResult {
+export function saveBoatPredictionRecords(records: BoatPredictionRecordMap, changedRaceKey?: string): SaveBoatPredictionRecordsResult {
 	if (!canUseStorage()) {
 		return { ok: true, records };
 	}
@@ -293,23 +348,45 @@ export function saveBoatPredictionRecords(records: BoatPredictionRecordMap): Sav
 	const normalizedRecords = reduceBoatPredictionRecords(sortBoatPredictionRecordsByRecency(Object.values(records)));
 
 	try {
-		window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, JSON.stringify(normalizedRecords));
-		return { ok: true, records: normalizedRecords };
+		// Never overwrite with an omitted original or invalid map.
+		const previousRaw = window.localStorage.getItem(BOAT_PREDICTION_STORAGE_KEY);
+		const persisted: StoredBoatPredictionRecordMap = { ...normalizedRecords };
+		if (previousRaw !== null) {
+			const previous: unknown = JSON.parse(previousRaw);
+			if (!previous || typeof previous !== "object" || Array.isArray(previous) ||
+				Object.entries(previous).some(([key, value]) => !value || typeof value !== "object" || Array.isArray(value) ||
+					!Object.prototype.hasOwnProperty.call(normalizedRecords, key))) {
+				console.warn("[boat-storage] HOLD: omitted or invalid originals; backup required");
+				return { ok: false, records: loadBoatPredictionRecords(), reason: "unknown" };
+			}
+			// A save of race A must not silently rewrite distinct or unknown information in race B.
+			// Compact original raw rows directly, never the parser-repaired version of unrelated rows.
+			for (const [key, value] of Object.entries(previous as StoredBoatPredictionRecordMap)) {
+				if (key === changedRaceKey) continue;
+				if (changedRaceKey === undefined &&
+					JSON.stringify(hydrateBoatPredictionRecord(restoreBoatPredictionRecordFromStorage(value))) !==
+					JSON.stringify(normalizedRecords[key])) {
+					console.warn("[boat-storage] HOLD: bulk change requires explicit race key");
+					return { ok: false, records: loadBoatPredictionRecords(), reason: "unknown" };
+				}
+				persisted[key] = value;
+			}
+		}
+		const packed = JSON.stringify(Object.fromEntries(Object.entries(persisted).map(([key, value]) =>
+			[key, compactBoatPredictionRecordForStorage(value)])));
+		if (window.localStorage.getItem(BOAT_PREDICTION_STORAGE_KEY) !== previousRaw) {
+			return { ok: false, records: loadBoatPredictionRecords(), reason: "unknown" };
+		}
+		window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, packed);
+		return { ok: true, records: loadBoatPredictionRecords() };
 	} catch (error) {
 		if (error instanceof DOMException && error.name === "QuotaExceededError") {
-			const fallbackRecords = pruneBoatPredictionRecordsByDate(normalizedRecords, selectLatestPredictionDates(normalizedRecords));
-
-			try {
-				window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, JSON.stringify(fallbackRecords));
-				return { ok: true, records: fallbackRecords, reason: "quota-exceeded" };
-			} catch (fallbackError) {
-				console.error("[boat-prediction-storage] compact save failed", fallbackError);
-				return { ok: false, records: fallbackRecords, reason: "quota-exceeded" };
-			}
+			console.warn("[boat-prediction-storage] HOLD: quota exceeded; originals retained");
+			return { ok: false, records: loadBoatPredictionRecords(), reason: "quota-exceeded" };
 		}
 
 		console.error("[boat-prediction-storage] save failed", error);
-		return { ok: false, records: normalizedRecords, reason: "unknown" };
+		return { ok: false, records: loadBoatPredictionRecords(), reason: "unknown" };
 	}
 }
 
@@ -325,7 +402,7 @@ export function findBoatPredictionRecord(params: {
 	return records[key] ?? records[buildBoatPredictionRaceKey({ ...params, raceId: undefined })];
 }
 
-export function upsertBoatPredictionRecord(record: BoatPredictionRecord): BoatPredictionRecordMap {
+export function upsertBoatPredictionRecordWithResult(record: BoatPredictionRecord): SaveBoatPredictionRecordsResult {
 	const records = loadBoatPredictionRecords();
 	const hydratedRecord = hydrateBoatPredictionRecord(record);
 	const nextRecords: BoatPredictionRecordMap = {
@@ -336,7 +413,11 @@ export function upsertBoatPredictionRecord(record: BoatPredictionRecord): BoatPr
 		},
 	};
 
-	return saveBoatPredictionRecords(nextRecords).records;
+	return saveBoatPredictionRecords(nextRecords, hydratedRecord.raceKey);
+}
+
+export function upsertBoatPredictionRecord(record: BoatPredictionRecord): BoatPredictionRecordMap {
+	return upsertBoatPredictionRecordWithResult(record).records;
 }
 
 export function deleteBoatPredictionRecord(raceKey: string): BoatPredictionRecordMap {
@@ -344,7 +425,5 @@ export function deleteBoatPredictionRecord(raceKey: string): BoatPredictionRecor
 	const nextRecords: BoatPredictionRecordMap = { ...records };
 
 	delete nextRecords[raceKey];
-	saveBoatPredictionRecords(nextRecords);
-
-	return nextRecords;
+	return saveBoatPredictionRecords(nextRecords).records;
 }
