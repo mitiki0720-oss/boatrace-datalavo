@@ -35,7 +35,7 @@ jobs:
           node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatDeadlineDelta.test.mjs
           node scripts/auditBoatDailyPredictionMaterial.mjs
           npm run build
-      - name: K archive reconstruction fixture and bounded official download
+      - name: B/K archive reconstruction fixture and bounded official download
         run: |
           python3 scripts/auditBoatKArchive.py "$(node -p 'require("./public/data/boatrace/today-race-details.generated.json").date')"
       - name: Read-only official tab audit
