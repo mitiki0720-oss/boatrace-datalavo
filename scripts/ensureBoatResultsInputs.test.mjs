@@ -175,7 +175,7 @@ test("date changes during recovery do not install yesterday data", async (t) => 
 	let clock = now();
 	await assert.rejects(ensureBoatResultsInputs({ targetDate, outputDir: dir }, {
 		now: () => clock, log: () => {},
-		initialize: async (options) => { await freshInitial(options); clock = new Date("2032-03-01T00:00:01+09:00"); },
+		initialize: async (options) => { await freshInitial(options); clock = new Date("2032-03-01T02:00:01+09:00"); },
 	}), /SKIPPED_OLD_DATE/);
 	assert.deepEqual(await snapshot(dir), before);
 });
@@ -229,4 +229,13 @@ test("workflow uses recovery between the unchanged start and check guards, only 
 	const check = source.indexOf("boat_publication_guard --phase check", ordinary);
 	assert.ok(start >= 0 && recovery > start && ordinary > recovery && check > ordinary);
 	assert.ok(source.slice(start, recovery).includes('if [[ "$MODE" == "results" || "$MODE" == "delta" ]]; then'));
+});
+
+test("same-date daily reset requires real initialization, not ordinary results",async t=>{
+ const dir=await sandbox(t);
+ for(const name of PUBLIC_FEEDS)await put(dir,name,{version:1,date:targetDate,generatedAt:targetDate+"T02:00:00+09:00",source:"waiting-for-active-date-feed",venues:[]});
+ const before=await snapshot(dir);
+ await assert.rejects(ensure(dir,async()=>{}),/still waiting/);assert.deepEqual(await snapshot(dir),before);
+ assert.equal((await ensure(dir)).status,"INITIAL_COMPLETED");
+ assert.equal((await ensure(dir)).status,"RESULTS_READY");
 });

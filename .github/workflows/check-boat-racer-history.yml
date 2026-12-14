@@ -1,0 +1,45 @@
+name: Q1D racer history quality
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/updateBoatVenueExtras.mjs'
+      - 'scripts/resetBoatDailyFeeds.mjs'
+      - 'scripts/resetBoatDailyFeeds.test.mjs'
+      - 'src/lib/boatOperationDate.ts'
+      - '.github/workflows/reset-boat-daily-feeds.yml'
+      - 'scripts/boatCommonRacerHistory.mjs'
+      - 'src/lib/boatPredictionMaterial.ts'
+      - 'scripts/checkBoatRacerHistoryQuality.mjs'
+      - 'scripts/checkBoatRacerHistoryLive.mjs'
+      - '.github/workflows/check-boat-racer-history.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: startsWith(github.head_ref, 'q1d-racer-history-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Historical fields and time guard
+        run: node scripts/checkBoatRacerHistoryQuality.mjs
+      - name: Existing prediction quality and data retention
+        run: |
+          node scripts/checkBoatPredictionResultLeakGuard.mjs
+          node scripts/checkBoatPredictionCompactMaterial.mjs
+          node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatDeadlineDelta.test.mjs
+          node scripts/auditBoatDailyPredictionMaterial.mjs
+          node --test scripts/resetBoatDailyFeeds.test.mjs scripts/boatTodayPublicationGuard.test.mjs scripts/checkBoatMorningSchedule.test.mjs
+          node scripts/checkBoatMidnightCutover.mjs
+          npm run build
+      - name: Read-only official tab audit
+        if: ${{ !cancelled() }}
+        run: node scripts/checkBoatRacerHistoryLive.mjs

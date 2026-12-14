@@ -9,7 +9,7 @@ import { PUBLIC_FEEDS, checkTargetDate, validDate, validatePublicFeeds } from ".
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const defaultOutput = path.join(projectRoot, "public", "data", "boatrace");
 const hasValue = (v) => v !== null && v !== undefined && v !== "" && (!Array.isArray(v) || v.length > 0);
-const writeJson = (file, value) => fs.writeFile(file, JSON.stringify(value, null, 2) + "\n", "utf8");
+const writeJson = (file, value) => fs.writeFile(file, JSON.stringify(value) + "\n", "utf8");
 
 async function readSnapshot(outputDir) {
 	const rows = await Promise.all(PUBLIC_FEEDS.map(async (name) => {
@@ -84,7 +84,8 @@ export async function ensureBoatResultsInputs(
 	for (const row of Object.values(original)) {
 		if (row.feed?.date > targetDate) throw new Error("INITIAL_HOLD future feed: " + row.name);
 	}
-	const reasons = PUBLIC_FEEDS.filter((name) => original[name].feed?.date !== targetDate);
+	const waiting = feed => feed?.source === "waiting-for-active-date-feed" && feed.venues.length === 0;
+	const reasons = PUBLIC_FEEDS.filter((name) => original[name].feed?.date !== targetDate || waiting(original[name].feed));
 	if (reasons.length === 0) {
 		const feeds = Object.fromEntries(PUBLIC_FEEDS.map((name) => [name, original[name].feed]));
 		validatePublicFeeds(feeds, feeds, targetDate, now());
@@ -111,6 +112,7 @@ export async function ensureBoatResultsInputs(
 		assertTarget(targetDate, now());
 		const generated = await readSnapshot(staging);
 		const feeds = Object.fromEntries(PUBLIC_FEEDS.map((name) => [name, generated[name].feed]));
+		if (PUBLIC_FEEDS.some(name => waiting(feeds[name]))) throw new Error("INITIAL_HOLD daily reset still waiting for official data");
 		// Missing input has no previous facts. Existing real feeds remain the baseline.
 		const baseline = Object.fromEntries(PUBLIC_FEEDS.map((name) => [name, original[name].feed ?? feeds[name]]));
 		validatePublicFeeds(feeds, baseline, targetDate, now());

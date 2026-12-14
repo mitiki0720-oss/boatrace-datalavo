@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { RETIRED_WEB_ASSETS, isRetiredWebAsset } from "./boatRetainedPublicAssets.mjs";
+import { RETIRED_WEB_ASSETS, COMPACT_DAILY_ASSETS, isRetiredWebAsset } from "./boatRetainedPublicAssets.mjs";
 
 const root = process.cwd();
 const src = resolve(root, "public");
@@ -34,8 +34,15 @@ for (const f of walk(src)) {
     totals.retainedFiles++; totals.retainedBytes += bytes;
     const dest = join(out,p);
     assert.ok(existsSync(dest), "Missing retained public file: " + p);
-    assert.equal(statSync(dest).size, bytes, "Size mismatch: " + p);
-    assert.equal(hash(dest), hash(f), "Content mismatch: " + p);
+    if (COMPACT_DAILY_ASSETS.includes(p.replaceAll("\\","/"))) {
+      const parse=file=>JSON.parse(readFileSync(file,"utf8").replace(/^\uFEFF/,""));
+      assert.deepEqual(parse(dest),parse(f),"Daily JSON semantic mismatch: "+p);
+      assert.ok(statSync(dest).size<=bytes,"Daily JSON unexpectedly larger: "+p);
+      console.log("[L1 DIST]",JSON.stringify({path:p,sourceBytes:bytes,distBytes:statSync(dest).size}));
+    } else {
+      assert.equal(statSync(dest).size, bytes, "Size mismatch: " + p);
+      assert.equal(hash(dest), hash(f), "Content mismatch: " + p);
+    }
   }
 }
 for (const p of [

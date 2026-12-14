@@ -2,7 +2,7 @@
 // This prevents a delayed evening slot from being treated as the next day's race update.
 const range = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);
 export const BOAT_UPDATE_SCHEDULES = Object.freeze({
-  "5 15 * * *": { mode:"initial", minutes:[5], hours:[15] },
+  "5 17 * * *": { mode:"initial", minutes:[5], hours:[17] },
   "5 21 * * *": { mode:"initial", minutes:[5], hours:[21] },
   "0 23 * * *": { mode:"initial", minutes:[0], hours:[23] },
   "13 0-14,22-23 * * *": { mode:"delta", minutes:[13], hours:[...range(0,14),22,23] },

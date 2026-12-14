@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageShell } from "../components/layout/PageShell";
 import { withBasePath } from "../lib/assetPath";
 import { loadBoatTodayRaceDetailsFeed } from "../lib/boatDataFeed";
-import { getBoatOperationDate, shiftBoatOperationDate } from "../lib/boatOperationDate";
+import { getBoatOperationDate, getNextBoatOperationCutover } from "../lib/boatOperationDate";
 import { pruneBoatOperationalStorageOnce } from "../lib/boatOperationalStoragePrune";
 import { loadBoatPredictionRecords } from "../lib/boatPredictionStorage";
 import { loadBoatJohnsonPredictionRecords } from "../lib/boatJohnsonPredictionStorage";
@@ -402,8 +402,7 @@ export function ReviewPage() {
 		};
 		const scheduleNextCheck = () => {
 			window.clearTimeout(midnightTimer);
-			const tomorrow = shiftBoatOperationDate(getBoatOperationDate(), 1);
-			const nextMidnight = new Date(`${tomorrow}T00:00:00+09:00`).getTime();
+			const nextMidnight = getNextBoatOperationCutover();
 			midnightTimer = window.setTimeout(checkDate, Math.max(50, nextMidnight - Date.now() + 50));
 		};
 		const onVisibilityChange = () => {
@@ -456,20 +455,28 @@ export function ReviewPage() {
 				setStorageUsageBytes(getBoatLocalStorageUsageBytes());
 			}).catch((error) => console.warn("[boat-review] operational storage prune failed", error));
 		}
-		Promise.all([
-			loadBoatTodayRaceDetailsFeed(),
-			loadBoatReviewArchiveIndex(),
-			loadBoatVenueExtrasFeed(),
-			loadPublicJohnsonPredictionRecords(),
-		]).then(([feed, index, venueExtras, publicJohnson]) => {
+		let retryTimer: number | undefined;
+		const refresh = () => {
 			if (!active) return;
-			setTodayFeed(feed);
-			setArchiveIndex(index);
-			setVenueExtrasFeed(venueExtras);
-			setPublicJohnsonRecords(publicJohnson);
-		});
+			if (document.hidden) { retryTimer = window.setTimeout(refresh, 180000); return; }
+			void Promise.all([
+				loadBoatTodayRaceDetailsFeed(),
+				loadBoatReviewArchiveIndex(),
+				loadBoatVenueExtrasFeed(),
+				loadPublicJohnsonPredictionRecords(),
+			]).then(([feed, index, venueExtras, publicJohnson]) => {
+				if (!active) return;
+				setTodayFeed(feed);
+				setArchiveIndex(index);
+				setVenueExtrasFeed(venueExtras);
+				setPublicJohnsonRecords(publicJohnson);
+				if (!feed || feed.source === "waiting-for-active-date-feed") retryTimer = window.setTimeout(refresh, 180000);
+			});
+		};
+		refresh();
 		return () => {
 			active = false;
+			window.clearTimeout(retryTimer);
 		};
 	}, [operationalToday]);
 

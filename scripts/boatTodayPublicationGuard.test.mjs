@@ -35,13 +35,13 @@ test("JST differs from UTC at the correct boundary", () => {
 });
 test("date crossing during generation refuses the candidate", () => {
 	assert.equal(checkTargetDate(date, new Date("2026-12-01T14:59:59Z")).allowed, true);
-	const x = fixture(); x.now = new Date("2026-12-01T15:00:00Z");
+	const x = fixture(); x.now = new Date("2026-12-01T17:00:00Z");
 	assert.equal(evaluatePublication(x).status, "SKIPPED_DATE_CHANGED");
 });
 test("a date crossing after a mock commit prevents a push", () => {
 	const x = fixture(), events = [];
 	assert.equal(evaluatePublication({ ...x, phase: "commit" }).allowed, true); events.push("mock-commit");
-	const out = evaluatePublication({ ...x, phase: "push", now: new Date("2026-12-01T15:00:00Z") });
+	const out = evaluatePublication({ ...x, phase: "push", now: new Date("2026-12-01T17:00:00Z") });
 	if (out.allowed) events.push("mock-push");
 	assert.equal(out.status, "SKIPPED_DATE_CHANGED"); assert.deepEqual(events, ["mock-commit"]);
 });
@@ -120,7 +120,7 @@ test("changed schedules must match the current day; unchanged failed-fetch fallb
 	assert.equal(evaluatePublication(x).allowed, true);
 });
 test("Pages refuses a build that crosses into the next JST day", () => {
-	const x = fixture(), io = { now: () => new Date("2026-12-01T15:00:00Z"), gitSHA: () => SHA, gitFeeds: () => x.baseline, readFeeds: () => x.feeds };
+	const x = fixture(), io = { now: () => new Date("2026-12-01T17:00:00Z"), gitSHA: () => SHA, gitFeeds: () => x.baseline, readFeeds: () => x.feeds };
 	assert.equal(runGuard(["--phase", "inspect", "--target-date", "auto"], io).status, "SKIPPED_STALE_FEED");
 });
 test("start rejects old dates before reading or writing any source", () => {
@@ -239,4 +239,12 @@ test("official updates never rebase stale data; Slack writes share the outer que
 	assert.match(slack, /group: boatrace-slack-hit-state/);
 	const event = fs.readFileSync(path.join(root, ".github/workflows/update-boat-event-status.yml"), "utf8");
 	assert.match(event, /uses: actions\/checkout@v4\s+with:\s+ref: main\s+fetch-depth: 0/);
+});
+
+test("02:00 JST operational cutover blocks premature next-day publication and late previous-day writes",()=>{
+ const before=new Date("2026-12-01T16:59:59Z"),after=new Date("2026-12-01T17:00:00Z");
+ assert.equal(checkTargetDate("2026-12-01",before).allowed,true);
+ assert.equal(checkTargetDate("2026-12-02",before).status,"SKIPPED_BEFORE_CUTOVER");
+ assert.equal(checkTargetDate("2026-12-01",after).status,"SKIPPED_OLD_DATE");
+ assert.equal(checkTargetDate("2026-12-02",after).allowed,true);
 });

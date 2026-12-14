@@ -70,7 +70,7 @@ export async function main(rawOptions = {}, dependencies = {}) {
 		const current = JSON.parse((await readFile(filePath, "utf8")).replace(/^\uFEFF/u, ""));
 		const result = applyVenueEventStatusUpdates(current, official.statuses, { targetDate });
 		if (result.changedVenues.length) {
-			await writeFile(filePath, `${JSON.stringify(result.feed, null, 2)}\n`, "utf8");
+			await writeFile(filePath, `${JSON.stringify(result.feed)}\n`, "utf8");
 		}
 		results.push({ fileName, changedVenues: result.changedVenues });
 	}

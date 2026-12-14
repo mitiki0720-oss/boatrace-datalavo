@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { load } from "cheerio";
+import { createCommonHistoryCollector, commonHistoryEvidenceValid } from "./boatCommonRacerHistory.mjs";
 import { preserveVenueExtrasFeed, readJsonIfExists } from "./boatExhibitionSnapshotPreservation.mjs";
 import { getJstTimestamp as getSharedJstTimestamp, getJstTimestampParts, normalizeTargetDate } from "./boatRaceDate.mjs";
 
@@ -616,6 +617,29 @@ function readCleanLines($scope) {
 
 function readCellText($, cell) {
 	return compactText($(cell).text());
+}
+
+// An image is not a numeric course unless the official markup explicitly says so.
+export function readPastCourseCell($, cell) {
+	const candidates = [readCellText($, cell)];
+	$(cell).find("img").each((_,img)=>{
+		candidates.push($(img).attr("alt") ?? "", $(img).attr("title") ?? "");
+	});
+	const values = new Set(candidates.map(value=>String(value).normalize("NFKC").trim().match(/^([1-6])(?:コース|号艇)?$/u)?.[1]).filter(Boolean));
+	return values.size === 1 ? [...values][0] : "";
+}
+
+function historyResponseEvidence(requestedUrl, responseUrl, fetchedAt) {
+	try {
+		const requested = new URL(requestedUrl), actual = new URL(responseUrl);
+		if (requested.origin !== actual.origin || requested.pathname !== actual.pathname ||
+			[...requested.searchParams].some(([k,v])=>actual.searchParams.get(k)!==v)) return undefined;
+		return {sourceUrl:actual.href, fetchedAt, date:requested.searchParams.get("day"), raceNo:Number(requested.searchParams.get("race"))};
+	} catch {return undefined;}
+}
+
+function attachHistoryEvidence(rows, evidence) {
+	return rows.map(row=>({...row,...(evidence?{historyEvidence:evidence}:{})}));
 }
 
 function readCellSegments($, cell) {
@@ -2637,7 +2661,7 @@ function createKaratsuWarnings(sourceStatus, settledMap, extraWarnings = []) {
 	return [...warnings, ...extraWarnings.filter(Boolean)];
 }
 
-async function fetchHtml(url) {
+async function fetchHtml(url, captureHistory) {
 	const response = await fetch(url, {
 		headers: {
 			"user-agent": "Mozilla/5.0 (compatible; KURARI-DATALAVO/1.0; +https://example.com)",
@@ -2650,7 +2674,9 @@ async function fetchHtml(url) {
 		throw new Error(`HTTP ${response.status} ${response.statusText}`);
 	}
 
-	return response.text();
+	const html = await response.text();
+	if (typeof captureHistory === "function") captureHistory(historyResponseEvidence(url, response.url, getJstTimestamp()));
+	return html;
 }
 
 async function fetchTokonameHtml(url) {
@@ -2753,7 +2779,7 @@ async function fetchTsuPageHtml(url) {
 	return response.text();
 }
 
-async function fetchHamanakoHtml(url) {
+async function fetchHamanakoHtml(url, captureHistory) {
 	const response = await fetch(url, {
 		headers: {
 			"user-agent": "Mozilla/5.0",
@@ -2767,10 +2793,12 @@ async function fetchHamanakoHtml(url) {
 		throw new Error(`HTTP ${response.status} ${response.statusText}`);
 	}
 
-	return response.text();
+	const html=await response.text();
+	if(typeof captureHistory==='function') captureHistory(historyResponseEvidence(url,response.url,getJstTimestamp()));
+	return html;
 }
 
-async function fetchTodaXml(url) {
+async function fetchTodaXml(url, captureHistory) {
 	const response = await fetch(url, {
 		headers: {
 			"user-agent": "Mozilla/5.0",
@@ -2784,7 +2812,13 @@ async function fetchTodaXml(url) {
 		throw new Error(`HTTP ${response.status} ${response.statusText}`);
 	}
 
-	return response.text();
+	const xml=await response.text();
+	if(typeof captureHistory==="function"){
+		const ev=historyResponseEvidence(url,response.url,getJstTimestamp());
+		const m=new URL(url).pathname.match(/^\/xml\/kaisai\/(\d{8})\/race_table_10race_(\d{2})\.xml$/u);
+		if(ev&&m)captureHistory({...ev,date:m[1],raceNo:Number(m[2])});
+	}
+	return xml;
 }
 
 function toTamagawaDay(date) {
@@ -2915,7 +2949,7 @@ function toMikuniksRaceUrl(raceNo) {
 	return new URL(String(Number(raceNo)), MIKUNIKS_RACES_BASE_URL).toString();
 }
 
-async function fetchFukuokaHtml(url) {
+async function fetchFukuokaHtml(url, captureHistory) {
 	const response = await fetch(url, {
 		headers: {
 			"user-agent": "Mozilla/5.0",
@@ -2929,7 +2963,9 @@ async function fetchFukuokaHtml(url) {
 		throw new Error(`HTTP ${response.status} ${response.statusText}`);
 	}
 
-	return response.text();
+	const html = await response.text();
+	if (typeof captureHistory === "function") captureHistory(historyResponseEvidence(url, response.url, getJstTimestamp()));
+	return html;
 }
 
 async function fetchKojimaHtml(url) {
@@ -4279,7 +4315,7 @@ function parseWakamatsuSeriesResults(html) {
 	return rows.sort((left, right) => left.frameNo - right.frameNo);
 }
 
-function parseWakamatsuCourseStats(html) {
+export function parseWakamatsuCourseStats(html) {
 	const $ = load(html);
 	const table = $(".category-racecourse table").first().get(0) ?? findTableByKeywords($, ["進入コース", "進入回数", "平均ST"]);
 
@@ -4383,15 +4419,15 @@ function parseWakamatsuRecent3(html, { local = false } = {}) {
 	return rows.sort((left, right) => left.frameNo - right.frameNo);
 }
 
-function parseWakamatsuNationalRecent3(html) {
+export function parseWakamatsuNationalRecent3(html) {
 	return parseWakamatsuRecent3(html, { local: false });
 }
 
-function parseWakamatsuLocalRecent3(html) {
+export function parseWakamatsuLocalRecent3(html) {
 	return parseWakamatsuRecent3(html, { local: true });
 }
 
-function parseWakamatsuFramePast10(html) {
+export function parseWakamatsuFramePast10(html) {
 	const $ = load(html);
 	const table = $(".category-waku10 table").first().get(0) ?? findTableByKeywords($, ["枠番別データ", "平均ST"]);
 
@@ -4417,7 +4453,8 @@ function parseWakamatsuFramePast10(html) {
 
 			rows.push({
 				frameNo,
-				courseHistory: firstCells.slice(3, 13).map((cell) => readCellText($, cell)).slice(0, 10),
+				...parseWakamatsuIdentity($, firstCells[1]),
+				courseHistory: firstCells.slice(3, 13).map((cell) => readPastCourseCell($, cell)).slice(0, 10),
 				finishHistory: secondCells.slice(1, 11).map((cell) => readCellText($, cell)).slice(0, 10),
 				startTimingHistory: [],
 				frameWinRate: readCellText($, firstCells[13]),
@@ -4727,7 +4764,7 @@ function parseTokuyamaAbilityIndex(html) {
 	return rows.sort((left, right) => left.frameNo - right.frameNo);
 }
 
-function parseTokuyamaFramePast10(html) {
+export function parseTokuyamaFramePast10(html) {
 	const $ = load(html);
 	const table = $("table.c_table.group").first().get(0) ?? findTableByKeywords($, ["枠番別データ", "平均ST", "前走"]);
 
@@ -4950,11 +4987,12 @@ function parseTokuyamaWaterSurfaceInfo(html) {
 }
 
 async function fetchTokuyamaRaceExtra({ date, raceNo }) {
+	let frameEvidence;
 	const settled = await Promise.allSettled([
 		fetchHtml(toTokuyamaYosouUrl({ date, raceNo, type: "tenji" })),
 		fetchHtml(toTokuyamaYosouUrl({ date, raceNo, type: "motor_history" })),
 		fetchHtml(toTokuyamaYosouUrl({ date, raceNo, type: "capability_index" })),
-		fetchHtml(toTokuyamaYosouUrl({ date, raceNo, type: "waku10" })),
+		fetchHtml(toTokuyamaYosouUrl({ date, raceNo, type: "waku10" }),ev=>{frameEvidence=ev;}),
 		fetchHtml(toTokuyamaYosouUrl({ date, raceNo, type: "tokuhayami" })),
 		fetchHtml(toTokuyamaYosouUrl({ date, raceNo, type: "setsukan" })),
 	]);
@@ -4967,7 +5005,7 @@ async function fetchTokuyamaRaceExtra({ date, raceNo }) {
 	const originalExhibition = tenjiHtml ? parseTokuyamaOriginalExhibition(tenjiHtml) : [];
 	const motorSummary = motorHistoryHtml ? parseTokuyamaMotorSummary(motorHistoryHtml) : [];
 	const abilityIndex = capabilityHtml ? parseTokuyamaAbilityIndex(capabilityHtml) : [];
-	const tokuyamaFramePast10 = framePast10Html ? parseTokuyamaFramePast10(framePast10Html) : [];
+	const tokuyamaFramePast10 = framePast10Html ? attachHistoryEvidence(parseTokuyamaFramePast10(framePast10Html),frameEvidence) : [];
 	const sectionResultsByFrame = new Map(
 		(sectionHtml ? parseTokuyamaSectionResults(sectionHtml) : []).map((row) => [row.frameNo, row.sectionResults]),
 	);
@@ -7357,7 +7395,8 @@ async function fetchWakamatsuRaceExtra({ date, raceNo }) {
 	};
 
 	const entries = Object.entries(urls);
-	const settled = await Promise.allSettled(entries.map(([, url]) => fetchHtml(url)));
+	const historyEvidence = {};
+	const settled = await Promise.allSettled(entries.map(([key, url]) => fetchHtml(url, evidence=>{historyEvidence[key]=evidence;})));
 	const htmlByKey = Object.fromEntries(
 		entries.map(([key], index) => [key, settled[index]?.status === "fulfilled" ? settled[index].value : ""]),
 	);
@@ -7368,10 +7407,10 @@ async function fetchWakamatsuRaceExtra({ date, raceNo }) {
 	const startExhibition = parseWakamatsuStartExhibition(htmlByKey.start);
 	const originalExhibition = parseWakamatsuOriginalExhibition(htmlByKey.original);
 	const wakamatsuSeriesResults = parseWakamatsuSeriesResults(htmlByKey.series);
-	const wakamatsuCourseStats = parseWakamatsuCourseStats(htmlByKey.course);
-	const wakamatsuNationalRecent3 = parseWakamatsuNationalRecent3(htmlByKey.national3);
-	const wakamatsuLocalRecent3 = parseWakamatsuLocalRecent3(htmlByKey.local3);
-	const wakamatsuFramePast10 = parseWakamatsuFramePast10(htmlByKey.frame10);
+	const wakamatsuCourseStats = attachHistoryEvidence(parseWakamatsuCourseStats(htmlByKey.course), historyEvidence.course);
+	const wakamatsuNationalRecent3 = attachHistoryEvidence(parseWakamatsuNationalRecent3(htmlByKey.national3), historyEvidence.national3);
+	const wakamatsuLocalRecent3 = attachHistoryEvidence(parseWakamatsuLocalRecent3(htmlByKey.local3), historyEvidence.local3);
+	const wakamatsuFramePast10 = attachHistoryEvidence(parseWakamatsuFramePast10(htmlByKey.frame10), historyEvidence.frame10);
 	const wakamatsuScoreRateGuide = parseWakamatsuScoreRateGuide(htmlByKey.score);
 	const weatherActual = parseWakamatsuWeatherActual(htmlByKey.start);
 	const weatherCondition = normalizeVenueWeatherCondition(weatherActual, {
@@ -7821,7 +7860,7 @@ function parseFukuokaRacerComments(html) {
 		.filter((row) => row.comment || row.motorComment);
 }
 
-function parseFukuokaFramePast10(html) {
+export function parseFukuokaFramePast10(html) {
 	const $ = load(html);
 	const table = $(".category-waku10 table.Waku10").first().get(0) ?? findTableByKeywords($, ["枠番別過去10走", "平均ST"]);
 
@@ -7850,7 +7889,7 @@ function parseFukuokaFramePast10(html) {
 			registerNo: identity.registerNo,
 			playerName: identity.playerName,
 			profile: identity.profile,
-			courseHistory: firstCells.slice(3, 13).map((cell) => readCellText($, cell)).slice(0, 10),
+			courseHistory: firstCells.slice(3, 13).map((cell) => readPastCourseCell($, cell)).slice(0, 10),
 			finishHistory: secondCells.slice(1, 11).map((cell) => readCellText($, cell)).slice(0, 10),
 			startTimingHistory: [],
 			frameWinRate: readCellText($, firstCells[13]),
@@ -8235,15 +8274,15 @@ function parseHamanakoRecent3(html, { local = false } = {}) {
 	return results;
 }
 
-function parseHamanakoNationalRecent3(html) {
+export function parseHamanakoNationalRecent3(html) {
 	return parseHamanakoRecent3(html, { local: false });
 }
 
-function parseHamanakoLocalRecent3(html) {
+export function parseHamanakoLocalRecent3(html) {
 	return parseHamanakoRecent3(html, { local: true });
 }
 
-function parseHamanakoFramePast10(html) {
+export function parseHamanakoFramePast10(html) {
 	const $ = load(html);
 	const rows = getDirectTableRows($, $("table").first());
 	const results = [];
@@ -8389,12 +8428,13 @@ function parseHamanakoWeatherCondition(html) {
 }
 
 async function fetchHamanakoVenueExtras({ date, raceNo }) {
+	const historyEvidence={};
 	const settled = await Promise.allSettled([
 		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 0 })),
 		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 1 })),
-		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 2 })),
-		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 3 })),
-		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 4 })),
+		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 2 }),ev=>{historyEvidence.national=ev;}),
+		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 3 }),ev=>{historyEvidence.local=ev;}),
+		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 4 }),ev=>{historyEvidence.frame=ev;}),
 		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-syussou", kind: 5 })),
 		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-cyokuzen", kind: 0 })),
 		fetchHamanakoHtml(toHamanakoRaceTabUrl({ date, raceNo, group: "group-cyokuzen", kind: 1 })),
@@ -8417,9 +8457,9 @@ async function fetchHamanakoVenueExtras({ date, raceNo }) {
 
 	const hamanakoRacerResults = parseHamanakoRacerResults(racerHtml);
 	const hamanakoSeriesResults = parseHamanakoSeriesResults(seriesHtml);
-	const hamanakoNationalRecent3 = parseHamanakoNationalRecent3(nationalHtml);
-	const hamanakoLocalRecent3 = parseHamanakoLocalRecent3(localHtml);
-	const hamanakoFramePast10 = parseHamanakoFramePast10(frame10Html);
+	const hamanakoNationalRecent3 = attachHistoryEvidence(parseHamanakoNationalRecent3(nationalHtml),historyEvidence.national);
+	const hamanakoLocalRecent3 = attachHistoryEvidence(parseHamanakoLocalRecent3(localHtml),historyEvidence.local);
+	const hamanakoFramePast10 = attachHistoryEvidence(parseHamanakoFramePast10(frame10Html),historyEvidence.frame);
 	const hamanakoScoreRateGuide = parseHamanakoScoreRateGuide(scoreHtml, hamanakoRacerResults);
 	const hamanakoBeforeInfo = parseHamanakoBeforeInfo(beforeHtml).map((row) => {
 		const entry = hamanakoRacerResults.find((item) => item.frameNo === row.frameNo) ?? {};
@@ -9015,6 +9055,7 @@ function parseTodaWaterSurfaceInfo(xml) {
 }
 
 async function fetchTodaVenueExtras({ date, raceNo, weatherXml = "" }) {
+	let frameHistoryEvidence;
 	const sources = [
 		["entry", "race_table"],
 		["series", "race_table_series"],
@@ -9028,7 +9069,7 @@ async function fetchTodaVenueExtras({ date, raceNo, weatherXml = "" }) {
 		["comment", "race_table_comment"],
 	];
 	const settled = await Promise.allSettled(
-		sources.map(([, name]) => fetchTodaXml(toTodaRaceXmlUrl({ date, raceNo, name }))),
+		sources.map(([key, name]) => fetchTodaXml(toTodaRaceXmlUrl({ date, raceNo, name }),key==="frame10"?ev=>{frameHistoryEvidence=ev;}:undefined)),
 	);
 	const htmlByKey = Object.fromEntries(sources.map(([key], index) => [key, settled[index].status === "fulfilled" ? settled[index].value : ""]));
 	const sourceStatus = Object.fromEntries(sources.map(([key], index) => [key, settled[index].status === "fulfilled" ? "available" : "missing"]));
@@ -9041,7 +9082,12 @@ async function fetchTodaVenueExtras({ date, raceNo, weatherXml = "" }) {
 	const todaNationalRecent3 = parseTodaNationalRecent3(htmlByKey.national3, todaEntryTable);
 	const todaLocalRecent3 = parseTodaLocalRecent3(htmlByKey.local3, todaEntryTable);
 	const todaMotorRecent3 = parseTodaMotorRecent3(htmlByKey.motor3, todaEntryTable);
-	const todaFramePast10 = parseTodaFramePast10(htmlByKey.frame10, todaEntryTable);
+	const todaFramePast10 = parseTodaFramePast10(htmlByKey.frame10, todaEntryTable).map(row=>{
+		const $=loadTodaXml(htmlByKey.frame10);
+		const direct=$("record").toArray().filter(record=>readTodaRecordFrameNo($,record)===Number(row.frameNo));
+		const explicit=direct.length===1?readTodaText($,direct[0],"toban"):"";
+		return explicit&&explicit===String(row.registrationNo??row.registerNo??"")&&frameHistoryEvidence?{...row,historyEvidence:frameHistoryEvidence}:row;
+	});
 	const todaScoreRateGuide = parseTodaScoreRateGuide(htmlByKey.score, todaEntryTable);
 	const todaBeforeInfo = parseTodaBeforeInfo(htmlByKey.before, todaEntryTable);
 	const startExhibition = parseTodaStartExhibition(htmlByKey.before, todaEntryTable);
@@ -9170,12 +9216,13 @@ async function buildTodaVenueExtras(feed, date) {
 }
 
 async function fetchFukuokaRaceExtra({ date, raceNo, sharedScoreHtml = "" }) {
+	let frameHistoryEvidence;
 	const settled = await Promise.allSettled([
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "syussou" })),
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "cyokuzen" })),
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "tenji_info" })),
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "setsukan" })),
-		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "waku10" })),
+		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "waku10" }), evidence=>{frameHistoryEvidence=evidence;}),
 		fetchFukuokaHtml(toFukuokaRaceTabUrl({ date, raceNo, type: "tokuhayami" })),
 	]);
 
@@ -9206,7 +9253,7 @@ async function fetchFukuokaRaceExtra({ date, raceNo, sharedScoreHtml = "" }) {
 	const fukuokaMotorEvaluation = parseFukuokaMotorEvaluation(fukuokaEntryRows, fukuokaBeforeInfo);
 	const fukuokaSeriesResults = parseFukuokaSeriesResults(seriesHtml);
 	const fukuokaRacerComments = parseFukuokaRacerComments(syussouHtml);
-	const fukuokaFramePast10 = parseFukuokaFramePast10(frame10Html);
+	const fukuokaFramePast10 = attachHistoryEvidence(parseFukuokaFramePast10(frame10Html), frameHistoryEvidence);
 	const fukuokaScoreRateGuide = parseFukuokaScoreRateGuide(scoreHtml, fukuokaEntryRows, sharedScoreHtml);
 	const fukuokaCourseStats = parseFukuokaCourseStats();
 	const fukuokaNationalRecent3 = parseFukuokaNationalRecent3();
@@ -9279,7 +9326,7 @@ async function fetchFukuokaRaceExtra({ date, raceNo, sharedScoreHtml = "" }) {
 	};
 }
 
-async function createFukuokaVenue(feed, date) {
+async function createFukuokaVenue(feed, date, previousVenue) {
 	const fukuokaVenue = findVenue(feed, FUKUOKA_VENUE_NAME);
 
 	if (!fukuokaVenue) {
@@ -9291,9 +9338,13 @@ async function createFukuokaVenue(feed, date) {
 		const races = getRaceList(fukuokaVenue);
 		const sharedScoreHtml = await fetchFukuokaHtml(toFukuokaScoreRankingUrl()).catch(() => "");
 		const raceExtras = [];
+		const historyCollector = createCommonHistoryCollector({date,races,previousVenue});
 
 		for (const race of races) {
-			raceExtras.push(await fetchFukuokaRaceExtra({ date, raceNo: race.raceNo, sharedScoreHtml }));
+			const extra=await fetchFukuokaRaceExtra({ date, raceNo: race.raceNo, sharedScoreHtml });
+			const fallback=await historyCollector.collect(race,extra.fukuokaEntryRows);
+			for(const [key,rows] of Object.entries(fallback)) if(!extra[key]?.length) extra[key]=rows;
+			raceExtras.push(extra);
 			await sleep(REQUEST_INTERVAL_MS);
 		}
 
@@ -19014,6 +19065,55 @@ async function createHeiwajimaVenue(feed) {
 	}
 }
 
+const predictionHistoryKeys = ["wakamatsuCourseStats","wakamatsuFramePast10","fukuokaFramePast10","fukuokaCourseStats","fukuokaNationalRecent3","hamanakoFramePast10","hamanakoNationalRecent3","hamanakoLocalRecent3","tokuyamaFramePast10","todaFramePast10"];
+export function preservePredictionHistory(output, previous, commonFeed) {
+	if (output?.date !== commonFeed?.date) return;
+	const date = output.date;
+	for (const venue of output.venues ?? []) {
+		const common = commonFeed.venues?.find(v=>String(v.venueCode)===String(venue.venueCode));
+		const oldVenue = previous?.date===date ? previous.venues?.find(v=>String(v.venueCode)===String(venue.venueCode)) : undefined;
+		for (const race of venue.races ?? []) {
+			const commonRace = common?.races?.find(r=>Number(r.raceNo)===Number(race.raceNo));
+			const oldRace = oldVenue?.races?.find(r=>Number(r.raceNo)===Number(race.raceNo));
+			const deadline = Date.parse(date+"T"+(commonRace?.deadlineTime??"")+":00+09:00");
+			if (!Number.isFinite(deadline)) continue;
+			const valid = (rows, key) => Array.isArray(rows) && rows.length===6 && new Set(rows.map(r=>Number(r.frameNo))).size===6 &&
+				rows.every(row=>{
+					const id = String(row.registrationNo??row.registerNo??"");
+					const expected = commonRace.racers?.find(r=>Number(r.frameNo)===Number(row.frameNo));
+					const ev = row.historyEvidence;
+					const at = Date.parse(ev?.fetchedAt??"");
+					if (!id || id!==String(expected?.registrationNo??"") || ev?.date!==date.replaceAll("-","") ||
+						Number(ev?.raceNo)!==Number(race.raceNo)||!Number.isFinite(at)||at>=deadline||
+						at<Date.parse(date+"T00:00:00+09:00")) return false;
+					try{
+						if (key==="fukuokaCourseStats"||key==="fukuokaNationalRecent3") return String(venue.venueCode).padStart(2,"0")==="22"&&commonHistoryEvidenceValid(row,key,date,race.raceNo,deadline);
+						const u=new URL(ev.sourceUrl);
+						if(key==="todaFramePast10")return String(venue.venueCode).padStart(2,"0")==="02"&&row.source==="boatrace-toda.jp"&&u.origin==="https://www.boatrace-toda.jp"&&u.pathname==="/xml/kaisai/"+ev.date+"/race_table_10race_"+String(race.raceNo).padStart(2,"0")+".xml";
+						const extraKinds={hamanakoNationalRecent3:"2",hamanakoLocalRecent3:"3",hamanakoFramePast10:"4"};
+						if(Object.hasOwn(extraKinds,key))return String(venue.venueCode).padStart(2,"0")==="06"&&row.source==="boatrace-hamanako.jp"&&u.origin==="https://www.boatrace-hamanako.jp"&&u.pathname==="/modules/yosou/group-syussou.php"&&u.searchParams.get("kind")===extraKinds[key]&&u.searchParams.get("if")==="1"&&u.searchParams.get("day")===ev.date&&Number(u.searchParams.get("race"))===Number(race.raceNo);
+						if(key==="tokuyamaFramePast10")return String(venue.venueCode).padStart(2,"0")==="18"&&row.source==="boatrace-tokuyama.jp"&&u.origin==="https://www.boatrace-tokuyama.jp"&&u.pathname==="/modules/yosou/waku10.php"&&u.searchParams.get("if")==="1"&&u.searchParams.get("day")===ev.date&&Number(u.searchParams.get("race"))===Number(race.raceNo);
+						const pathOk=key==="fukuokaFramePast10"?u.origin==="https://www.boatrace-fukuoka.com"&&u.pathname==="/modules/yosou/waku10.php":
+							u.origin==="https://www.wmb.jp"&&u.pathname==="/modules/yosou/group-syussou.php"&&u.searchParams.get("kind")===(key==="wakamatsuCourseStats"?"2":"5");
+						return pathOk&&u.searchParams.get("day")===ev.date&&Number(u.searchParams.get("race"))===Number(race.raceNo);
+					}catch{return false;}
+				});
+			for (const key of predictionHistoryKeys) {
+				if (valid(race[key],key)) {
+					if (race.predictionHistorySnapshots?.[key]) {
+						delete race.predictionHistorySnapshots[key];
+						if (!Object.keys(race.predictionHistorySnapshots).length) delete race.predictionHistorySnapshots;
+					}
+					continue;
+				}
+				const candidates = [oldRace?.[key], oldRace?.predictionHistorySnapshots?.[key],race.predictionHistorySnapshots?.[key]].filter(rows=>valid(rows,key));
+				candidates.sort((a,b)=>Date.parse(b[0].historyEvidence.fetchedAt)-Date.parse(a[0].historyEvidence.fetchedAt));
+				if (candidates.length) race.predictionHistorySnapshots={...(race.predictionHistorySnapshots??{}),[key]:candidates[0]};
+			}
+		}
+	}
+}
+
 export async function main(rawOptions = parseUpdateBoatVenueExtrasOptions()) {
 	setOutputDirectory(rawOptions.outputDir);
 	const timestamps = getJstTimestampParts(rawOptions.targetDate);
@@ -19136,7 +19236,7 @@ export async function main(rawOptions = parseUpdateBoatVenueExtrasOptions()) {
 		venueMap.set(todaVenue.venueName, mergeVenueRecord(venueMap.get(todaVenue.venueName) ?? null, todaVenue));
 	}
 
-	const fukuokaVenue = await createFukuokaVenue(targetFeed, date);
+	const fukuokaVenue = await createFukuokaVenue(targetFeed, date, previousVenueExtrasFeed?.venues?.find(v=>String(v.venueCode).padStart(2,"0")==="22"));
 	if (fukuokaVenue) {
 		venueMap.set(fukuokaVenue.venueName, mergeVenueRecord(venueMap.get(fukuokaVenue.venueName) ?? null, fukuokaVenue));
 	}
@@ -19163,9 +19263,10 @@ export async function main(rawOptions = parseUpdateBoatVenueExtrasOptions()) {
 		venues,
 	};
 	const preservationResult = preserveVenueExtrasFeed(output, previousVenueExtrasFeed, { generatedAt });
+	preservePredictionHistory(output, previousVenueExtrasFeed, feed);
 
 	await mkdir(path.dirname(venueExtrasPath), { recursive: true });
-	await writeFile(venueExtrasPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
+	await writeFile(venueExtrasPath, `${JSON.stringify(output)}\n`, "utf8");
 
 	console.log(`updated: ${venueExtrasPath}`);
 	console.log(`source: ${output.source}`);

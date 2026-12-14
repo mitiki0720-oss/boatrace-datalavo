@@ -45,6 +45,8 @@ import {
 } from "../lib/boatExhibitionParticipation";
 import { buildCommonRaceFallbackRacers, isRaceEntryMissingOrThin } from "../lib/boatRaceRacerNormalizer";
 import { boatTheme } from "../lib/theme";
+import { getBoatOperationDate } from "../lib/boatOperationDate";
+import { loadBoatVenueExtrasFeed as loadSharedBoatVenueExtrasFeed } from "../lib/boatVenueExtrasFeed";
 
 
 const venueFlowStyle = {
@@ -2198,34 +2200,11 @@ type BoatKaratsuResultListRow = {
 type BoatKaratsuCommonTableRow = Record<string, string | number | undefined>;
 
 async function loadBoatVenueExtrasFeed(): Promise<BoatVenueExtrasFeed | null> {
-	try {
-		const response = await fetch(`${withBasePath("data/boatrace/venue-extras.generated.json")}?ts=${Date.now()}`, {
-			cache: "no-store",
-		});
-
-		if (!response.ok) {
-			return null;
-		}
-
-		const data = (await response.json()) as BoatVenueExtrasFeed;
-
-		if (!data || !Array.isArray(data.venues)) {
-			return null;
-		}
-
-		return data.date === getJstTodayDate() ? data : null;
-	} catch {
-		return null;
-	}
+	return await loadSharedBoatVenueExtrasFeed() as BoatVenueExtrasFeed | null;
 }
 
 function getJstTodayDate(): string {
-	return new Intl.DateTimeFormat("sv-SE", {
-		timeZone: "Asia/Tokyo",
-		year: "numeric",
-		month: "2-digit",
-		day: "2-digit",
-	}).format(new Date());
+	return getBoatOperationDate();
 }
 
 function formatJstDateTimeLabel(value: string | undefined): string {
@@ -5772,6 +5751,13 @@ export function RacesPage() {
 			cancelled = true;
 		};
 	}, []);
+
+	useEffect(() => {
+		if (!isWaitingForTodayFeed || (todayFeed.venues.length === 0 && todayFeed.source !== "waiting-for-active-date-feed" && dataUpdatedAt)) return;
+		let cancelled = false;
+		const id = window.setInterval(() => { if (!document.hidden) void refreshTodayFeed({ silent: true, cancelled: () => cancelled }); }, 180000);
+		return () => { cancelled = true; window.clearInterval(id); };
+	}, [isWaitingForTodayFeed, todayFeed.source, dataUpdatedAt]);
 
 	useEffect(() => {
 		const firstVenue = sortedTodayVenues[0];

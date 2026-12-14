@@ -8,7 +8,7 @@ const dist=resolve("dist"),prefix="/boatrace-datalavo/";
 const feed=JSON.parse(readFileSync(join(dist,"data/boatrace/today.generated.json"),"utf8"));
 const fixed=Date.parse(feed.generatedAt||feed.date+"T12:00:00+09:00");
 assert.ok(feed.venues?.length&&Number.isFinite(fixed),"valid committed fixture");
-const injected="<script>(()=>{const RealDate=Date,fixed="+fixed+";class TestDate extends RealDate{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}window.Date=TestDate;window.__s3copy='';window.__s3downloads=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__s3copy=t}}});const create=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{if(b instanceof Blob)b.text().then(t=>window.__s3downloads.push(t));return create(b)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)return;return click.call(this)};})();</script>";
+const injected="<script>(()=>{const RealDate=Date;let fixed="+fixed+";window.__setBoatTestClock=t=>{fixed=t};window.__boatFixtureDate="+JSON.stringify(feed.date)+";class TestDate extends RealDate{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}window.Date=TestDate;window.__s3copy='';window.__s3downloads=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__s3copy=t}}});const create=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{if(b instanceof Blob)b.text().then(t=>window.__s3downloads.push(t));return create(b)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)return;return click.call(this)};})();</script>";
 function browserDriver(){
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
  const yes=(v,m)=>{if(!v)throw Error(m)};
@@ -114,7 +114,67 @@ function browserS4Driver(){
  void run();
 }
 
-const driver="("+(process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
+function browserL3Driver(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
+ const yes=(v,m)=>{if(!v)throw Error(m)};
+ const frame=document.createElement("iframe");frame.style="width:1280px;height:900px";document.body.append(frame);
+ const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
+ const wait=async(f,label)=>{const end=Date.now()+30000;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error("timeout "+label)};
+ const resources=()=>win().performance.getEntriesByType("resource").map(e=>({name:new URL(e.name).pathname,bytes:e.encodedBodySize||0}));
+ const route=async(hash,selector,phrase)=>{win().location.hash=hash;await wait(()=>{const e=doc().querySelector(selector);return e&&(!phrase||e.textContent.includes(phrase))},hash);};
+ async function run(){try{
+  frame.src="/boatrace-datalavo/#dashboard-page";
+  await wait(()=>doc().querySelector("h2")?.textContent.includes("Fresh water insights"),"dashboard");
+  await sleep(500);
+  const initial=resources();
+  yes(!initial.some(r=>/\/(?:RacesPage|PredictionPage|ReviewPage|MobilePage)-[^/]+\.js$/.test(r.name)),"unvisited page loaded at dashboard");
+  results.push({page:"dashboard",resources:initial.length,encodedBodyBytes:initial.reduce((n,x)=>n+x.bytes,0),unvisitedChunks:0});
+  await route("#races-page","main","今日のレース");
+  const image=await wait(()=>doc().querySelector('img[src*="/venue-spotlights/"]'),"venue spotlight");
+  image.scrollIntoView();
+  await wait(()=>image.complete&&image.naturalWidth>0,"webp decode");
+  yes(image.src.endsWith(".webp"),"spotlight still PNG");
+  results.push({page:"races",image:"webp",width:image.naturalWidth,height:image.naturalHeight});
+  await route("#prediction-page",".boat-prediction-paste-textarea");
+  const front=await wait(()=>doc().querySelector('button[data-range-key="1r6r"]'),"copy range");
+  front.click();
+  const copied=await wait(()=>win().__s3copy,"actual front clipboard");
+  yes(copied.includes("COPY RANGE"),"Copy Range header absent");
+  win().__s3copy="";
+  const back=await wait(()=>doc().querySelector('button[data-range-key="7r12r"]'),"back range");
+  back.click();
+  const copiedBack=await wait(()=>win().__s3copy,"actual back clipboard");
+  yes(copiedBack.includes("COPY RANGE")&&copiedBack!==copied,"front/back copy mismatch");
+  results.push({page:"prediction",copyRange:true,frontChars:copied.length,backChars:copiedBack.length});
+  await route("#review-page","main","今日の結果整理");
+  frame.style.width="390px";
+  const priorDoc=doc();
+  frame.src="/boatrace-datalavo/?l3-mobile-direct=1#mobile-page";
+  await wait(()=>doc()!==priorDoc&&doc().querySelector("h1")?.textContent.includes("Mobile Race Deck"),"direct mobile");
+  await sleep(1000);
+  const mobileResources=resources();
+  yes(!mobileResources.some(r=>/\/(?:RacesPage|PredictionPage|ReviewPage)-[^/]+\.js$/.test(r.name)),"unvisited PC page loaded on mobile");
+  results.push({page:"mobile",width:390,loaded:true,resources:mobileResources.length,encodedBodyBytes:mobileResources.reduce((n,x)=>n+x.bytes,0),scope:"direct navigation; browser cache may be warm"});
+  frame.style.width="1280px";
+  await route("#dashboard-page","h2","Fresh water insights");
+  await wait(()=>doc().body.innerText.includes("Data updated:"),"previous fixture loaded");
+  const cutoff=Date.parse(win().__boatFixtureDate+"T02:00:00+09:00")+86400000;
+  win().__setBoatTestClock(cutoff-1000);
+  win().dispatchEvent(new (win().Event)("focus"));
+  await sleep(250);
+  yes(doc().body.innerText.includes("Data updated:"),"previous feed disappeared before cutoff");
+  win().__setBoatTestClock(cutoff);
+  win().dispatchEvent(new (win().Event)("focus"));
+  await wait(()=>doc().body.innerText.includes("本日のレースデータを取得中です")&&!doc().body.innerText.includes("Data updated:"),"02 JST waiting view");
+  await sleep(800);
+  yes(!doc().body.innerText.includes("Data updated:"),"stale daily feed returned after cutoff");
+  results.push({page:"dashboard",cutover:"01:59:59 retained; 02:00 rejected prior-date server fixture",waiting:true});
+  await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
+ }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error)})})}}
+ void run();
+}
+
+const driver="("+(process.argv.includes("--l3")?browserL3Driver:process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
 const profile=mkdtempSync(join(tmpdir(),"boat-storage-s3-"));
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg"};
 let server,child,timer;
