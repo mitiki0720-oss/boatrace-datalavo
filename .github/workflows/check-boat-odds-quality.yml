@@ -1,0 +1,26 @@
+name: Q1 official odds parity (read-only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/checkBoatOfficialOddsParity.mjs'
+      - '.github/workflows/check-boat-odds-quality.yml'
+      - 'scripts/updateBoatTodayRaceDetails.mjs'
+permissions:
+  contents: read
+jobs:
+  official-parity:
+    if: startsWith(github.head_ref, 'q1-odds-provenance-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compare original official odds table, parser and same-cutoff feed
+        run: node scripts/checkBoatOfficialOddsParity.mjs

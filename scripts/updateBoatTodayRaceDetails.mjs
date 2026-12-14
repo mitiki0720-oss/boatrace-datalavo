@@ -1210,6 +1210,48 @@ function normalizeOddsItems(items) {
 		}));
 }
 
+// A 120-row table is not necessarily a usable 120-combination snapshot.
+export function inspectTrifectaOdds(rows) {
+	const expected = new Set();
+	for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let c = 1; c <= 6; c++)
+		if (new Set([a,b,c]).size === 3) expected.add([a,b,c].join("-"));
+	const seen = new Set();
+	let duplicate = 0, invalidCombination = 0, numeric = 0, unavailable = 0, invalidValue = 0;
+	for (const row of rows ?? []) {
+		const key = String(row?.combination ?? "");
+		if (!expected.has(key)) { invalidCombination++; continue; }
+		if (seen.has(key)) { duplicate++; continue; }
+		seen.add(key);
+		const raw = String(row?.odds ?? "").trim().replace(/,/g, "");
+		if (/^\d+(?:\.\d+)?$/.test(raw) && Number.isFinite(Number(raw)) && Number(raw) >= 1) numeric++;
+		else if (/^(?:欠場|返還|発売なし|発売前|未発売|[-－―]+)$/.test(raw)) unavailable++;
+		else invalidValue++;
+	}
+	const status = duplicate || invalidCombination || invalidValue ? "invalid" : numeric === 120 ? "complete" : "partial";
+	return { status, rows: (rows ?? []).length, unique: seen.size, numeric, unavailable, duplicate, invalidCombination, invalidValue, missing: 120 - seen.size };
+}
+
+export function classifyOddsEvidence({ updatedAt, fetchedAt, deadlineAt, closing, updatedAtKind }) {
+	const update = Date.parse(updatedAt ?? ""), fetched = Date.parse(fetchedAt ?? ""), deadline = Date.parse(deadlineAt ?? "");
+	if (closing) return "cutoff";
+	if (Number.isFinite(update) && Number.isFinite(deadline) && update >= deadline) return "cutoff-or-later";
+	if (updatedAtKind === "official-display" && [update,fetched,deadline].every(Number.isFinite) && update <= fetched && fetched < deadline) return "pre-cutoff";
+	return "unknown";
+}
+
+function verifiedPreTrifecta(rows, evidence) {
+	return evidence?.timeKind === "pre-cutoff" &&
+		classifyOddsEvidence(evidence) === "pre-cutoff" &&
+		inspectTrifectaOdds(rows).status === "complete";
+}
+
+function choosePreTrifecta(snapshot) {
+	if (verifiedPreTrifecta(snapshot?.trifectaAll, snapshot?.trifectaEvidence))
+		return { rows: snapshot.trifectaAll, evidence: snapshot.trifectaEvidence };
+	const saved = snapshot?.preCutoffTrifecta;
+	return verifiedPreTrifecta(saved?.rows, saved?.evidence) ? saved : undefined;
+}
+
 function normalizeOddsPreview(oddsPreview, generatedAt) {
 	if (Array.isArray(oddsPreview)) {
 		const trifectaAll = normalizeOddsItems(
@@ -1217,7 +1259,7 @@ function normalizeOddsPreview(oddsPreview, generatedAt) {
 				.filter((item) => item?.betType === "3連単")
 				.map((item) => ({
 					combination: item.combination ?? "",
-					odds: item.odds ?? item.payout ?? "",
+					odds: item.odds ?? "",
 					popularity: item.popularity,
 				})),
 		);
@@ -1227,7 +1269,7 @@ function normalizeOddsPreview(oddsPreview, generatedAt) {
 				.filter((item) => item?.betType === "2連単")
 				.map((item) => ({
 					combination: item.combination ?? "",
-					odds: item.odds ?? item.payout ?? "",
+					odds: item.odds ?? "",
 					popularity: item.popularity,
 				})),
 		);
@@ -1237,7 +1279,7 @@ function normalizeOddsPreview(oddsPreview, generatedAt) {
 				.filter((item) => item?.betType === "2連複")
 				.map((item) => ({
 					combination: item.combination ?? "",
-					odds: item.odds ?? item.payout ?? "",
+					odds: item.odds ?? "",
 					popularity: item.popularity,
 				})),
 		);
@@ -1249,7 +1291,7 @@ function normalizeOddsPreview(oddsPreview, generatedAt) {
 			trifectaAll,
 			exactaAll,
 			quinellaAll,
-			updatedAt: generatedAt,
+			updatedAt: null,
 		};
 	}
 
@@ -1261,7 +1303,7 @@ function normalizeOddsPreview(oddsPreview, generatedAt) {
 			trifectaAll: [],
 			exactaAll: [],
 			quinellaAll: [],
-			updatedAt: generatedAt,
+			updatedAt: null,
 		};
 	}
 
@@ -1280,7 +1322,11 @@ function normalizeOddsPreview(oddsPreview, generatedAt) {
 		trifectaAll,
 		exactaAll,
 		quinellaAll,
-		updatedAt: oddsPreview.updatedAt ?? generatedAt,
+		updatedAt: oddsPreview.updatedAt ?? null,
+		trifectaEvidence: oddsPreview.trifectaEvidence,
+		twoTicketEvidence: oddsPreview.twoTicketEvidence,
+		preCutoffTrifecta: oddsPreview.preCutoffTrifecta,
+		sourceObservations: oddsPreview.sourceObservations,
 	};
 }
 
@@ -2113,25 +2159,27 @@ export function parseDetailedResultPage(html) {
 }
 
 function createFinalOddsSnapshot(oddsPreview) {
-	if (!oddsPreview) {
-		return null;
-	}
-
+	if (!oddsPreview) return null;
 	const normalized = normalizeOddsPreview(oddsPreview, oddsPreview?.updatedAt ?? "");
-	const hasOdds = (normalized.trifectaTop?.length ?? 0) > 0 || (normalized.exactaTop?.length ?? 0) > 0 || (normalized.quinellaTop?.length ?? 0) > 0 || (normalized.trifectaAll?.length ?? 0) > 0;
-
-	if (!hasOdds) {
-		return null;
-	}
-
+	const closing = evidence => evidence?.closing === true &&
+		evidence.timeKind === "cutoff" &&
+		Number.isFinite(Date.parse(evidence.fetchedAt ?? "")) &&
+		Number.isFinite(Date.parse(evidence.deadlineAt ?? "")) &&
+		Date.parse(evidence.fetchedAt) >= Date.parse(evidence.deadlineAt);
+	const three = closing(normalized.trifectaEvidence) && normalized.trifectaAll.length > 0 &&
+		inspectTrifectaOdds(normalized.trifectaAll).status !== "invalid";
+	const two = closing(normalized.twoTicketEvidence);
+	if (!three && !two) return null;
 	return {
-		trifectaTop: normalized.trifectaTop,
-		exactaTop: normalized.exactaTop,
-		quinellaTop: normalized.quinellaTop,
-		trifectaAll: normalized.trifectaAll,
-		exactaAll: normalized.exactaAll,
-		quinellaAll: normalized.quinellaAll,
-		updatedAt: normalized.updatedAt,
+		trifectaTop: three ? normalized.trifectaTop : [],
+		exactaTop: two ? normalized.exactaTop : [],
+		quinellaTop: two ? normalized.quinellaTop : [],
+		trifectaAll: three ? normalized.trifectaAll : [],
+		exactaAll: two ? normalized.exactaAll : [],
+		quinellaAll: two ? normalized.quinellaAll : [],
+		updatedAt: three ? normalized.trifectaEvidence.updatedAt : normalized.twoTicketEvidence.updatedAt,
+		trifectaEvidence: three ? normalized.trifectaEvidence : undefined,
+		twoTicketEvidence: two ? normalized.twoTicketEvidence : undefined,
 	};
 }
 
@@ -2320,15 +2368,19 @@ function parseExactaLikeOddsTable($table, $, betType) {
 	return Array.from(deduped.values());
 }
 
-function parseOddsPage(html, { date, deadlineTime, betType }) {
+export function parseOddsPage(html, { date, deadlineTime, betType }) {
 	const $ = load(html);
 	const updatedAt = parseOddsUpdatedAt($, date, deadlineTime);
+	const displayLabel = compactText($(".tab4_time").first().text());
+	const closing = displayLabel.includes("締切時オッズ");
+	const officialTime = parseTime(compactText($(".tab4_refreshText").first().text()));
+	const updatedAtKind = officialTime ? "official-display" : closing && updatedAt ? "deadline-derived" : "unknown";
 
 	if (betType === "3連単") {
 		const table = findOddsTableByLabel($, "3連単オッズ");
 		return {
 			items: table ? parseTrifectaOddsTable(table, $) : [],
-			updatedAt,
+			updatedAt, displayLabel, closing, updatedAtKind,
 		};
 	}
 
@@ -2343,7 +2395,7 @@ function parseOddsPage(html, { date, deadlineTime, betType }) {
 				return table ? parseExactaLikeOddsTable(table, $, "2連複") : [];
 			})(),
 		},
-		updatedAt,
+		updatedAt, displayLabel, closing, updatedAtKind,
 	};
 }
 
@@ -2383,24 +2435,41 @@ export function selectRaceWeather(previous, current, date, raceNo, deadlineTime)
 	return hasResolvedWeatherActual(current) ? current : previous;
 }
 
-function mergeOddsIntoRace(baseOddsPreview, officialOddsPreview, generatedAt) {
+export function mergeOddsIntoRace(baseOddsPreview, officialOddsPreview, generatedAt) {
 	const base = normalizeOddsPreview(baseOddsPreview, generatedAt);
-	if (!officialOddsPreview) {
-		return base;
-	}
-
+	if (!officialOddsPreview) return base;
 	const official = normalizeOddsPreview(officialOddsPreview, generatedAt);
-
+	// The rows, timestamp and provenance for a ticket are selected as a unit.
+	const newQuality = inspectTrifectaOdds(official.trifectaAll);
+	const oldQuality = inspectTrifectaOdds(base.trifectaAll);
+	const oldAt = Date.parse(base.trifectaEvidence?.updatedAt ?? "");
+	const newAt = Date.parse(official.trifectaEvidence?.updatedAt ?? "");
+	const older = Number.isFinite(oldAt) && Number.isFinite(newAt) && newAt < oldAt;
+	const takeThree = official.trifectaAll.length > 0 && !older &&
+		(!base.trifectaAll.length || (newQuality.status !== "invalid" &&
+			(newQuality.unique >= oldQuality.unique || oldQuality.status === "invalid")));
+	const three = takeThree ? official : base;
+	const takeTwo = official.exactaAll.length > 0 && official.quinellaAll.length > 0;
+	const two = takeTwo ? official : base;
+	const previousPre = choosePreTrifecta(base);
+	const nextPre = choosePreTrifecta(three);
+	const retained = nextPre ?? previousPre;
 	return {
-		trifectaTop: official.trifectaTop.length ? official.trifectaTop : base.trifectaTop,
-		exactaTop: official.exactaTop.length ? official.exactaTop : base.exactaTop,
-		quinellaTop: official.quinellaTop.length ? official.quinellaTop : base.quinellaTop,
-		trifectaAll: official.trifectaAll.length ? official.trifectaAll : base.trifectaAll,
-		exactaAll: official.exactaAll.length ? official.exactaAll : base.exactaAll,
-		quinellaAll: official.quinellaAll.length ? official.quinellaAll : base.quinellaAll,
-		updatedAt: official.updatedAt ?? base.updatedAt ?? generatedAt,
+		trifectaAll: three.trifectaAll,
+		trifectaTop: three.trifectaTop,
+		exactaAll: two.exactaAll, exactaTop: two.exactaTop,
+		quinellaAll: two.quinellaAll, quinellaTop: two.quinellaTop,
+		updatedAt: three.trifectaEvidence?.updatedAt ?? three.updatedAt ?? null,
+		trifectaEvidence: three.trifectaEvidence,
+		twoTicketEvidence: two.twoTicketEvidence,
+		sourceObservations: [
+			...(three.sourceObservations ?? []).filter(item => item?.url === three.trifectaEvidence?.sourceUrl),
+			...(two.sourceObservations ?? []).filter(item => item?.url === two.twoTicketEvidence?.sourceUrl),
+		],
+		preCutoffTrifecta: verifiedPreTrifecta(three.trifectaAll, three.trifectaEvidence) ? undefined : retained,
 	};
 }
+
 
 function enrichRaceTitles(races, titleMap) {
 	return races.map((race) => {
@@ -2435,9 +2504,14 @@ async function fetchRaceTitles(venue, timestamps, raceNumbers = RACE_NUMBERS, fe
 	return results.filter(Boolean);
 }
 
-async function fetchRaceOdds(venue, raceNo, { timestamps, deadlineTime, fetchHtml = fetchOfficialHtml, observation }) {
+export async function fetchRaceOdds(venue, raceNo, { timestamps, deadlineTime, fetchHtml = fetchOfficialHtml, observation }) {
 	const oddsUrls = [OFFICIAL_ENDPOINTS.venueOdds(venue.venueCode, timestamps.dateKey, raceNo), OFFICIAL_ENDPOINTS.venueOdds2tf(venue.venueCode, timestamps.dateKey, raceNo)];
-	const [trifectaHtml, twoTicketHtml] = await Promise.all(oddsUrls.map(url => fetchHtml(url)));
+	const responses = await Promise.all(oddsUrls.map(async url => {
+		const html = await fetchHtml(url);
+		const observed = observation?.(url);
+		return { html, fetchedAt: html ? (observation ? observed?.fetchedAt : getJstTimestampParts(timestamps.date).generatedAt) : undefined };
+	}));
+	const [trifectaHtml, twoTicketHtml] = responses.map(row => row.html);
 	// The fast path never combines an old/missing ticket page with fresh timestamps.
 	if (observation && (!trifectaHtml || !twoTicketHtml)) return null;
 
@@ -2455,7 +2529,21 @@ async function fetchRaceOdds(venue, raceNo, { timestamps, deadlineTime, fetchHtm
 	const trifectaAll = normalizeOddsItems(trifecta.items);
     const exactaAll = normalizeOddsItems(twoTicket.items.exacta);
     const quinellaAll = normalizeOddsItems(twoTicket.items.quinella);
-    const updatedAt = mergeUpdatedAt(trifecta.updatedAt, twoTicket.updatedAt);
+    const updatedAt = trifecta.updatedAt;
+	const deadlineAt = buildJstTimestamp(timestamps.date, deadlineTime);
+	const evidence = (parsed, index, rows) => {
+		if (!responses[index].html || !rows.length) return undefined;
+		const value = {
+			source: index === 0 ? "official:owpc-html+odds3t" : "official:owpc-html+odds2tf",
+			sourceUrl: oddsUrls[index], fetchedAt: responses[index].fetchedAt,
+			updatedAt: parsed.updatedAt, updatedAtKind: parsed.updatedAtKind ?? "unknown",
+			displayLabel: parsed.displayLabel ?? "", closing: Boolean(parsed.closing), deadlineAt,
+			...(index === 0 ? { quality: inspectTrifectaOdds(rows) } : {}),
+		};
+		return { ...value, timeKind: classifyOddsEvidence(value) };
+	};
+	const trifectaEvidence = evidence(trifecta, 0, trifectaAll);
+	const twoTicketEvidence = evidence(twoTicket, 1, [...exactaAll, ...quinellaAll]);
 	const sourceObservations = observation ? oddsUrls.map(url=>observation(url)) : undefined;
 	if (observation && (!sourceObservations.every(Boolean) ||
 		![trifecta.updatedAt,twoTicket.updatedAt].every((stamp,i)=>Number.isFinite(Date.parse(stamp??"")) &&
@@ -2475,6 +2563,7 @@ return {
 		exactaAll,
 		quinellaAll,
 		updatedAt,
+		trifectaEvidence, twoTicketEvidence,
 		...(sourceObservations ? { sourceObservations } : {}),
 	},
 };
@@ -3573,7 +3662,8 @@ export async function refreshDeadlineDeltaVenue(venue, prior, {
 		const odds = await deps.odds(venue, n, r, clock());
 		const fetchedAt = clock().generatedAt;
 		if (Number(odds?.raceNo) === n && isDeltaBeforeCutoff(date, r.deadlineTime, fetchedAt) &&
-			canReplaceDeltaOdds(r.oddsPreview, odds.oddsPreview, fetchedAt, deadlineEpoch(date, r.deadlineTime))) {
+			canReplaceDeltaOdds(r.oddsPreview, odds.oddsPreview, fetchedAt, deadlineEpoch(date, r.deadlineTime)) &&
+			(!odds.oddsPreview.trifectaEvidence || (odds.oddsPreview.trifectaEvidence.timeKind === "pre-cutoff" && inspectTrifectaOdds(odds.oddsPreview.trifectaAll).status !== "invalid"))) {
 			r.oddsPreview = { ...odds.oddsPreview, fetchedAt,
 				sourceUrl: OFFICIAL_ENDPOINTS.venueOdds(venue.venueCode, date.replaceAll("-", ""), n) };
 		} else report("PRESERVED_ODDS",n,"odds");
