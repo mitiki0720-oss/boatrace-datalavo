@@ -8,7 +8,7 @@ const dist=resolve("dist"),prefix="/boatrace-datalavo/";
 const feed=JSON.parse(readFileSync(join(dist,"data/boatrace/today.generated.json"),"utf8"));
 const fixed=Date.parse(feed.generatedAt||feed.date+"T12:00:00+09:00");
 assert.ok(feed.venues?.length&&Number.isFinite(fixed),"valid committed fixture");
-const injected="<script>(()=>{const RealDate=Date;let fixed="+fixed+";window.__setBoatTestClock=t=>{fixed=t};window.__boatFixtureDate="+JSON.stringify(feed.date)+";class TestDate extends RealDate{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}window.Date=TestDate;window.__s3copy='';window.__s3downloads=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__s3copy=t}}});const create=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{if(b instanceof Blob)b.text().then(t=>window.__s3downloads.push(t));return create(b)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)return;return click.call(this)};})();</script>";
+const injected="<script>(()=>{const RealDate=Date;let fixed=Number(new URLSearchParams(location.search).get('s7Clock'))||"+fixed+";window.__setBoatTestClock=t=>{fixed=t};window.__boatFixtureDate="+JSON.stringify(feed.date)+";class TestDate extends RealDate{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}}window.Date=TestDate;window.__s3copy='';window.__s3downloads=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.__s3copy=t}}});const create=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{if(b instanceof Blob)b.text().then(t=>window.__s3downloads.push(t));return create(b)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)return;return click.call(this)};})();</script>";
 function browserDriver(){
  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
  const yes=(v,m)=>{if(!v)throw Error(m)};
@@ -115,6 +115,17 @@ function browserS4Driver(){
   await wait(()=>status().startsWith("HOLD"),"changed source HOLD");
   yes(localStorage.getItem(K.predictions)==="{}"&&localStorage.getItem("unrelated-s4")==="sentinel","no rollback overwrite");
   results.push("changed source HOLD without overwrite");
+  const liveBefore=Object.fromEntries(Object.entries(K).map(([k,v])=>[k,localStorage.getItem(v)]));
+  const recovery=doc().querySelector("[data-s7-recovery]"),w=win();
+  const recover=(content)=>{const dt=new w.DataTransfer();dt.items.add(new w.File([content],"recovery.json",{type:"application/json"}));recovery.files=dt.files;recovery.dispatchEvent(new w.Event("change",{bubbles:true}));};
+  recover(backup);await wait(()=>status().includes("バックアップ完全復元検証成功"),"S7 independent recovery");
+  const recovered=JSON.parse(doc().querySelector("textarea").value);
+  yes(recovered.state==="BACKUP_RECOVERY_EXACT_DRY_RUN"&&recovered.expectedRecords===4&&recovered.verifiedRecords===4,"recovered count and digest");
+  yes(recovered.sourceDigest===JSON.parse(backup).sourceDigest,"recovered hash");
+  yes(Object.entries(K).every(([k,v])=>localStorage.getItem(v)===liveBefore[k]),"dry run must not change live keys");
+  recover(JSON.stringify(tampered));await wait(()=>status().startsWith("HOLD"),"S7 tampered recovery rejected");
+  yes(Object.entries(K).every(([k,v])=>localStorage.getItem(v)===liveBefore[k]),"invalid backup must not change live keys");
+  results.push("S7 independent exact backup recovery after source changed; tampered file HOLD; no live overwrite");
   await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
  }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error)})})}}
  void run();
@@ -235,7 +246,46 @@ function browserS5Driver(){
  void run();
 }
 
-const driver="("+(process.argv.includes("--s5")?browserS5Driver:process.argv.includes("--l3")?browserL3Driver:process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
+function browserS7Driver(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
+ const yes=(v,m)=>{if(!v)throw Error(m)};
+ const frame=document.createElement("iframe");frame.style="width:1280px;height:900px";document.body.append(frame);
+ const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
+ const wait=async(f,label)=>{const end=Date.now()+30000;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(50)}throw Error("timeout "+label)};
+ async function run(){try{
+  const feed=await fetch("/boatrace-datalavo/data/boatrace/today.generated.json").then(r=>r.json());
+  const cutoff=Date.parse(feed.date+"T02:00:00+09:00")+86400000;
+  const date=new Date(cutoff+9*3600000).toISOString().slice(0,10);
+  const next=new Date(cutoff+9*3600000+86400000).toISOString().slice(0,10);
+  const prefix="kurari-boat-data-labo-";
+  const keys=["prediction-records","practice-results","johnson-predictions"].map(k=>prefix+k);
+  const marker=prefix+"last-pruned-operational-date";
+  const fixture=(id,d)=>({raceKey:id,venueName:"三国",raceNo:1,date:d,savedAt:"2026-06-01T00:00:00.000Z",predictionText:"原文🐟",memo:"原本",unknown:{zero:0,arr:[null,"改行\r\n"]}});
+  const rows={old:fixture("old",feed.date),today:fixture("today",date),future:fixture("future",next),invalid:fixture("invalid","")};
+  for(const key of keys)localStorage.setItem(key,JSON.stringify(rows));
+  localStorage.setItem(marker,feed.date);
+  localStorage.setItem(prefix+"review-summary-drafts",'{"draft":"保存"}');
+  localStorage.setItem("unrelated-s7","untouched");
+  frame.src="/boatrace-datalavo/?s7Clock="+(cutoff-6000)+"#dashboard-page";
+  await wait(()=>doc().querySelector("h2")?.textContent.includes("Fresh water insights"),"dashboard mounted before cutoff");
+  yes(keys.every(k=>localStorage.getItem(k)===JSON.stringify(rows)),"before 02:00 raw unchanged");
+  win().__setBoatTestClock(cutoff+50);
+  // Do not dispatch focus, reload, visibility or pageshow. Wait for scheduled timer.
+  await wait(()=>localStorage.getItem(marker)===date,"scheduled 02:00 rollover");
+  const expected={today:rows.today,future:rows.future,invalid:rows.invalid};
+  for(const key of keys)yes(localStorage.getItem(key)===JSON.stringify(expected),"prior row removed; remaining fields exact");
+  yes(localStorage.getItem(prefix+"review-summary-drafts")==='{"draft":"保存"}'&&localStorage.getItem("unrelated-s7")==="untouched","other keys preserved");
+  results.push("02:00 scheduled open-tab expiry without focus: prior dates removed, current/future/invalid raw rows and unrelated keys preserved");
+  const w=win();w.dispatchEvent(new w.Event("focus"));
+  await sleep(300);
+  yes(keys.every(k=>localStorage.getItem(k)===JSON.stringify(expected)),"same-day focus idempotent");
+  results.push("same-day repeated focus does not alter surviving records");
+  await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
+ }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error),stack:error.stack})})}}
+ void run();
+}
+
+const driver="("+(process.argv.includes("--s7")?browserS7Driver:process.argv.includes("--s5")?browserS5Driver:process.argv.includes("--l3")?browserL3Driver:process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
 const profile=mkdtempSync(join(tmpdir(),"boat-storage-s3-"));
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg"};
 let server,child,timer;

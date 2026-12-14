@@ -37,3 +37,5 @@ jobs:
         run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s4
       - name: S5 normal LocalStorage UI save, restore and JSON export
         run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s5
+      - name: S7 open-tab scheduled 02:00 JST rollover
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s7
