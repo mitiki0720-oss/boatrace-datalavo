@@ -199,4 +199,12 @@ try {
 	assert.equal((await boatDataFeed.loadBoatTodayFeed(options)).date,options.activeDate);
 	assert.equal(calls.length,2);assert.match(calls[1],/today\.generated\.json/);
 } finally {globalThis.fetch=originalFetch;}
+const originalExtraFetch=globalThis.fetch;
+try {
+ const urls=[];
+ globalThis.fetch=async url=>{urls.push(String(url));return {ok:true,json:async()=>({date:"2026-06-05",venues:[]})};};
+ const [current,stale]=await Promise.all([venueExtrasFeed.loadBoatVenueExtrasFeed({activeDate:"2026-06-05"}),venueExtrasFeed.loadBoatVenueExtrasFeed({activeDate:"2026-06-04"})]);
+ assert.equal(urls.length,1,"concurrent extras reads share request");
+ assert.equal(current.date,"2026-06-05");assert.equal(stale,null);
+}finally{globalThis.fetch=originalExtraFetch;}
 console.log("[check:boat-midnight-cutover] passed");

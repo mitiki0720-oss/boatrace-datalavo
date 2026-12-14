@@ -71,24 +71,20 @@ export function isBoatVenueExtrasFeedForActiveDate(
 	return Boolean(feed && readString(feed.date) === activeDate);
 }
 
-export async function loadBoatVenueExtrasFeed(options: BoatVenueExtrasFeedLoadOptions = {}): Promise<BoatVenueExtrasFeed | null> {
+let extrasInFlight: Promise<BoatVenueExtrasFeed | null> | null = null;
+async function fetchRawExtras(): Promise<BoatVenueExtrasFeed | null> {
 	try {
 		const response = await fetch(buildNoCacheFeedUrl(BOAT_VENUE_EXTRAS_URL), { cache: "no-store" });
-
-		if (!response.ok) {
-			return null;
-		}
-
-		const payload = (await response.json()) as BoatVenueExtrasFeed;
-		if (!payload || !Array.isArray(payload.venues)) {
-			return null;
-		}
-
-		const activeDate = String(options.activeDate || getBoatOperationDate(options.now)).trim();
-		return isBoatVenueExtrasFeedForActiveDate(payload, activeDate) ? payload : null;
-	} catch {
-		return null;
-	}
+		if (!response.ok) return null;
+		const payload = await response.json() as BoatVenueExtrasFeed;
+		return payload && Array.isArray(payload.venues) ? payload : null;
+	} catch { return null; }
+}
+export async function loadBoatVenueExtrasFeed(options: BoatVenueExtrasFeedLoadOptions = {}): Promise<BoatVenueExtrasFeed | null> {
+	if (!extrasInFlight) extrasInFlight = fetchRawExtras().finally(() => { extrasInFlight = null; });
+	const payload = await extrasInFlight;
+	const activeDate = String(options.activeDate || getBoatOperationDate(options.now)).trim();
+	return isBoatVenueExtrasFeedForActiveDate(payload, activeDate) ? payload : null;
 }
 
 export function findSelectedVenueExtra(

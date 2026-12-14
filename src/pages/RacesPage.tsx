@@ -46,6 +46,7 @@ import {
 import { buildCommonRaceFallbackRacers, isRaceEntryMissingOrThin } from "../lib/boatRaceRacerNormalizer";
 import { boatTheme } from "../lib/theme";
 import { getBoatOperationDate } from "../lib/boatOperationDate";
+import { loadBoatVenueExtrasFeed as loadSharedBoatVenueExtrasFeed } from "../lib/boatVenueExtrasFeed";
 
 
 const venueFlowStyle = {
@@ -2199,25 +2200,7 @@ type BoatKaratsuResultListRow = {
 type BoatKaratsuCommonTableRow = Record<string, string | number | undefined>;
 
 async function loadBoatVenueExtrasFeed(): Promise<BoatVenueExtrasFeed | null> {
-	try {
-		const response = await fetch(`${withBasePath("data/boatrace/venue-extras.generated.json")}?ts=${Date.now()}`, {
-			cache: "no-store",
-		});
-
-		if (!response.ok) {
-			return null;
-		}
-
-		const data = (await response.json()) as BoatVenueExtrasFeed;
-
-		if (!data || !Array.isArray(data.venues)) {
-			return null;
-		}
-
-		return data.date === getJstTodayDate() ? data : null;
-	} catch {
-		return null;
-	}
+	return await loadSharedBoatVenueExtrasFeed() as BoatVenueExtrasFeed | null;
 }
 
 function getJstTodayDate(): string {

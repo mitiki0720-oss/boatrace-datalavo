@@ -15,6 +15,7 @@ import {
 } from "../lib/boatMobileResultAggregation";
 import { getBoatOperationDate } from "../lib/boatOperationDate";
 import { loadBoatTodayFeed } from "../lib/boatDataFeed";
+import { loadBoatVenueExtrasFeed } from "../lib/boatVenueExtrasFeed";
 
 const MOBILE_PAGE_BACKGROUND_URL = withBasePath("mobile-page/backgrounds/mobile-page-bg-water-sky.png");
 
@@ -77,7 +78,6 @@ type MobileEntry = {
 type MobileTab = "entry" | "prediction" | "result" | "info";
 type MobileNavTarget = "summary" | "hit" | "venues" | "race";
 
-const VENUE_EXTRAS_URL = withBasePath("data/boatrace/venue-extras.generated.json");
 const PUBLIC_JOHNSON_PREDICTIONS_URL = withBasePath("data/boatrace/johnson-predictions.generated.json");
 const MOBILE_REMOTE_REFRESH_INTERVAL_MS = 60_000;
 const JOHNSON_STORAGE_KEY = BOAT_JOHNSON_PREDICTION_STORAGE_KEY;
@@ -245,9 +245,8 @@ const loadTodayFeed = async (): Promise<MobileFeed | null> => {
 };
 
 const loadVenueExtras = async (): Promise<AnyRecord[]> => {
-  const payload = await fetchJson(VENUE_EXTRAS_URL);
-  const root = asRecord(payload);
-  return readString(root.date) === getBoatOperationDate() ? asArray<AnyRecord>(root.venues) : [];
+  const payload = await loadBoatVenueExtrasFeed();
+  return asArray<AnyRecord>(payload?.venues);
 };
 
 const loadPredictionRecords = (): MobilePredictionRecord[] => {
@@ -583,7 +582,12 @@ export function MobilePage() {
 
   useEffect(() => {
     let mounted = true;
+    let refreshing = false;
+    let lastRefreshAt = 0;
     const refreshRemoteMobileData = async () => {
+      if (!mounted || document.hidden || refreshing || Date.now() - lastRefreshAt < 5000) return;
+      refreshing = true;
+      try {
       const [nextFeed, nextExtras, nextPublicJohnson] = await Promise.all([
         loadTodayFeed(),
         loadVenueExtras(),
@@ -596,6 +600,7 @@ export function MobilePage() {
       setJohnsonRecords(loadJohnsonPredictionRecords());
       setPredictionRecords(loadPredictionRecords());
       setPracticeRecords(loadPracticeRecords());
+      } finally { refreshing = false; lastRefreshAt = Date.now(); }
     };
 
     const handleStorage = () => {

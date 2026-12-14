@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { SiteHeader } from "./components/layout/SiteHeader";
 import { useBoatOperationalStorageRollover } from "./hooks/useBoatOperationalStorageRollover";
 import { boatTheme } from "./lib/theme";
 import { getBoatOperationDate, getNextBoatOperationCutover } from "./lib/boatOperationDate";
 import { DashboardPage } from "./pages/DashboardPage";
-import { MobilePage } from "./pages/MobilePage";
-import { PredictionPage } from "./pages/PredictionPage";
-import { RacesPage } from "./pages/RacesPage";
-import { ReviewPage } from "./pages/ReviewPage";
+const MobilePage = lazy(() => import("./pages/MobilePage").then(module => ({ default: module.MobilePage })));
+const PredictionPage = lazy(() => import("./pages/PredictionPage").then(module => ({ default: module.PredictionPage })));
+const RacesPage = lazy(() => import("./pages/RacesPage").then(module => ({ default: module.RacesPage })));
+const ReviewPage = lazy(() => import("./pages/ReviewPage").then(module => ({ default: module.ReviewPage })));
 
 const DEFAULT_HASH = "#dashboard-page";
 
@@ -102,7 +102,9 @@ export default function App() {
     <div style={appStyle}>
       {!isMobilePage && <SiteHeader currentHash={currentHash} />}
       <main style={isMobilePage ? mobileBodyStyle : bodyStyle}>
-        <CurrentPage key={operationDate} />
+        <Suspense fallback={<div role="status" style={{ padding: 24, color: boatTheme.colors.muted }}>ページを読み込み中です…</div>}>
+          <CurrentPage key={operationDate} />
+        </Suspense>
       </main>
     </div>
   );
