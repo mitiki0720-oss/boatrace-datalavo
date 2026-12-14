@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { RETIRED_WEB_ASSETS, COMPACT_DAILY_ASSETS, isRetiredWebAsset } from "./boatRetainedPublicAssets.mjs";
+import { restoreVenueExtrasFeed } from "../src/lib/boatVenueExtrasCodec.mjs";
 
 const root = process.cwd();
 const src = resolve(root, "public");
@@ -36,7 +37,12 @@ for (const f of walk(src)) {
     assert.ok(existsSync(dest), "Missing retained public file: " + p);
     if (COMPACT_DAILY_ASSETS.includes(p.replaceAll("\\","/"))) {
       const parse=file=>JSON.parse(readFileSync(file,"utf8").replace(/^\uFEFF/,""));
-      assert.deepEqual(parse(dest),parse(f),"Daily JSON semantic mismatch: "+p);
+      const raw = parse(f), wire = parse(dest);
+      if (p.replaceAll("\\","/") === "data/boatrace/venue-extras.generated.json") {
+        assert.ok(!Object.hasOwn(raw, "__l4cCodec"), "source venue extras must stay legacy");
+        if (process.env.BOAT_L4C_COMPACT_VENUE_EXTRAS !== "1") assert.ok(!Object.hasOwn(wire, "__l4cCodec"), "opt-in codec unexpectedly enabled");
+        assert.equal(JSON.stringify(restoreVenueExtrasFeed(wire)),JSON.stringify(raw),"L4C exact restoration mismatch");
+      } else assert.deepEqual(wire,raw,"Daily JSON semantic mismatch: "+p);
       assert.ok(statSync(dest).size<=bytes,"Daily JSON unexpectedly larger: "+p);
       console.log("[L1 DIST]",JSON.stringify({path:p,sourceBytes:bytes,distBytes:statSync(dest).size}));
     } else {

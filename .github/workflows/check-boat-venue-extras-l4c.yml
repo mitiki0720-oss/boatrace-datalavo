@@ -1,0 +1,50 @@
+name: Boat L4C reversible venue extras delivery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/lib/boatVenueExtrasCodec.*'
+      - 'src/lib/boatVenueExtrasFeed.ts'
+      - 'scripts/boatRetainedPublicAssets.mjs'
+      - 'scripts/checkBoatVenueExtrasCodec.test.mjs'
+      - 'scripts/checkBoatRetiredPublicAssets.mjs'
+      - 'scripts/checkBoatIndexedDbPageCompatibility.mjs'
+      - 'scripts/checkBoatMidnightCutover.mjs'
+      - '.github/workflows/check-boat-venue-extras-l4c.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Actual feed roundtrip, legacy, changed fields and malformed refs
+        run: node --test scripts/checkBoatVenueExtrasCodec.test.mjs
+      - name: Existing date, Copy Range, publication and reset gates
+        run: |
+          node scripts/checkBoatMidnightCutover.mjs
+          node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/boatTodayPublicationGuard.test.mjs scripts/resetBoatDailyFeeds.test.mjs
+          node scripts/checkBoatPredictionRangeClipboardRuntime.mjs
+      - name: Default delivery stays backward compatible
+        run: |
+          npm run build
+          node scripts/checkBoatRetiredPublicAssets.mjs
+      - name: Opt-in compact staging delivery; exact hydration and source hash
+        env:
+          BOAT_L4C_COMPACT_VENUE_EXTRAS: '1'
+          BOAT_L4C_VERIFY_DIST: '1'
+        run: |
+          sha256sum public/data/boatrace/venue-extras.generated.json > /tmp/l4c-source.sha
+          npm run build
+          node --test scripts/checkBoatVenueExtrasCodec.test.mjs
+          node scripts/checkBoatRetiredPublicAssets.mjs
+          sha256sum -c /tmp/l4c-source.sha
+          git diff --exit-code -- public/data
+      - name: Chrome legacy vs compact navigation and exact Copy Range parity
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --l4c

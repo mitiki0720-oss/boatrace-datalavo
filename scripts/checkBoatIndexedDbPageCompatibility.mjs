@@ -285,14 +285,57 @@ function browserS7Driver(){
  void run();
 }
 
-const driver="("+(process.argv.includes("--s7")?browserS7Driver:process.argv.includes("--s5")?browserS5Driver:process.argv.includes("--l3")?browserL3Driver:process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
+function browserL4CDriver(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
+ const yes=(v,m)=>{if(!v)throw Error(m)};
+ const frame=document.createElement("iframe");frame.style="width:1280px;height:900px";document.body.append(frame);
+ const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
+ const wait=async(f,label)=>{const end=Date.now()+30000;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error("timeout "+label)};
+ const route=async(hash,selector,phrase)=>{win().location.hash=hash;await wait(()=>{const e=doc().querySelector(selector);return e&&(!phrase||e.textContent.includes(phrase))},hash)};
+ const extraReady=()=>win().performance.getEntriesByType("resource").some(e=>e.name.includes("/venue-extras.generated.json")&&e.responseEnd>0);
+ const copy=async(key)=>{win().__s3copy="";(await wait(()=>doc().querySelector('button[data-range-key="'+key+'"]:not(:disabled)'),key)).click();return wait(()=>win().__s3copy,key+" clipboard")};
+ async function run(){try{
+  let baseline;
+  for(const mode of ["legacy","compact"]){
+   await fetch("/l4c-mode?mode="+mode);
+   const prev=doc();frame.style.width="1280px";frame.src="/boatrace-datalavo/?l4c="+mode+"#dashboard-page";
+   await wait(()=>doc()!==prev&&doc().querySelector("h2")?.textContent.includes("Fresh water insights"),mode+" Dashboard");
+   await route("#races-page","main","今日のレース");
+   await wait(extraReady,mode+" extras fetched");
+   await route("#prediction-page",".boat-prediction-paste-textarea");
+   await wait(extraReady,mode+" prediction extras");
+   await sleep(800);
+   const front=await copy("1r6r"),back=await copy("7r12r");
+   yes(front.includes("COPY RANGE")&&back.includes("COPY RANGE")&&front!==back,"front/back payload");
+   if(mode==="legacy")baseline={front,back};
+   else yes(front===baseline.front&&back===baseline.back,"legacy/compact Copy Range text mismatch");
+   await route("#review-page","main","今日の結果整理");
+   frame.style.width="390px";await route("#mobile-page","h1","Mobile Race Deck");
+   results.push({mode,frontChars:front.length,backChars:back.length,pages:["Dashboard","Races","Prediction","Review","Mobile"],copyParity:mode==="compact"});
+  }
+  await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
+ }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error),stack:error.stack})})}}
+ void run();
+}
+
+const l4c=process.argv.includes("--l4c");
+let l4cMode="legacy";
+const l4cRequests={legacy:0,compact:0};
+const l4cSource=resolve("public/data/boatrace/venue-extras.generated.json");
+const driver="("+(l4c?browserL4CDriver:process.argv.includes("--s7")?browserS7Driver:process.argv.includes("--s5")?browserS5Driver:process.argv.includes("--l3")?browserL3Driver:process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
 const profile=mkdtempSync(join(tmpdir(),"boat-storage-s3-"));
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg"};
 let server,child,timer;
 try{
  const result=await new Promise((done,fail)=>{
   server=createServer((req,res)=>{
-   const path=new URL(req.url,"http://127.0.0.1").pathname;
+   const url=new URL(req.url,"http://127.0.0.1"),path=url.pathname;
+   if(l4c&&path==="/l4c-mode"){l4cMode=url.searchParams.get("mode")==="compact"?"compact":"legacy";res.end("ok");return}
+   if(l4c&&path===prefix+"data/boatrace/venue-extras.generated.json"){
+    l4cRequests[l4cMode]++;
+    res.setHeader("content-type","application/json");res.setHeader("cache-control","no-store");
+    res.end(readFileSync(l4cMode==="legacy"?l4cSource:join(dist,"data/boatrace/venue-extras.generated.json")));return;
+   }
    if(path==="/s3-result"&&req.method==="POST"){let body="";req.on("data",x=>body+=x);req.on("end",()=>{res.end("ok");try{done(JSON.parse(body))}catch(e){fail(e)}});return}
    if(path==="/s3-test"){res.setHeader("content-type","text/html; charset=utf-8");res.end("<!doctype html><meta charset=utf-8><script type=module src=/s3-driver.js></script>");return}
    if(path==="/s3-driver.js"){res.setHeader("content-type","text/javascript; charset=utf-8");res.end(driver);return}
@@ -309,4 +352,5 @@ try{
   timer=setTimeout(()=>fail(Error("S3 browser timeout")),180000);
  });
  console.log("[boat-s3-page-compatibility]",JSON.stringify(result,null,2));assert.equal(result.ok,true,result.error);
+ if(l4c){assert.ok(l4cRequests.legacy>0&&l4cRequests.compact>0,"both wire formats must actually be fetched");console.log("[L4C browser fetches]",JSON.stringify(l4cRequests));}
 }finally{clearTimeout(timer);child?.kill();server?.close();try{rmSync(profile,{recursive:true,force:true})}catch{}}

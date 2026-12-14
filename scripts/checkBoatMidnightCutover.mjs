@@ -16,13 +16,14 @@ function writeModule(relativePath) {
 	}
 
 	const source = fs.readFileSync(path.join(repoRoot, relativePath), "utf8");
+	if (relativePath.endsWith(".mjs")) { fs.writeFileSync(outputPath, source); return outputPath; }
 	const transpiled = ts.transpileModule(source, {
 		compilerOptions: {
 			module: ts.ModuleKind.ESNext,
 			target: ts.ScriptTarget.ES2022,
 			jsx: ts.JsxEmit.ReactJSX,
 		},
-	}).outputText.replace(/from "(\.\/[^"]+)"/g, 'from "$1.mjs"');
+	}).outputText.replace(/from "(\.\/[^"]+)"/g, (_, id) => 'from "' + id + (id.endsWith(".mjs") ? '' : '.mjs') + '"');
 
 	fs.writeFileSync(outputPath, transpiled);
 	return outputPath;
@@ -48,6 +49,7 @@ const boatDataFeed = await importTsModules([
 const venueExtrasFeed = await importTsModules([
 	path.join("src", "lib", "assetPath.ts"),
 	path.join("src", "lib", "boatOperationDate.ts"),
+	path.join("src", "lib", "boatVenueExtrasCodec.mjs"),
 	path.join("src", "lib", "boatVenueExtrasFeed.ts"),
 ], path.join("src", "lib", "boatVenueExtrasFeed.ts"));
 
