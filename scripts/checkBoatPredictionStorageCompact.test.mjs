@@ -105,3 +105,42 @@ test("quota failure does not overwrite existing storage",()=>{
  try{const result=save({[r.raceKey]:r});assert.equal(result.ok,false);assert.equal(f.map.get(KEY),old);}
  finally{console.error=originalError;}
 });
+
+test("S6 metadata duplicates omit only equal nested values, keep tickets and restore every field",()=>{
+ const original=json(record(20));
+ const pairs=[["betSectionText","betSectionText"],["parseWarnings","warnings"],["parseStatus","parseStatus"],["parsedAt","parsedAt"],["parserVersion","parserVersion"],["invalidBetRows","invalidRows"],["duplicateBetRows","duplicateRows"],["totalStakeYen","totalStakeYen"]];
+ const packed=compact(original);
+ for(const [a,b] of pairs){
+  assert.deepEqual(original[a],original.betSummary[b]);
+  assert.ok(Object.hasOwn(packed,a));
+  assert.ok(!Object.hasOwn(packed.betSummary,b));
+ }
+ assert.deepEqual(packed.tickets,original.tickets);
+ assert.deepEqual(json(restore(packed)),original);
+ const distinct=json(original);
+ distinct.betSummary.betSectionText="別の抽出原本\r\n🐟";
+ distinct.betSummary.warnings=["独立警告"];
+ distinct.betSummary.totalStakeYen=0;
+ distinct.betSummary.parsedAt="別時点";
+ distinct.betSummary.invalidRows=["別の品質証跡"];
+ distinct.betSummary.extraFixture={empty:"",zero:0};
+ const next=compact(distinct);
+ assert.equal(next.betSummary.totalStakeYen,0);
+ assert.deepEqual(json(restore(next)),distinct);
+ console.log("[S6 FIXTURE]",JSON.stringify({s5Bytes:bytes(JSON.stringify({...packed,betSummary:{...packed.betSummary,...Object.fromEntries(pairs.map(([a,b])=>[b,original[a]]))}})),s6Bytes:bytes(JSON.stringify(packed)),exactRoundTrip:true,ticketsRetained:true}));
+});
+test("saving a different race preserves raw distinct values, warnings and unknown fields",()=>{
+ const existing=json(record(30));
+ existing.betSummary.bets=existing.betSummary.bets.map((v,i)=>i===0?{...v,amountYen:300}:v);
+ existing.betSummary.warnings=["独立警告"];
+ existing.betSummary.betSectionText="独立原本";
+ existing.betSummary.extraFixture={empty:"",zero:0};
+ existing.tickets[0].note="手動の注記";
+ const f=fixtureStorage({[KEY]:JSON.stringify({[existing.raceKey]:existing})});
+ const next=record(31);
+ assert.equal(storage.upsertBoatPredictionRecordWithResult(next).ok,true);
+ const raw=JSON.parse(f.map.get(KEY));
+ assert.deepEqual(json(restore(raw[existing.raceKey])),existing);
+ assert.equal(raw[next.raceKey].predictionText,next.predictionText);
+ assert.equal(Object.keys(raw).length,2);
+});
