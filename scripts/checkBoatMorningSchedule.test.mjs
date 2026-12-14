@@ -15,7 +15,7 @@ const hash = (text) => createHash("sha256").update(text).digest("hex");
 
 test("08:00 JST cron is added once and earlier schedules remain", () => {
 	const cronLines = [...workflow.matchAll(/^\s+- cron: "([^"]+)"$/gm)].map((match) => match[1]);
-	assert.deepEqual(cronLines, ["5 15 * * *", "5 21 * * *", morningCron, "43 0-12 * * *", "30 14 * * *"]);
+	assert.deepEqual(cronLines, ["5 15 * * *", "5 21 * * *", morningCron, "13 0-14,22-23 * * *", "43 0-2,4-11,13,22-23 * * *", "43 3,12 * * *", "30 14 * * *"]);
 	assert.match(workflow, /group: boat-race-generated-data-main\s+cancel-in-progress: false/);
 });
 
@@ -26,20 +26,14 @@ test("23:00 UTC maps to the next JST morning across day and year boundaries", ()
 	assert.equal(getTodayIsoJst(new Date("2026-11-21T21:05:00Z")), "2026-11-22");
 });
 
-test("morning cron forces initial mode and skips both legacy EX paths", () => {
-	assert.match(workflow, /if \[ "\$EVENT_SCHEDULE" = "0 23 \* \* \*" \]; then\s+MODE="initial"\s+fi/);
-	assert.match(workflow, /ARGS\+=\(--skip-boatrace-ex\)/);
-	assert.match(workflow, /if: \$\{\{ \(github\.event_name == 'schedule' && github\.event\.schedule != '0 23 \* \* \*'\) \|\| \(github\.event_name == 'workflow_dispatch' && inputs\.run_boatrace_ex == 'true'\) \}\}/);
-	assert.match(workflow, /if \[ "\$EVENT_SCHEDULE" = "43 0-12 \* \* \*" \]; then\s+MODE="results"/);
-	assert.match(workflow, /if \[ "\$EVENT_SCHEDULE" = "30 14 \* \* \*" \]; then\s+MODE="final"/);
-	assert.match(workflow, /if: \$\{\{ steps\.ex_prepare\.outcome == 'success' && steps\.ex_daily\.outcome == 'success' \}\}/);
-	assert.match(workflow, /EX files changed before the official result commit/);
+test("morning uses the JST slot resolver and retired EX is absent", () => {
+  assert.match(workflow, /boatUpdateScheduleDate\.mjs --schedule "\$EVENT_SCHEDULE" --slot/);
+  assert.doesNotMatch(workflow, /run_boatrace_ex:|Run BOATRACE EX|generateBoatEx/);
+  assert.match(workflow, /EX files changed before the official result commit/);
 });
-
-test("morning CLI flag is opt-in", () => {
-	const base = ["--mode", "initial", "--target-date", "2026-11-22"];
-	assert.equal(parseUpdateBoatDataOptions(base, {}).skipBoatraceEx, false);
-	assert.equal(parseUpdateBoatDataOptions([...base, "--skip-boatrace-ex"], {}).skipBoatraceEx, true);
+test("obsolete skip flag is accepted without changing official options", () => {
+  const base=["--mode","initial","--target-date","2026-11-22"];
+  assert.deepEqual(parseUpdateBoatDataOptions(base,{}),parseUpdateBoatDataOptions([...base,"--skip-boatrace-ex"],{}));
 });
 
 test("morning initial run keeps ordinary data and exhibition checks despite schedule 403", async (t) => {
@@ -78,9 +72,8 @@ test("morning initial run keeps ordinary data and exhibition checks despite sche
 	assert.equal(hash(fs.readFileSync(path.join(dir, "today.generated.json"))), before);
 });
 
-test("existing schedule without the flag retains its current EX behavior", async () => {
-	const calls = [];
-	await updateBoatData({ mode: "initial", targetDate: "2026-11-22" }, async (args) => { calls.push(args[0]); });
-	assert.ok(calls.includes("scripts/generateBoatExHistoricalSourceIndex.mjs"));
-	assert.ok(calls.includes("scripts/checkBoatExCurrentDayPredictionCoverage.mjs"));
+test("normal invocation cannot regenerate legacy EX", async () => {
+  const calls=[];
+  await updateBoatData({mode:"initial",targetDate:"2026-11-22"}, async args=>calls.push(args[0]));
+  assert.deepEqual(calls,["scripts/updateBoatTodayRaceDetails.mjs","scripts/updateBoatVenueExtras.mjs","scripts/updateBoatUpcomingSchedule.mjs","scripts/checkBoatExhibitionGaps.mjs","scripts/checkBoatExhibitionCoverage.mjs"]);
 });

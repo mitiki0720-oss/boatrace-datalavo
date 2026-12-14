@@ -55,44 +55,39 @@ test("scheduled UTC slots map to intended JST day across both midnight boundarie
  assert.equal(resolveScheduledBoatTargetDate("not-a-cron"),null);
 });
 
-test("official data is validated and published before any EX generation", () => {
-	assert.ok(stepAt("Verify official result output") < stepAt("Commit official generated data"));
-	assert.ok(stepAt("Commit official generated data") < stepAt("Run BOATRACE EX prerequisites"));
-	assert.ok(stepAt("Run BOATRACE EX prerequisites") < stepAt("Run BOATRACE EX daily pipeline"));
-	assert.match(step("Update BOATRACE generated data"), /ARGS\+=\(--skip-boatrace-ex\)/);
-	const commit = step("Commit official generated data");
-	assert.match(commit, /git add -- public\/data\/boatrace\/today-race-details\.generated\.json/);
-	assert.match(commit, /public\/data\/boatrace\/today\.generated\.json/);
-	assert.match(commit, /git push origin HEAD:main/);
-	assert.doesNotMatch(commit, /git add -- public\/data\/boatrace-ex/);
-	assert.match(commit, /EX files changed before the official result commit/);
+test("official data remains validated before publication; legacy analysis cannot run", () => {
+  assert.ok(stepAt("Verify official result output") < stepAt("Commit official generated data"));
+  const commit = step("Commit official generated data");
+  assert.match(commit, /git add -- public\/data\/boatrace\/today-race-details\.generated\.json/);
+  assert.match(commit, /public\/data\/boatrace\/today\.generated\.json/);
+  assert.match(commit, /git push origin HEAD:main/);
+  assert.doesNotMatch(commit, /git add -- public\/data\/boatrace-ex/);
+  assert.match(commit, /EX files changed before the official result commit/);
+  assert.doesNotMatch(normal, /run_boatrace_ex:|boatrace_ex_date:|boatrace_ex_refresh_history:|Run BOATRACE EX|Commit verified BOATRACE EX|generateBoatEx|steps\.ex_prepare|steps\.ex_daily/);
+  assert.equal(BOAT_UPDATE_SCHEDULES["30 14 * * *"].mode, "final");
 });
-
-test("legacy EX is manual opt-in only; official final exhibition backfill remains scheduled", () => {
-	const prepare = step("Run BOATRACE EX prerequisites");
-	assert.equal(prepare.match(/^\s*if: (.*)$/m)?.[1]?.trim(), "${{ github.event_name == 'workflow_dispatch' && inputs.run_boatrace_ex == 'true' }}");
-	assert.match(normal, /run_boatrace_ex:\s*description:[^\n]*\s*required: false\s*default: "false"/);
-	assert.match(step("Run BOATRACE EX daily pipeline"), /steps\.ex_prepare\.outcome == 'success' && steps\.ex_prepare\.outputs\.ready == 'true'/);
-	assert.match(step("Commit verified BOATRACE EX data"), /steps\.ex_prepare\.outcome == 'success' && steps\.ex_daily\.outcome == 'success'/);
-	assert.equal(BOAT_UPDATE_SCHEDULES["30 14 * * *"].mode,"final");
+test("Slack auxiliary failure stays visible after official data publication", () => {
+  assert.match(step("Notify boat results"), /continue-on-error: true/);
+  const report = step("Report auxiliary update failures");
+  assert.match(report, /steps\.publish_official\.outcome == 'success'/);
+  assert.match(report, /SLACK_OUTCOME.*failure/s);
+  assert.match(report, /auxiliary status: failed/);
+  assert.match(report, /::warning::Auxiliary update failed/);
+  assert.doesNotMatch(report, /exit 1/);
 });
-
-test("auxiliary failure stays visible after official data publication", () => {
-	assert.match(step("Notify boat results"), /continue-on-error: true/);
-	assert.match(step("Run BOATRACE EX prerequisites"), /continue-on-error: true/);
-	assert.match(step("Run BOATRACE EX prerequisites"), /timeout-minutes: 6/);
-	assert.match(step("Run BOATRACE EX daily pipeline"), /continue-on-error: true/);
-	assert.match(step("Run BOATRACE EX daily pipeline"), /timeout-minutes: 8/);
-	assert.match(step("Run BOATRACE EX daily pipeline"), /steps\.ex_prepare\.outcome == 'success'/);
-	assert.match(step("Commit verified BOATRACE EX data"), /steps\.ex_prepare\.outcome == 'success' && steps\.ex_daily\.outcome == 'success'/);
-	const report = step("Report auxiliary update failures");
-	assert.match(report, /steps\.publish_official\.outcome == 'success'/);
-	assert.match(report, /SLACK_OUTCOME.*failure.*EX_PREP_OUTCOME.*failure.*EX_DAILY_OUTCOME.*failure/s);
-	assert.match(report, /auxiliary status: failed/);
-	assert.match(report, /::warning::Auxiliary update failed/);
-	assert.doesNotMatch(report, /exit 1/);
+test("every update mode is retired-analysis-free regardless of obsolete option", async () => {
+  for (const mode of ["initial","active","delta","results","final"]) {
+    for (const skipBoatraceEx of [undefined,false,true]) {
+      const calls=[];
+      await updateBoatData({mode,targetDate:"2026-11-22",skipBoatraceEx}, async args=>calls.push(args[0]));
+      const expected=["scripts/updateBoatTodayRaceDetails.mjs"];
+      if (["initial","active","final"].includes(mode)) expected.push("scripts/updateBoatVenueExtras.mjs");
+      if (mode!=="delta") expected.push("scripts/updateBoatUpcomingSchedule.mjs");
+      if (["initial","active","final"].includes(mode)) expected.push("scripts/checkBoatExhibitionGaps.mjs","scripts/checkBoatExhibitionCoverage.mjs");
+      assert.deepEqual(calls,expected);
+    }
+  }
 });
-
 test("normal and midnight updates serialize access to the same JSON files", () => {
 	for (const workflow of [normal, midnight]) {
 		assert.match(workflow, /concurrency:\s+group: boat-race-generated-data-main\s+cancel-in-progress: false\s+queue: max/);

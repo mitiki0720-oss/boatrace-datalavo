@@ -79,7 +79,7 @@ for (const [label, dates] of [
 			const args = buildResultsInitializationArgs(options);
 			assert.equal(args[args.indexOf("--mode") + 1], "initial");
 			assert.equal(args[args.indexOf("--target-date") + 1], targetDate);
-			assert.ok(args.includes("--skip-boatrace-ex"));
+			assert.ok(!args.includes("--skip-boatrace-ex"));
 			if (dates[0] === targetDate || dates[1] === targetDate) {
 				assert.deepEqual((await json(options.outputDir, PUBLIC_FEEDS[1])).venues[0].races[0].result, makeFeed().venues[0].races[0].result);
 			}

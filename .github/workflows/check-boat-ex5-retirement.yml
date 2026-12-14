@@ -1,0 +1,43 @@
+name: Boat EX5 legacy pipeline retirement
+on:
+  push:
+    branches: [boat-ex5-retire-legacy-pipeline]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/updateBoatData.mjs'
+      - '.github/workflows/update-boat-data.yml'
+      - 'src/pages/ReviewPage.tsx'
+      - 'src/lib/boatPredictionMonthlyReviewContext.ts'
+      - 'scripts/checkBoatVenueExMonthlyNavigation.mjs'
+      - '.github/workflows/check-boat-ex5-retirement.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify obsolete routes, loaders and executable paths are retired
+        run: node scripts/checkBoatVenueExMonthlyNavigation.mjs
+      - name: Official schedule, update isolation and recovery
+        run: node --test scripts/checkBoatMorningSchedule.test.mjs scripts/checkBoatResultUpdateIsolation.test.mjs scripts/ensureBoatResultsInputs.test.mjs
+      - name: Copy Range and saved record compatibility
+        run: |
+          node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatReviewLiveResults.test.mjs scripts/checkBoatPredictionGroups.test.mjs
+          node scripts/checkBoatPredictionBetParser.mjs
+          node scripts/checkBoatPredictionOutcome.mjs
+          node scripts/checkBoatMidnightCutover.mjs
+          node scripts/checkBoatOperationalStoragePrune.mjs
+      - name: Build and verify distribution
+        run: |
+          npm run build
+          node scripts/checkBoatRetiredPublicAssets.mjs
+      - name: Existing S4 isolated browser backup verification
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s4

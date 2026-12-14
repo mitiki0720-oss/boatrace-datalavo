@@ -146,7 +146,7 @@ const sectionOrder = [
   pageSource.indexOf('className="boat-review-panel boat-review-venues-panel"'),
   pageSource.indexOf('className="boat-review-panel boat-review-detail"'),
   pageSource.indexOf('className="boat-review-panel boat-review-copy-material"'),
-  pageSource.indexOf('className="boat-review-panel boat-review-monthly-hint"'),
+
   pageSource.indexOf('className="boat-review-panel boat-review-maintenance"'),
 ];
 
@@ -164,8 +164,7 @@ const sourceChecks = {
   visibleTextareaRenderZero: !/<textarea\b/i.test(pageSource),
   compactDateSelector: pageSource.includes('className="boat-review-date-selector"') && pageSource.includes("selectableDates.map"),
   maintenanceCollapsed: pageSource.includes('<details className="boat-review-panel boat-review-maintenance">'),
-  monthlyCompact: pageSource.includes('<details className="boat-review-panel boat-review-monthly-hint">'),
-  monthlyBeforeMaintenance: pageSource.indexOf('className="boat-review-panel boat-review-monthly-hint"') < pageSource.indexOf('className="boat-review-panel boat-review-maintenance"'),
+  legacyMonthlyAbsent: !pageSource.includes("MONTHLY FEEDBACK"),
   requiredSectionOrder: sectionOrder.every((index) => index >= 0) && sectionOrder.every((index, position) => position === 0 || sectionOrder[position - 1] < index),
   shadowUiAbsent: !pageSource.includes("SHADOW ANALYSIS"),
   noStaleTextareaStyle: !/textareaStyle|summaryTextareaStyle|boat-review-summary-editor/.test(pageSource),

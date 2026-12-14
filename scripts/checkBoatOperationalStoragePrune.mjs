@@ -41,7 +41,7 @@ const modules = [
 	path.join("src", "lib", "boatPredictionParser.ts"),
 	path.join("src", "lib", "boatReviewArchive.ts"),
 	path.join("src", "lib", "boatOperationDate.ts"),
-	path.join("src", "lib", "boatMonthlyReview.ts"),
+
 	path.join("src", "lib", "boatPredictionMonthlyReviewContext.ts"),
 	path.join("src", "lib", "boatPredictionStorage.ts"),
 	path.join("src", "lib", "boatPracticeResultStorage.ts"),

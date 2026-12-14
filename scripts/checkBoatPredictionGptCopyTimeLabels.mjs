@@ -5,7 +5,6 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const copy = read("src/lib/boatPredictionGptCopy.ts");
 const material = read("src/lib/boatPredictionMaterial.ts");
 const page = read("src/pages/PredictionPage.tsx");
-const exContext = read("src/lib/boatPredictionGptCopyExContext.ts");
 
 const compiledCopy = ts.transpileModule(copy, {
 	compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
@@ -92,7 +91,7 @@ const forbiddenBettingInstructions = [
 const forbiddenCopyFragments = ["fake", "score", "rank", "generatedPrediction", "generatedTicket"];
 
 const missing = [
-	...requiredFragments.filter((fragment) => !`${copy}\n${page}\n${exContext}`.includes(fragment)).map((fragment) => `required: ${fragment}`),
+	...requiredFragments.filter((fragment) => !`${copy}\n${page}\n${material}`.includes(fragment)).map((fragment) => `required: ${fragment}`),
 	...requiredBettingInstructions.filter((fragment) => !bettingInstruction.includes(fragment)).map((fragment) => `betting: ${fragment}`),
 	...forbiddenBettingInstructions.filter((fragment) => instructionBlock.includes(fragment)).map((fragment) => `legacy betting: ${fragment}`),
 	...forbiddenCopyFragments.filter((fragment) => copy.includes(fragment)).map((fragment) => `forbidden copy helper: ${fragment}`),

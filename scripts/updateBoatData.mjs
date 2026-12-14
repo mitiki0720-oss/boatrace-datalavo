@@ -22,7 +22,7 @@ function parseCliArgs(argv = process.argv.slice(2)) {
 		const separatorIndex = trimmed.indexOf("=");
 		const key = separatorIndex >= 0 ? trimmed.slice(0, separatorIndex) : trimmed;
 		if (key === "skip-boatrace-ex" && separatorIndex < 0) {
-			parsed.skipBoatraceEx = true;
+			// Compatibility for pre-retirement callers: EX is always disabled.
 			continue;
 		}
 		const value = separatorIndex >= 0 ? trimmed.slice(separatorIndex + 1) : argv[index + 1];
@@ -124,41 +124,6 @@ function buildExhibitionCoverageCheckArgs() {
 	return ["scripts/checkBoatExhibitionCoverage.mjs"];
 }
 
-function buildBoatExHistoricalSourceIndexArgs() {
-	return ["scripts/generateBoatExHistoricalSourceIndex.mjs"];
-}
-
-function buildBoatExHistoricalSourceIndexCheckArgs() {
-	return ["scripts/checkBoatExHistoricalSourceIndex.mjs"];
-}
-
-function buildBoatExRegisteredRacerIdentityRegistryArgs() {
-	return ["scripts/generateBoatExRegisteredRacerIdentityRegistry.mjs", "--write"];
-}
-
-function buildBoatExRegistryLinkageGapWriteArgs() {
-	return ["scripts/checkBoatExRegistryLinkageGap.mjs", "--write"];
-}
-
-function buildBoatExRegistryLinkageGapCheckArgs() {
-	return ["scripts/checkBoatExRegistryLinkageGap.mjs"];
-}
-
-function buildBoatExRacerFeaturesArgs() {
-	return ["scripts/generateBoatExRacerFeatures.mjs"];
-}
-
-function buildBoatExRacerFeaturesCheckArgs() {
-	return ["scripts/checkBoatExRacerIdentityCompleteness.mjs"];
-}
-
-function buildBoatExCurrentDayPredictionCoverageArgs() {
-	return ["scripts/generateBoatExCurrentDayPredictionCoverage.mjs"];
-}
-
-function buildBoatExCurrentDayPredictionCoverageCheckArgs() {
-	return ["scripts/checkBoatExCurrentDayPredictionCoverage.mjs"];
-}
 
 function runNodeScript(args) {
 	return new Promise((resolve, reject) => {
@@ -189,7 +154,6 @@ export function parseUpdateBoatDataOptions(argv = process.argv.slice(2), env = p
 		targetSession: normalizeTargetSession(cliArgs.targetSession ?? env.BOAT_RACE_TARGET_SESSION),
 		targetDate: resolveJstTargetDate(cliArgs.targetDate ?? env.BOAT_RACE_TARGET_DATE),
 		outputDir: cliArgs.outputDir ?? env.BOAT_RACE_OUTPUT_DIR,
-		skipBoatraceEx: cliArgs.skipBoatraceEx === true,
 	};
 }
 
@@ -211,7 +175,7 @@ export async function main(rawOptions = parseUpdateBoatDataOptions(), runScript 
 	}
 
 	await runScript(appendOutputDir(buildTodayDetailsArgs(options), rawOptions.outputDir));
-	// Delta intentionally avoids full venue extras, schedule, legacy EX and historical checks.
+	// Delta intentionally avoids full venue extras, schedule and broad checks.
 	// Existing scheduled modes are not changed; activation belongs to a later phase.
 	if (options.mode === "delta") return;
 
@@ -231,23 +195,6 @@ export async function main(rawOptions = parseUpdateBoatDataOptions(), runScript 
 		console.warn(`::warning::SCHEDULE_HOLD targetDate=${options.targetDate}; official schedule unavailable; existing schedule JSON retained. ${error.message}`);
 	}
 
-	if (rawOptions.skipBoatraceEx === true) {
-		console.log("[update-boat-data] BOATRACE EX-only generation and checks skipped for this run");
-	} else {
-		console.log("[update-boat-data] BOATRACE EX historical source index enabled");
-		await runScript(buildBoatExHistoricalSourceIndexArgs());
-		await runScript(buildBoatExHistoricalSourceIndexCheckArgs());
-		console.log("[update-boat-data] BOATRACE EX current-day official registry supplement enabled");
-		await runScript(buildBoatExRegisteredRacerIdentityRegistryArgs());
-		console.log("[update-boat-data] BOATRACE EX racer features enabled");
-		await runScript(buildBoatExRacerFeaturesArgs());
-		await runScript(buildBoatExRacerFeaturesCheckArgs());
-		await runScript(buildBoatExRegistryLinkageGapWriteArgs());
-		await runScript(buildBoatExRegistryLinkageGapCheckArgs());
-		console.log("[update-boat-data] BOATRACE EX current-day prediction coverage enabled");
-		await runScript(buildBoatExCurrentDayPredictionCoverageArgs());
-		await runScript(buildBoatExCurrentDayPredictionCoverageCheckArgs());
-	}
 
 	if (venueExtrasArgs) {
 		console.log("[update-boat-data] exhibition gap check enabled");

@@ -1,24 +1,21 @@
+import assert from "node:assert/strict";
 import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "utf8").replace(/\r\n/g, "\n");
-
-const app = read("src/App.tsx");
-const header = read("src/components/layout/SiteHeader.tsx");
-const predictionPage = read("src/pages/PredictionPage.tsx");
-const panel = read("src/components/boatrace/BoatGptBulkMaterialPanel.tsx");
-const checks = {
-	legacyRoutesRemoved: !/boat-ex-page|monthly-review-page|venue-features-page/.test(app),
-	legacyNavigationRemoved: !/boat-ex-page|monthly-review-page|venue-features-page/.test(header),
-	predictionRetained: app.includes('"#prediction-page": PredictionPage'),
-	reviewRetained: app.includes('"#review-page": ReviewPage'),
-	legacyCopyLoadersRemoved: !/loadBoatPredictionGptCopyExContext|loadBoatMonthlyReviewData|loadBoatVenueFeatureIndex/.test(predictionPage),
-	legacyCopyBadgesRemoved: !/EX分析入り|EX参照/.test(panel),
-	legacySourceArchived: fs.existsSync(path.join(root, "src/pages/BoatExPage.tsx")) && fs.existsSync(path.join(root, "src/pages/BoatMonthlyReviewPage.tsx")),
-};
-
-const ok = Object.values(checks).every(Boolean);
-console.log(JSON.stringify({ ok, checks }, null, 2));
-if (!ok) process.exitCode = 1;
+const read = p => fs.readFileSync(p,"utf8");
+const app=read("src/App.tsx"),header=read("src/components/layout/SiteHeader.tsx"),prediction=read("src/pages/PredictionPage.tsx"),review=read("src/pages/ReviewPage.tsx"),panel=read("src/components/boatrace/BoatGptBulkMaterialPanel.tsx");
+for (const page of ["dashboard","races","prediction","review","mobile"]) assert.ok(app.includes('"#'+page+'-page"'),page);
+for (const text of [app,header]) assert.doesNotMatch(text,/boat-ex-page|monthly-review-page|venue-features-page/);
+assert.doesNotMatch(prediction,/loadBoatPredictionGptCopyExContext|loadBoatMonthlyReviewData|loadBoatVenueFeatureIndex/);
+assert.doesNotMatch(panel,/EX分析入り|EX参照/);
+assert.doesNotMatch(review,/MONTHLY FEEDBACK|buildBoatPredictionMonthlyFeedback/);
+assert.match(review,/buildBoatPredictionSummaryText/);
+assert.match(review,/buildBoatResultSummaryText/);
+for(const p of ["src/pages/BoatExPage.tsx","src/pages/BoatMonthlyReviewPage.tsx","src/pages/VenueFeaturesPage.tsx","src/lib/boatPredictionGptCopyExContext.ts","src/lib/boatMonthlyReview.ts","scripts/generateBoatExDaily.mjs","scripts/generateBoatVenueFeaturesIndex.mjs"]) assert.ok(!fs.existsSync(p),p);
+for(const p of fs.readdirSync("scripts")) assert.doesNotMatch(p,/^(?:(?:audit|backfill|bridge|check|collect|generate|link|propagate|regenerate)BoatEx(?!hibition)|boatEx(?!hibition))/);
+const runner=read("scripts/updateBoatData.mjs"),workflow=read(".github/workflows/update-boat-data.yml");
+assert.doesNotMatch(runner,/generateBoatEx|checkBoatEx(?!hibition)/);
+assert.doesNotMatch(workflow,/run_boatrace_ex:|boatrace_ex_date:|boatrace_ex_refresh_history:|generateBoatEx|Commit verified BOATRACE EX/);
+const monthly=read("src/lib/boatPredictionMonthlyReviewContext.ts");
+assert.match(monthly,/normalizeBoatPredictionMonthlyReviewSnapshot/);
+assert.doesNotMatch(monthly,/fetch\(|boatMonthlyReview"|buildBoatPredictionMonthlyReviewSnapshot/);
+assert.doesNotMatch(read("src/lib/boatVenueFeatures.ts"),/fetch\(|localStorage\.getItem/);
+console.log("[boat-ex5-retirement] routes, legacy executable absence, compatibility metadata and official update boundary OK");
