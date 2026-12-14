@@ -2798,7 +2798,7 @@ async function fetchHamanakoHtml(url, captureHistory) {
 	return html;
 }
 
-async function fetchTodaXml(url) {
+async function fetchTodaXml(url, captureHistory) {
 	const response = await fetch(url, {
 		headers: {
 			"user-agent": "Mozilla/5.0",
@@ -2812,7 +2812,13 @@ async function fetchTodaXml(url) {
 		throw new Error(`HTTP ${response.status} ${response.statusText}`);
 	}
 
-	return response.text();
+	const xml=await response.text();
+	if(typeof captureHistory==="function"){
+		const ev=historyResponseEvidence(url,response.url,getJstTimestamp());
+		const m=new URL(url).pathname.match(/^\/xml\/kaisai\/(\d{8})\/race_table_10race_(\d{2})\.xml$/u);
+		if(ev&&m)captureHistory({...ev,date:m[1],raceNo:Number(m[2])});
+	}
+	return xml;
 }
 
 function toTamagawaDay(date) {
@@ -9049,6 +9055,7 @@ function parseTodaWaterSurfaceInfo(xml) {
 }
 
 async function fetchTodaVenueExtras({ date, raceNo, weatherXml = "" }) {
+	let frameHistoryEvidence;
 	const sources = [
 		["entry", "race_table"],
 		["series", "race_table_series"],
@@ -9062,7 +9069,7 @@ async function fetchTodaVenueExtras({ date, raceNo, weatherXml = "" }) {
 		["comment", "race_table_comment"],
 	];
 	const settled = await Promise.allSettled(
-		sources.map(([, name]) => fetchTodaXml(toTodaRaceXmlUrl({ date, raceNo, name }))),
+		sources.map(([key, name]) => fetchTodaXml(toTodaRaceXmlUrl({ date, raceNo, name }),key==="frame10"?ev=>{frameHistoryEvidence=ev;}:undefined)),
 	);
 	const htmlByKey = Object.fromEntries(sources.map(([key], index) => [key, settled[index].status === "fulfilled" ? settled[index].value : ""]));
 	const sourceStatus = Object.fromEntries(sources.map(([key], index) => [key, settled[index].status === "fulfilled" ? "available" : "missing"]));
@@ -9075,7 +9082,12 @@ async function fetchTodaVenueExtras({ date, raceNo, weatherXml = "" }) {
 	const todaNationalRecent3 = parseTodaNationalRecent3(htmlByKey.national3, todaEntryTable);
 	const todaLocalRecent3 = parseTodaLocalRecent3(htmlByKey.local3, todaEntryTable);
 	const todaMotorRecent3 = parseTodaMotorRecent3(htmlByKey.motor3, todaEntryTable);
-	const todaFramePast10 = parseTodaFramePast10(htmlByKey.frame10, todaEntryTable);
+	const todaFramePast10 = parseTodaFramePast10(htmlByKey.frame10, todaEntryTable).map(row=>{
+		const $=loadTodaXml(htmlByKey.frame10);
+		const direct=$("record").toArray().filter(record=>readTodaRecordFrameNo($,record)===Number(row.frameNo));
+		const explicit=direct.length===1?readTodaText($,direct[0],"toban"):"";
+		return explicit&&explicit===String(row.registrationNo??row.registerNo??"")&&frameHistoryEvidence?{...row,historyEvidence:frameHistoryEvidence}:row;
+	});
 	const todaScoreRateGuide = parseTodaScoreRateGuide(htmlByKey.score, todaEntryTable);
 	const todaBeforeInfo = parseTodaBeforeInfo(htmlByKey.before, todaEntryTable);
 	const startExhibition = parseTodaStartExhibition(htmlByKey.before, todaEntryTable);
@@ -19053,7 +19065,7 @@ async function createHeiwajimaVenue(feed) {
 	}
 }
 
-const predictionHistoryKeys = ["wakamatsuCourseStats","wakamatsuFramePast10","fukuokaFramePast10","fukuokaCourseStats","fukuokaNationalRecent3","hamanakoFramePast10","hamanakoNationalRecent3","hamanakoLocalRecent3","tokuyamaFramePast10"];
+const predictionHistoryKeys = ["wakamatsuCourseStats","wakamatsuFramePast10","fukuokaFramePast10","fukuokaCourseStats","fukuokaNationalRecent3","hamanakoFramePast10","hamanakoNationalRecent3","hamanakoLocalRecent3","tokuyamaFramePast10","todaFramePast10"];
 export function preservePredictionHistory(output, previous, commonFeed) {
 	if (output?.date !== commonFeed?.date) return;
 	const date = output.date;
@@ -19077,6 +19089,7 @@ export function preservePredictionHistory(output, previous, commonFeed) {
 					try{
 						if (key==="fukuokaCourseStats"||key==="fukuokaNationalRecent3") return String(venue.venueCode).padStart(2,"0")==="22"&&commonHistoryEvidenceValid(row,key,date,race.raceNo,deadline);
 						const u=new URL(ev.sourceUrl);
+						if(key==="todaFramePast10")return String(venue.venueCode).padStart(2,"0")==="02"&&row.source==="boatrace-toda.jp"&&u.origin==="https://www.boatrace-toda.jp"&&u.pathname==="/xml/kaisai/"+ev.date+"/race_table_10race_"+String(race.raceNo).padStart(2,"0")+".xml";
 						const extraKinds={hamanakoNationalRecent3:"2",hamanakoLocalRecent3:"3",hamanakoFramePast10:"4"};
 						if(Object.hasOwn(extraKinds,key))return String(venue.venueCode).padStart(2,"0")==="06"&&row.source==="boatrace-hamanako.jp"&&u.origin==="https://www.boatrace-hamanako.jp"&&u.pathname==="/modules/yosou/group-syussou.php"&&u.searchParams.get("kind")===extraKinds[key]&&u.searchParams.get("if")==="1"&&u.searchParams.get("day")===ev.date&&Number(u.searchParams.get("race"))===Number(race.raceNo);
 						if(key==="tokuyamaFramePast10")return String(venue.venueCode).padStart(2,"0")==="18"&&row.source==="boatrace-tokuyama.jp"&&u.origin==="https://www.boatrace-tokuyama.jp"&&u.pathname==="/modules/yosou/waku10.php"&&u.searchParams.get("if")==="1"&&u.searchParams.get("day")===ev.date&&Number(u.searchParams.get("race"))===Number(race.raceNo);

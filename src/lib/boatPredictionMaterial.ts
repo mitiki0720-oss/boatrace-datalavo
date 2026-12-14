@@ -918,7 +918,7 @@ const historyIdentityMatches = (row:MaterialRecord,racer:BoatRacerItem) => {
 const historyEvidenceValid = (row:MaterialRecord,key:string,venue:BoatTodayVenueItem,race:BoatRaceItem) => {
 	const ev=readFirstRecord(row.historyEvidence);
 	const date=venue.date, deadline=Date.parse(date+"T"+race.deadlineTime+":00+09:00");
-	const expectedVenue = key.startsWith("fukuoka") ? "22" : key.startsWith("wakamatsu") ? "20" : key.startsWith("hamanako") ? "06" : key==="tokuyamaFramePast10" ? "18" : "";
+	const expectedVenue = key.startsWith("fukuoka") ? "22" : key.startsWith("wakamatsu") ? "20" : key.startsWith("hamanako") ? "06" : key==="tokuyamaFramePast10" ? "18" : key==="todaFramePast10" ? "02" : "";
 	if(!expectedVenue||String(venue.venueCode??"").padStart(2,"0")!==expectedVenue)return false;
 	const fetched=Date.parse(readMaterialString(ev?.fetchedAt));
 	if(!ev||!Number.isFinite(deadline)||!Number.isFinite(fetched)||fetched>=deadline||fetched<Date.parse(date+"T00:00:00+09:00")||
@@ -929,9 +929,10 @@ const historyEvidenceValid = (row:MaterialRecord,key:string,venue:BoatTodayVenue
 			const id=readMaterialString(row.registerNo??row.registrationNo), path=key==="fukuokaNationalRecent3"?"back3":"course";
 			return row.source==="boatrace.jp"&&ev.scope==="common-racer-national"&&ev.registrationNo===id&&/^\d{4}$/u.test(id)&&u.origin==="https://www.boatrace.jp"&&u.pathname==="/owpc/pc/data/racersearch/"+path&&u.searchParams.getAll("toban").length===1&&u.searchParams.get("toban")===id;
 		}
+		if(key==="todaFramePast10")return row.source==="boatrace-toda.jp"&&u.origin==="https://www.boatrace-toda.jp"&&u.pathname==="/xml/kaisai/"+date.replace(/-/g,"")+"/race_table_10race_"+String(race.raceNo).padStart(2,"0")+".xml";
 		const extraKinds:Record<string,string>={hamanakoNationalRecent3:"2",hamanakoLocalRecent3:"3",hamanakoFramePast10:"4"};
 		const targetMatches=u.searchParams.get("if")==="1"&&u.searchParams.get("day")===date.replace(/-/g,"")&&Number(u.searchParams.get("race"))===Number(race.raceNo);
-		if(Object.hasOwn(extraKinds,key))return row.source==="boatrace-hamanako.jp"&&u.origin==="https://www.boatrace-hamanako.jp"&&u.pathname==="/modules/yosou/group-syussou.php"&&u.searchParams.get("kind")===extraKinds[key]&&targetMatches;
+		if(Object.prototype.hasOwnProperty.call(extraKinds,key))return row.source==="boatrace-hamanako.jp"&&u.origin==="https://www.boatrace-hamanako.jp"&&u.pathname==="/modules/yosou/group-syussou.php"&&u.searchParams.get("kind")===extraKinds[key]&&targetMatches;
 		if(key==="tokuyamaFramePast10")return row.source==="boatrace-tokuyama.jp"&&u.origin==="https://www.boatrace-tokuyama.jp"&&u.pathname==="/modules/yosou/waku10.php"&&targetMatches;
 		const kind:Record<string,string>={wakamatsuCourseStats:"2",wakamatsuNationalRecent3:"3",wakamatsuLocalRecent3:"4",wakamatsuFramePast10:"5"};
 		const pathOk=key==="fukuokaFramePast10"?u.origin==="https://www.boatrace-fukuoka.com"&&u.pathname==="/modules/yosou/waku10.php":

@@ -87,6 +87,7 @@ assert.equal(expired.stats().requests,0);
 console.log("[Q1-D COMMON PASS] identity, completed-series cutoff, national course metrics, request cap, prior-day scope, same-day cache reuse");
 
 for(const [venueCode,venueName,key,domain,url] of [
+ ["02","戸田","todaFramePast10","boatrace-toda.jp","https://www.boatrace-toda.jp/xml/kaisai/20261214/race_table_10race_03.xml"],
  ["06","浜名湖","hamanakoFramePast10","boatrace-hamanako.jp","https://www.boatrace-hamanako.jp/modules/yosou/group-syussou.php?day=20261214&race=3&kind=4&if=1"],
  ["18","徳山","tokuyamaFramePast10","boatrace-tokuyama.jp","https://www.boatrace-tokuyama.jp/modules/yosou/waku10.php?day=20261214&race=3&if=1"]
 ]){
@@ -97,7 +98,7 @@ for(const [venueCode,venueName,key,domain,url] of [
  const latest={date,venues:[{venueCode,races:[{raceNo,[key]:after}]}]};
  preservePredictionHistory(latest,{date,venues:[{venueCode,races:[e]}]},{date,venues:[v]});
  assert.deepEqual(latest.venues[0].races[0].predictionHistorySnapshots[key],rows);
- const wrong=rows.map(r=>({...r,historyEvidence:{...r.historyEvidence,sourceUrl:url.replace("race=3","race=4")}}));
+ const wrong=rows.map(r=>({...r,historyEvidence:{...r.historyEvidence,sourceUrl:url.replace("race=3","race=4").replace("race_03.xml","race_04.xml")}}));
  assert.ok(!build({venue:v,race,raceExtra:{raceNo,[key]:wrong},includeVenueContext:false}).includes("ST F.02 / 着 転"));
 }
 console.log("[Q1-D PROVENANCE PASS] Hamanako and Tokuyama race-bound evidence and cutoff retention");
