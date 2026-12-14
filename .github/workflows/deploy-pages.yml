@@ -105,6 +105,10 @@ jobs:
         if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         run: npm run build
 
+      - name: Verify retained public assets and retired asset absence
+        if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
+        run: node scripts/checkBoatRetiredPublicAssets.mjs
+
       - name: Write revision marker into the verified artifact
         if: ${{ steps.publication.outputs.status == 'READY' && steps.revision.outputs.needed == 'true' }}
         env:
