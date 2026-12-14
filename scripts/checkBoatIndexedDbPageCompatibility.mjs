@@ -114,7 +114,40 @@ function browserS4Driver(){
  void run();
 }
 
-const driver="("+(process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
+function browserL3Driver(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
+ const yes=(v,m)=>{if(!v)throw Error(m)};
+ const frame=document.createElement("iframe");frame.style="width:1280px;height:900px";document.body.append(frame);
+ const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
+ const wait=async(f,label)=>{const end=Date.now()+30000;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error("timeout "+label)};
+ const resources=()=>win().performance.getEntriesByType("resource").map(e=>({name:new URL(e.name).pathname,bytes:e.encodedBodySize||0}));
+ const route=async(hash,selector,phrase)=>{win().location.hash=hash;await wait(()=>{const e=doc().querySelector(selector);return e&&(!phrase||e.textContent.includes(phrase))},hash);};
+ async function run(){try{
+  frame.src="/boatrace-datalavo/#dashboard-page";
+  await wait(()=>doc().querySelector("h2")?.textContent.includes("Fresh water insights"),"dashboard");
+  await sleep(500);
+  const initial=resources();
+  yes(!initial.some(r=>/\/(?:RacesPage|PredictionPage|ReviewPage|MobilePage)-[^/]+\.js$/.test(r.name)),"unvisited page loaded at dashboard");
+  results.push({page:"dashboard",resources:initial.length,encodedBodyBytes:initial.reduce((n,x)=>n+x.bytes,0),unvisitedChunks:0});
+  await route("#races-page","main","今日のレース");
+  const image=await wait(()=>doc().querySelector('img[src*="/venue-spotlights/"]'),"venue spotlight");
+  image.scrollIntoView();
+  await wait(()=>image.complete&&image.naturalWidth>0,"webp decode");
+  yes(image.src.endsWith(".webp"),"spotlight still PNG");
+  results.push({page:"races",image:"webp",width:image.naturalWidth,height:image.naturalHeight});
+  await route("#prediction-page",".boat-prediction-paste-textarea");
+  await wait(()=>doc().querySelector('button[data-range-key="1r6r"]'),"copy range");
+  results.push({page:"prediction",copyRange:true});
+  await route("#review-page","main","今日の結果整理");
+  frame.style.width="390px";
+  await route("#mobile-page","h1","Mobile Race Deck");
+  results.push({page:"mobile",width:390,loaded:true});
+  await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
+ }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error)})})}}
+ void run();
+}
+
+const driver="("+(process.argv.includes("--l3")?browserL3Driver:process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
 const profile=mkdtempSync(join(tmpdir(),"boat-storage-s3-"));
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg"};
 let server,child,timer;

@@ -1,4 +1,4 @@
-import { cpSync, existsSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
 // Source archives remain untouched. Only the delivery boundary is filtered.
@@ -14,6 +14,7 @@ export function isRetiredWebAsset(path) {
   return RETIRED_WEB_ASSETS.some(prefix => normalized === prefix.slice(0, -1) || normalized.startsWith(prefix));
 }
 
+export const COMPACT_DAILY_ASSETS = Object.freeze(["data/boatrace/today.generated.json","data/boatrace/today-race-details.generated.json","data/boatrace/venue-extras.generated.json"]);
 export function retainedPublicAssets() {
   let config;
   return {
@@ -43,6 +44,15 @@ export function retainedPublicAssets() {
         recursive: true,
         filter: source => !isRetiredWebAsset(relative(config.publicDir, source)),
       });
+      // Old pretty-printed snapshots are compacted at the delivery boundary too.
+      // Never rewrite source JSON, review archives or saved records.
+      for (const name of COMPACT_DAILY_ASSETS) {
+        const target = resolve(out, name);
+        if (!existsSync(target)) throw Error("Missing daily asset: " + name);
+        const bytes = readFileSync(target);
+        const compact = Buffer.from(JSON.stringify(JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/, ""))) + "\n");
+        if (compact.length < bytes.length) writeFileSync(target, compact);
+      }
     },
   };
 }

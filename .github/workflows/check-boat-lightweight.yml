@@ -1,0 +1,44 @@
+name: Boat L1 L2 L3 lightweight staging
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/App.tsx'
+      - 'src/pages/RacesPage.tsx'
+      - 'src/lib/boatVenueExtrasFeed.ts'
+      - 'scripts/boatRetainedPublicAssets.mjs'
+      - 'scripts/optimizeBoatSpotlights.py'
+      - '.github/workflows/check-boat-lightweight.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify daily reset, coalesced requests and Copy Range
+        run: |
+          node scripts/checkBoatMidnightCutover.mjs
+          node --test scripts/resetBoatDailyFeeds.test.mjs scripts/checkBoatPredictionCopyRangeV3.test.mjs
+      - name: Build opt-in image delivery variant
+        env:
+          VITE_BOAT_SPOTLIGHT_WEBP: "1"
+        run: |
+          npm run build
+          node scripts/checkBoatRetiredPublicAssets.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Lossless WebP conversion and source protection
+        run: |
+          python -m pip install 'Pillow>=12,<13'
+          python -c 'import PIL; print("Pillow", PIL.__version__)'
+          python scripts/optimizeBoatSpotlights.py
+      - name: Local PC and mobile browser navigation, image decode and Copy Range
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --l3

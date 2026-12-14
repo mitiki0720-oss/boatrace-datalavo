@@ -225,6 +225,8 @@ export function BoatVenueSpotlight({ venue, summaryText, imageSrc, imageAlt }: B
 				{imageSrc ? (
 					<img
 						src={imageSrc}
+						loading="lazy"
+						decoding="async"
 						alt={imageAlt ?? `${venue.venueName} の会場ビジュアル`}
 						style={{ width: "100%", height: "100%", objectFit: "cover" }}
 					/>
