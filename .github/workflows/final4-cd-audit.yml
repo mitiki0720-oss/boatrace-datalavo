@@ -1,0 +1,34 @@
+name: FINAL-4 C D isolated storage and export verification
+on:
+  push:
+    branches: [final4-cd-audit-20261214]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: FINAL-4-C reversible storage and protection
+        run: |
+          node --test scripts/checkBoatPredictionStorageCompact.test.mjs
+          node scripts/checkBoatPredictionBetParser.mjs
+          node scripts/checkBoatOperationalStoragePrune.mjs
+          node scripts/checkBoatMidnightCutover.mjs
+      - name: FINAL-4-D Copy Range and review regressions
+        run: node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatReviewLiveResults.test.mjs
+      - run: npm run build
+      - name: Backup and recovery in isolated browser
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s4
+      - name: Normal UI save and restored JSON export
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s5
+      - name: Review clipboard and TXT browser parity
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs
+      - name: Open-tab rollover protection
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s7
