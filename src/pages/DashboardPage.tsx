@@ -510,6 +510,7 @@ export function DashboardPage() {
 
 	useEffect(() => {
 		let isActive = true;
+		let retryTimer: number | undefined;
 
 		const loadDashboardFeeds = async () => {
 			const [todayResult, scheduleResult] = await Promise.all([
@@ -530,12 +531,20 @@ export function DashboardPage() {
 			}
 
 			setUpcomingState(scheduleResult);
+			if (!todayResult?.venues?.length && (todayResult?.source === "waiting-for-active-date-feed" || !todayResult)) {
+				retryTimer = window.setTimeout(() => {
+					if (!isActive) return;
+					if (document.hidden) { retryTimer = window.setTimeout(loadDashboardFeeds, 180000); return; }
+					void loadDashboardFeeds();
+				}, 180000);
+			}
 		};
 
 		void loadDashboardFeeds();
 
 		return () => {
 			isActive = false;
+			window.clearTimeout(retryTimer);
 		};
 	}, []);
 

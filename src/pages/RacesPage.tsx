@@ -5770,6 +5770,13 @@ export function RacesPage() {
 	}, []);
 
 	useEffect(() => {
+		if (!isWaitingForTodayFeed || (todayFeed.venues.length === 0 && todayFeed.source !== "waiting-for-active-date-feed" && dataUpdatedAt)) return;
+		let cancelled = false;
+		const id = window.setInterval(() => { if (!document.hidden) void refreshTodayFeed({ silent: true, cancelled: () => cancelled }); }, 180000);
+		return () => { cancelled = true; window.clearInterval(id); };
+	}, [isWaitingForTodayFeed, todayFeed.source, dataUpdatedAt]);
+
+	useEffect(() => {
 		const firstVenue = sortedTodayVenues[0];
 		const firstRace = firstVenue ? getFirstSelectableRace(firstVenue.races) : undefined;
 

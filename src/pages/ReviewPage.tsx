@@ -455,20 +455,28 @@ export function ReviewPage() {
 				setStorageUsageBytes(getBoatLocalStorageUsageBytes());
 			}).catch((error) => console.warn("[boat-review] operational storage prune failed", error));
 		}
-		Promise.all([
-			loadBoatTodayRaceDetailsFeed(),
-			loadBoatReviewArchiveIndex(),
-			loadBoatVenueExtrasFeed(),
-			loadPublicJohnsonPredictionRecords(),
-		]).then(([feed, index, venueExtras, publicJohnson]) => {
+		let retryTimer: number | undefined;
+		const refresh = () => {
 			if (!active) return;
-			setTodayFeed(feed);
-			setArchiveIndex(index);
-			setVenueExtrasFeed(venueExtras);
-			setPublicJohnsonRecords(publicJohnson);
-		});
+			if (document.hidden) { retryTimer = window.setTimeout(refresh, 180000); return; }
+			void Promise.all([
+				loadBoatTodayRaceDetailsFeed(),
+				loadBoatReviewArchiveIndex(),
+				loadBoatVenueExtrasFeed(),
+				loadPublicJohnsonPredictionRecords(),
+			]).then(([feed, index, venueExtras, publicJohnson]) => {
+				if (!active) return;
+				setTodayFeed(feed);
+				setArchiveIndex(index);
+				setVenueExtrasFeed(venueExtras);
+				setPublicJohnsonRecords(publicJohnson);
+				if (!feed || feed.source === "waiting-for-active-date-feed") retryTimer = window.setTimeout(refresh, 180000);
+			});
+		};
+		refresh();
 		return () => {
 			active = false;
+			window.clearTimeout(retryTimer);
 		};
 	}, [operationalToday]);
 
