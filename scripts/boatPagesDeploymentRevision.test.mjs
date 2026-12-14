@@ -64,7 +64,15 @@ test('workflow preserves current-JST and stale-source guards and gates expensive
   assert.ok(workflow.indexOf('boatPagesDeploymentRevision.mjs check') < workflow.indexOf('run: npm ci'));
   const jobs = workflow.split('\n  deploy:\n');
   const gated = jobs[0].match(/steps\.revision\.outputs\.needed == 'true'/g) ?? [];
-  assert.equal(gated.length, 11);
+  // EX-4 adds a mandatory, revision-gated retained-asset check.
+  assert.equal(gated.length, 12);
+  const assetStep = jobs[0].split('      - name: Verify retained public assets and retired asset absence\n')[1]?.split('\n      - name:')[0];
+  assert.ok(assetStep, 'retained asset verification step must exist');
+  assert.match(assetStep, /steps\.publication\.outputs\.status == 'READY'/);
+  assert.match(assetStep, /steps\.revision\.outputs\.needed == 'true'/);
+  assert.match(assetStep, /run: node scripts\/checkBoatRetiredPublicAssets\.mjs/);
+  assert.ok(jobs[0].indexOf('run: npm run build') < jobs[0].indexOf('run: node scripts/checkBoatRetiredPublicAssets.mjs'));
+  assert.ok(jobs[0].indexOf('run: node scripts/checkBoatRetiredPublicAssets.mjs') < jobs[0].indexOf('boatPagesDeploymentRevision.mjs write'));
   assert.match(jobs[1], /needs\.build\.outputs\.deployment_needed == 'true'/);
   assert.match(jobs[1], /CURRENT_SHA.*!=.*BUILT_SHA/);
   assert.match(jobs[1], /--phase inspect --target-date auto --remote-ref FETCH_HEAD/);

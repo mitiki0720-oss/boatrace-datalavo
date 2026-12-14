@@ -1,0 +1,56 @@
+name: Boat EX4 retired public asset isolation
+on:
+  push:
+    branches: [boat-ex4-retired-public-assets]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'vite.config.ts'
+      - 'scripts/boatRetainedPublicAssets.*'
+      - 'scripts/checkBoatRetiredPublicAssets.mjs'
+      - '.github/workflows/check-boat-ex4-retired-assets.yml'
+      - '.github/workflows/deploy-pages.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build with original archives present and verify delivery boundary
+        run: |
+          npm run build
+          node scripts/checkBoatRetiredPublicAssets.mjs
+      - name: Isolate retired source assets in runner only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ex4-archive"
+          for p in public/data/boatrace-ex public/data/monthly-review public/data/boatrace/venue-features public/venue-features-page; do
+            mv "$p" "$RUNNER_TEMP/ex4-archive/$(basename "$p")"
+          done
+      - name: Current official data and prediction regressions without retired assets
+        run: |
+          node scripts/checkBoatRacerRegistrationPeriods.mjs
+          node scripts/checkBoatPredictionStartExhibitionConsistency.mjs
+          node scripts/checkBoatPredictionCompactMaterial.mjs
+          node scripts/checkBoatOfficialBeforeInfoParsing.mjs
+          node scripts/checkBoatPredictionResultLeakGuard.mjs
+          node scripts/checkBoatPredictionWeatherTiming.mjs
+          node scripts/checkBoatPredictionBetParser.mjs
+          TZ=UTC node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatReviewLiveResults.test.mjs
+          TZ=Asia/Tokyo node --test scripts/checkBoatReviewLiveResults.test.mjs
+          node scripts/checkBoatOperationalStoragePrune.mjs
+          node scripts/auditBoatDailyPredictionMaterial.mjs
+      - name: Rebuild without retired source assets and verify output
+        run: |
+          npm run build
+          node scripts/checkBoatRetiredPublicAssets.mjs --isolated
+      - name: S4 staging-only actual browser verification
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s4
