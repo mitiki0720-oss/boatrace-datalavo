@@ -174,4 +174,29 @@ for (const source of [racesSource, predictionSource, dashboardSource]) {
 	assert.match(source, /BOAT_TODAY_WAITING_MESSAGE_LINES/);
 }
 
+// Concurrent canonical reads, waiting/stale rejection and legacy failure fallback.
+const originalFetch = globalThis.fetch;
+try {
+	const calls = [];
+	let payload = currentDayFeed;
+	let failPrimary = false;
+	globalThis.fetch = async url => {
+		calls.push(String(url));
+		if (failPrimary && String(url).includes("today-race-details.generated.json")) return {ok:false};
+		return {ok:true,json:async()=>payload};
+	};
+	const options = {activeDate:"2026-06-05"};
+	await Promise.all([boatDataFeed.loadBoatTodayFeed(options),boatDataFeed.loadBoatTodayRaceDetailsFeed(options)]);
+	assert.equal(calls.length,1,"simultaneous callers share canonical request");
+	assert.match(calls[0],/today-race-details\.generated\.json/);
+	payload=waitingFeed;calls.length=0;
+	assert.equal((await boatDataFeed.loadBoatTodayFeed(options)).source,"waiting-for-active-date-feed");
+	assert.equal(calls.length,1,"valid empty waiting feed must not download its twin");
+	payload=previousDayFeed;calls.length=0;
+	assert.equal(await boatDataFeed.loadBoatTodayFeed(options),null);
+	assert.equal(calls.length,1,"stale day must not trigger a twin request");
+	payload=currentDayFeed;failPrimary=true;calls.length=0;
+	assert.equal((await boatDataFeed.loadBoatTodayFeed(options)).date,options.activeDate);
+	assert.equal(calls.length,2);assert.match(calls[1],/today\.generated\.json/);
+} finally {globalThis.fetch=originalFetch;}
 console.log("[check:boat-midnight-cutover] passed");

@@ -255,19 +255,31 @@ function normalizeBoatVenueRacesToTwelve(feed: BoatTodayFeed): BoatTodayFeed {
 	};
 }
 
-export async function loadBoatTodayFeed(options: BoatTodayFeedLoadOptions = {}): Promise<BoatTodayFeed | null> {
+// Dashboard, races, prediction, review and mobile share one canonical daily feed.
+ // Only an unavailable/invalid response uses the legacy compatibility URL. A valid
+ // waiting or stale response must not cause a redundant download of its twin.
+let dailyFeedInFlight: Promise<BoatTodayFeed | null> | null = null;
+async function fetchRawDailyFeed(url: string): Promise<BoatTodayFeed | null> {
 	try {
-		const response = await fetch(buildNoCacheFeedUrl(BOAT_TODAY_FEED_URL), { cache: "no-store" });
-
-		if (!response.ok) {
-			return null;
-		}
-
-		const payload = (await response.json()) as BoatTodayFeed;
-		return isBoatTodayFeedForActiveDate(payload, getBoatTodayFeedActiveDate(options)) ? payload : null;
-	} catch {
-		return null;
+		const response = await fetch(buildNoCacheFeedUrl(url), { cache: "no-store" });
+		if (!response.ok) return null;
+		const payload = await response.json() as BoatTodayFeed;
+		return payload && typeof payload.date === "string" && Array.isArray(payload.venues) ? payload : null;
+	} catch { return null; }
+}
+function loadRawDailyFeed(): Promise<BoatTodayFeed | null> {
+	if (!dailyFeedInFlight) {
+		dailyFeedInFlight = (async () => {
+			const primary = await fetchRawDailyFeed(BOAT_TODAY_RACE_DETAILS_URL);
+			return primary ?? await fetchRawDailyFeed(BOAT_TODAY_FEED_URL);
+		})().finally(() => { dailyFeedInFlight = null; });
 	}
+	return dailyFeedInFlight;
+}
+
+export async function loadBoatTodayFeed(options: BoatTodayFeedLoadOptions = {}): Promise<BoatTodayFeed | null> {
+	const payload = await loadRawDailyFeed();
+	return isBoatTodayFeedForActiveDate(payload, getBoatTodayFeedActiveDate(options)) ? payload : null;
 }
 
 export async function loadBoatUpcomingSchedule(range = getBoatScheduleVisibleDateRange()): Promise<BoatUpcomingScheduleState> {
@@ -285,20 +297,6 @@ export async function loadBoatUpcomingSchedule(range = getBoatScheduleVisibleDat
 }
 
 export async function loadBoatTodayRaceDetailsFeed(options: BoatTodayFeedLoadOptions = {}): Promise<BoatTodayFeed | null> {
-	try {
-		const response = await fetch(buildNoCacheFeedUrl(BOAT_TODAY_RACE_DETAILS_URL), { cache: "no-store" });
-
-		if (!response.ok) {
-			return null;
-		}
-
-		const payload = (await response.json()) as BoatTodayFeed;
-		if (!isBoatTodayFeedForActiveDate(payload, getBoatTodayFeedActiveDate(options))) {
-			return null;
-		}
-
-		return normalizeBoatVenueRacesToTwelve(payload);
-	} catch {
-		return null;
-	}
+	const payload = await loadBoatTodayFeed(options);
+	return payload ? normalizeBoatVenueRacesToTwelve(payload) : null;
 }

@@ -25,6 +25,7 @@ const exhibitionCoverage=Object.fromEntries(displayFields.map(k=>[k,0]));
 const sizes=["today.generated.json","today-race-details.generated.json","venue-extras.generated.json"].map(name=>{
  const bytes=fs.readFileSync("public/data/boatrace/"+name),parsed=JSON.parse(bytes);
  const min=Buffer.from(JSON.stringify(parsed));
+ assert.deepEqual(JSON.parse(min.toString("utf8")),parsed,"minification must preserve every JSON value");
  return {name,date:parsed.date,bytes:bytes.length,minifiedBytes:min.length,gzipBytes:gzipSync(bytes).length,minifiedGzipBytes:gzipSync(min).length,sha256:createHash("sha256").update(bytes).digest("hex")};
 });
 assert.ok(sizes.every(s=>s.date===feed.date),"mixed daily feeds");

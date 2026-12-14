@@ -14,6 +14,7 @@ import {
   type BoatMobileAutoResultRecord,
 } from "../lib/boatMobileResultAggregation";
 import { getBoatOperationDate } from "../lib/boatOperationDate";
+import { loadBoatTodayFeed } from "../lib/boatDataFeed";
 
 const MOBILE_PAGE_BACKGROUND_URL = withBasePath("mobile-page/backgrounds/mobile-page-bg-water-sky.png");
 
@@ -76,8 +77,6 @@ type MobileEntry = {
 type MobileTab = "entry" | "prediction" | "result" | "info";
 type MobileNavTarget = "summary" | "hit" | "venues" | "race";
 
-const TODAY_DETAILS_URL = withBasePath("data/boatrace/today-race-details.generated.json");
-const TODAY_FALLBACK_URL = withBasePath("data/boatrace/today.generated.json");
 const VENUE_EXTRAS_URL = withBasePath("data/boatrace/venue-extras.generated.json");
 const PUBLIC_JOHNSON_PREDICTIONS_URL = withBasePath("data/boatrace/johnson-predictions.generated.json");
 const MOBILE_REMOTE_REFRESH_INTERVAL_MS = 60_000;
@@ -241,13 +240,8 @@ const parseFeed = (payload: unknown): MobileFeed | null => {
 };
 
 const loadTodayFeed = async (): Promise<MobileFeed | null> => {
-  const detailPayload = await fetchJson(TODAY_DETAILS_URL);
-  const detailFeed = parseFeed(detailPayload);
-  if (detailFeed?.date === getBoatOperationDate()) return detailFeed;
-
-  const fallbackPayload = await fetchJson(TODAY_FALLBACK_URL);
-  const fallback = parseFeed(fallbackPayload);
-  return fallback?.date === getBoatOperationDate() ? fallback : null;
+  const payload = await loadBoatTodayFeed();
+  return parseFeed(payload);
 };
 
 const loadVenueExtras = async (): Promise<AnyRecord[]> => {
