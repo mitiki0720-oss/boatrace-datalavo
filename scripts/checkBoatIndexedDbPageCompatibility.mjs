@@ -222,7 +222,7 @@ function browserS5Driver(){
   const record=await wait(()=>Object.values(read()).find(r=>r.predictionText===txt),"compact saved record");
   yes(!("rawPredictionText" in record),"duplicate raw should be omitted");
   yes(record.parsedBets?.length===10&&!Object.hasOwn(record.betSummary,"bets"),"only duplicate summary array omitted");
-  yes(record.betSummary.totalBets===10&&record.betSummary.totalStakeYen===1000&&record.tickets.length===10,"bet metadata retained");
+  yes(record.betSummary.totalBets===10&&record.totalStakeYen===1000&&!Object.hasOwn(record.betSummary,"totalStakeYen")&&record.tickets.length===10,"S6 top-level amount and tickets retained; exact nested amount omitted");
   const compact=localStorage.getItem(K+"prediction-records");
   const expanded={...record,rawPredictionText:record.predictionText,betSummary:{...record.betSummary,bets:record.parsedBets}};
   yes(compact.length<JSON.stringify({[record.raceKey]:expanded}).length,"compact smaller");
