@@ -14,6 +14,46 @@ export const BOAT_PREDICTION_STORAGE_KEY = "kurari-boat-data-labo-prediction-rec
 
 export type BoatPredictionRecordMap = Record<string, BoatPredictionRecord>;
 
+// Persist only exact duplicate values once. The in-memory/export schema stays unchanged.
+// Retaining parsedBets also supports readers of the preceding application version.
+type StoredBoatBetSummary = Omit<ParsedBoatBetSummary, "bets"> & { bets?: ParsedBoatBet[] };
+type StoredBoatPredictionRecord = Omit<BoatPredictionRecord, "betSummary"> & { betSummary?: StoredBoatBetSummary };
+type StoredBoatPredictionRecordMap = Record<string, StoredBoatPredictionRecord>;
+
+export function compactBoatPredictionRecordForStorage(record: BoatPredictionRecord): StoredBoatPredictionRecord {
+	const compact: StoredBoatPredictionRecord = { ...record };
+	if (typeof record.rawPredictionText === "string" && record.rawPredictionText === record.predictionText) {
+		delete compact.rawPredictionText;
+	}
+	if (
+		Array.isArray(record.parsedBets) &&
+		Array.isArray(record.betSummary?.bets) &&
+		JSON.stringify(record.parsedBets) === JSON.stringify(record.betSummary.bets)
+	) {
+		const summary: StoredBoatBetSummary = { ...record.betSummary };
+		delete summary.bets;
+		compact.betSummary = summary;
+	}
+	return compact;
+}
+
+export function restoreBoatPredictionRecordFromStorage(record: StoredBoatPredictionRecord): BoatPredictionRecord {
+	const { betSummary, ...rest } = record;
+	return {
+		...rest,
+		rawPredictionText: rest.rawPredictionText ?? rest.predictionText,
+		betSummary: betSummary
+			? { ...betSummary, bets: betSummary.bets ?? rest.parsedBets ?? [] }
+			: undefined,
+	};
+}
+
+export function serializeBoatPredictionRecordsForStorage(records: BoatPredictionRecordMap): string {
+	return JSON.stringify(Object.fromEntries(
+		Object.entries(records).map(([key, record]) => [key, compactBoatPredictionRecordForStorage(record)]),
+	));
+}
+
 const canUseStorage = () => typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 
 const BOAT_PREDICTION_FALLBACK_KEEP_DAYS = 2;
@@ -273,8 +313,8 @@ export function loadBoatPredictionRecords(): BoatPredictionRecordMap {
 			return {};
 		}
 
-		const records = Object.entries(parsed as BoatPredictionRecordMap).reduce<BoatPredictionRecordMap>((acc, [key, record]) => {
-			acc[key] = hydrateBoatPredictionRecord(record);
+		const records = Object.entries(parsed as StoredBoatPredictionRecordMap).reduce<BoatPredictionRecordMap>((acc, [key, record]) => {
+			acc[key] = hydrateBoatPredictionRecord(restoreBoatPredictionRecordFromStorage(record));
 			return acc;
 		}, {});
 
@@ -293,14 +333,14 @@ export function saveBoatPredictionRecords(records: BoatPredictionRecordMap): Sav
 	const normalizedRecords = reduceBoatPredictionRecords(sortBoatPredictionRecordsByRecency(Object.values(records)));
 
 	try {
-		window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, JSON.stringify(normalizedRecords));
+		window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, serializeBoatPredictionRecordsForStorage(normalizedRecords));
 		return { ok: true, records: normalizedRecords };
 	} catch (error) {
 		if (error instanceof DOMException && error.name === "QuotaExceededError") {
 			const fallbackRecords = pruneBoatPredictionRecordsByDate(normalizedRecords, selectLatestPredictionDates(normalizedRecords));
 
 			try {
-				window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, JSON.stringify(fallbackRecords));
+				window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, serializeBoatPredictionRecordsForStorage(fallbackRecords));
 				return { ok: true, records: fallbackRecords, reason: "quota-exceeded" };
 			} catch (fallbackError) {
 				console.error("[boat-prediction-storage] compact save failed", fallbackError);
