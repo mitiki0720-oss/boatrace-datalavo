@@ -54,7 +54,6 @@ export type BoatPracticeResultRecordMap = Record<string, BoatPracticeResultRecor
 
 const canUseStorage = () => typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 
-const PRACTICE_RESULT_MAX_RECORDS = 200;
 const PRACTICE_RESULT_WARNING_REASON = "quota-exceeded";
 
 const isRecordLike = (value: unknown): value is BoatPracticeResultRecordMap => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -192,7 +191,7 @@ export function pruneBoatPracticeResultRecordsByDate(records: BoatPracticeResult
 	);
 }
 
-export function compactBoatPracticeResultRecords(records: BoatPracticeResultRecordMap, maxRecords = PRACTICE_RESULT_MAX_RECORDS): BoatPracticeResultRecordMap {
+export function compactBoatPracticeResultRecords(records: BoatPracticeResultRecordMap, maxRecords = Number.POSITIVE_INFINITY): BoatPracticeResultRecordMap {
 	const compactedRecords = prioritizePracticeRecords(Object.values(records).map(compactBoatPracticeResultRecord)).slice(0, maxRecords);
 
 	return compactedRecords.reduce<BoatPracticeResultRecordMap>((acc, record) => {
@@ -317,29 +316,27 @@ export function saveBoatPracticeResultRecords(records: BoatPracticeResultRecordM
 	const compactedRecords = compactBoatPracticeResultRecords(records);
 
 	try {
+		// Never overwrite with an omitted original or invalid map.
+		const previousRaw = window.localStorage.getItem(BOAT_PRACTICE_RESULT_STORAGE_KEY);
+		if (previousRaw !== null) {
+			const previous: unknown = JSON.parse(previousRaw);
+			if (!previous || typeof previous !== "object" || Array.isArray(previous) ||
+				Object.entries(previous).some(([key, value]) => !value || typeof value !== "object" || Array.isArray(value) ||
+					!Object.prototype.hasOwnProperty.call(compactedRecords, key))) {
+				console.warn("[boat-storage] HOLD: omitted or invalid originals; backup required");
+				return { ok: false, records: loadBoatPracticeResultRecords(), reason: "unknown" };
+			}
+		}
 		window.localStorage.setItem(BOAT_PRACTICE_RESULT_STORAGE_KEY, JSON.stringify(compactedRecords));
 		return { ok: true, records: compactedRecords, compacted: true };
 	} catch (error) {
 		if (error instanceof DOMException && error.name === "QuotaExceededError") {
-			console.warn("[practice-results] localStorage quota exceeded. Trying compact save.", error);
-			const fallbackRecords = compactBoatPracticeResultRecords(compactedRecords, 120);
-
-			try {
-				window.localStorage.setItem(BOAT_PRACTICE_RESULT_STORAGE_KEY, JSON.stringify(fallbackRecords));
-				return {
-					ok: true,
-					records: fallbackRecords,
-					reason: PRACTICE_RESULT_WARNING_REASON,
-					compacted: true,
-				};
-			} catch (secondError) {
-				console.error("[practice-results] compact save failed", secondError);
-				return { ok: false, records: fallbackRecords, reason: PRACTICE_RESULT_WARNING_REASON, compacted: true };
-			}
+			console.warn("[practice-results] HOLD: quota exceeded; originals retained");
+			return { ok: false, records: loadBoatPracticeResultRecords(), reason: "quota-exceeded", compacted: false };
 		}
 
 		console.error("[practice-results] save failed", error);
-		return { ok: false, records: compactedRecords, reason: "unknown", compacted: true };
+		return { ok: false, records: loadBoatPracticeResultRecords(), reason: "unknown", compacted: false };
 	}
 }
 
@@ -369,7 +366,5 @@ export function deleteBoatPracticeResultRecord(raceKey: string): BoatPracticeRes
 	const nextRecords: BoatPracticeResultRecordMap = { ...records };
 
 	delete nextRecords[raceKey];
-	saveBoatPracticeResultRecords(nextRecords);
-
-	return nextRecords;
+	return saveBoatPracticeResultRecords(nextRecords).records;
 }

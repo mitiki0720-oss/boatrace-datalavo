@@ -94,6 +94,12 @@ function browserS4Driver(){
   button("2. 原本バックアップをダウンロード").click();
   const backup=await wait(()=>win().__s3downloads[0],"backup blob");
   yes(JSON.stringify(JSON.parse(backup).raw)===JSON.stringify(raw),"backup exact raw strings");
+  const uploadBackup=(content)=>{const input=doc().querySelector('input[type="file"]');const dt=new win().DataTransfer();dt.items.add(new win().File([content],"backup.json",{type:"application/json"}));input.files=dt.files;input.dispatchEvent(new win().Event("change",{bubbles:true}));};
+  uploadBackup(backup);await wait(()=>status().includes("原本バックアップファイル完全一致"),"S7 backup file verified");
+  const tampered=JSON.parse(backup);tampered.raw.predictions="{}";
+  uploadBackup(JSON.stringify(tampered));await wait(()=>status().startsWith("HOLD"),"S7 changed backup rejected");
+  yes(verifyRaw(),"backup verification must not write storage");
+  results.push("S7 exact backup file/hash accepted; tampered backup HOLD");
   await wait(()=>!doc().querySelector('input[type="checkbox"]').disabled,"backup confirmation enabled");
   doc().querySelector('input[type="checkbox"]').click();
   await wait(()=>!button("3. コピーと完全一致検証").disabled,"copy enabled");button("3. コピーと完全一致検証").click();

@@ -61,6 +61,23 @@ export default function BoatStorageVerificationPage() {
       setMessage("バックアップのダウンロードを開始しました。ファイルが保存されたことを自分で確認してください。");
     });
   }
+  async function verifyBackupFile(file: File) {
+    await perform(async () => {
+      setReport(undefined);
+      const c = requireCurrent();
+      const backup = JSON.parse(await file.text());
+      if (backup?.format !== "kurari-boat-storage-s4-backup-v1" ||
+          !backup.raw || Object.keys(backup.raw).length !== kinds.length ||
+          !kinds.every(k => Object.prototype.hasOwnProperty.call(backup.raw, k) &&
+            backup.keys?.[k] === BOAT_MIGRATION_KEYS[k] &&
+            backup.raw[k] === c.raw[k]) ||
+          backup.sourceDigest !== c.digest ||
+          await digest(Object.fromEntries(kinds.map(k => [k, backup.raw[k]])) as Raw) !== c.digest ||
+          !equal(c.raw, readRaw())) throw Error("backup mismatch");
+      setReport({ state: "BACKUP_FILE_EXACT_NOT_DELETE_AUTHORIZATION", sourceDigest: c.digest, expectedRecords: c.inspection.totalRecords, verifiedRecords: c.inspection.totalRecords, legacyUnchanged: true, active: false });
+      setMessage("原本バックアップファイル完全一致。自動削除は引き続き停止しています。");
+    });
+  }
   async function verify(copy: boolean) {
     await perform(async () => {
       setReport(undefined);
@@ -84,6 +101,7 @@ export default function BoatStorageVerificationPage() {
       </tbody></table>
       <p>合計：{checked.inspection.totalRecords}件。容量はJSON文字列の換算値であり、IndexedDBの物理容量ではありません。</p>
       <button disabled={busy} onClick={()=>void backup()}>2. 原本バックアップをダウンロード</button>
+      <p><label>保存したバックアップJSONの完全一致確認：<input type="file" accept=".json,application/json" disabled={busy} onChange={e=>{const file=e.target.files?.[0]; if(file) void verifyBackupFile(file); e.target.value="";}}/></label></p>
       <p><label><input type="checkbox" checked={confirmed} disabled={busy||!backupRequested} onChange={e=>setConfirmed(e.target.checked)}/> ファイルの保存を確認し、非破壊コピーに同意します</label></p>
       <button disabled={busy||!confirmed||!backupRequested} onClick={()=>void verify(true)}>3. コピーと完全一致検証</button>{" "}
       <button disabled={busy||!confirmed||!backupRequested} onClick={()=>void verify(false)}>既存コピーを再検証</button>

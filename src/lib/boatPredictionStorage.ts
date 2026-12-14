@@ -56,8 +56,6 @@ export function serializeBoatPredictionRecordsForStorage(records: BoatPrediction
 
 const canUseStorage = () => typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 
-const BOAT_PREDICTION_FALLBACK_KEEP_DAYS = 2;
-
 const isRecordLike = (value: unknown): value is BoatPredictionRecordMap => typeof value === "object" && value !== null && !Array.isArray(value);
 
 const inferParsedBetTypeFromTicket = (ticket: BoatPredictionTicket): ParsedBoatBet["type"] | null => {
@@ -222,10 +220,6 @@ const reduceBoatPredictionRecords = (records: BoatPredictionRecord[]): BoatPredi
 		return acc;
 	}, {});
 
-const selectLatestPredictionDates = (records: BoatPredictionRecordMap, keepDays = BOAT_PREDICTION_FALLBACK_KEEP_DAYS): string[] => Array.from(
-	new Set(Object.values(records).map((record) => record.date).filter(Boolean)),
-).sort((left, right) => right.localeCompare(left)).slice(0, keepDays);
-
 export function pruneBoatPredictionRecordsByDate(records: BoatPredictionRecordMap, keepDates: string[]): BoatPredictionRecordMap {
 	const keepDateSet = new Set(keepDates.filter(Boolean));
 	if (keepDateSet.size <= 0) {
@@ -333,23 +327,27 @@ export function saveBoatPredictionRecords(records: BoatPredictionRecordMap): Sav
 	const normalizedRecords = reduceBoatPredictionRecords(sortBoatPredictionRecordsByRecency(Object.values(records)));
 
 	try {
+		// Never overwrite with an omitted original or invalid map.
+		const previousRaw = window.localStorage.getItem(BOAT_PREDICTION_STORAGE_KEY);
+		if (previousRaw !== null) {
+			const previous: unknown = JSON.parse(previousRaw);
+			if (!previous || typeof previous !== "object" || Array.isArray(previous) ||
+				Object.entries(previous).some(([key, value]) => !value || typeof value !== "object" || Array.isArray(value) ||
+					!Object.prototype.hasOwnProperty.call(normalizedRecords, key))) {
+				console.warn("[boat-storage] HOLD: omitted or invalid originals; backup required");
+				return { ok: false, records: loadBoatPredictionRecords(), reason: "unknown" };
+			}
+		}
 		window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, serializeBoatPredictionRecordsForStorage(normalizedRecords));
 		return { ok: true, records: normalizedRecords };
 	} catch (error) {
 		if (error instanceof DOMException && error.name === "QuotaExceededError") {
-			const fallbackRecords = pruneBoatPredictionRecordsByDate(normalizedRecords, selectLatestPredictionDates(normalizedRecords));
-
-			try {
-				window.localStorage.setItem(BOAT_PREDICTION_STORAGE_KEY, serializeBoatPredictionRecordsForStorage(fallbackRecords));
-				return { ok: true, records: fallbackRecords, reason: "quota-exceeded" };
-			} catch (fallbackError) {
-				console.error("[boat-prediction-storage] compact save failed", fallbackError);
-				return { ok: false, records: fallbackRecords, reason: "quota-exceeded" };
-			}
+			console.warn("[boat-prediction-storage] HOLD: quota exceeded; originals retained");
+			return { ok: false, records: loadBoatPredictionRecords(), reason: "quota-exceeded" };
 		}
 
 		console.error("[boat-prediction-storage] save failed", error);
-		return { ok: false, records: normalizedRecords, reason: "unknown" };
+		return { ok: false, records: loadBoatPredictionRecords(), reason: "unknown" };
 	}
 }
 
@@ -365,7 +363,7 @@ export function findBoatPredictionRecord(params: {
 	return records[key] ?? records[buildBoatPredictionRaceKey({ ...params, raceId: undefined })];
 }
 
-export function upsertBoatPredictionRecord(record: BoatPredictionRecord): BoatPredictionRecordMap {
+export function upsertBoatPredictionRecordWithResult(record: BoatPredictionRecord): SaveBoatPredictionRecordsResult {
 	const records = loadBoatPredictionRecords();
 	const hydratedRecord = hydrateBoatPredictionRecord(record);
 	const nextRecords: BoatPredictionRecordMap = {
@@ -376,7 +374,11 @@ export function upsertBoatPredictionRecord(record: BoatPredictionRecord): BoatPr
 		},
 	};
 
-	return saveBoatPredictionRecords(nextRecords).records;
+	return saveBoatPredictionRecords(nextRecords);
+}
+
+export function upsertBoatPredictionRecord(record: BoatPredictionRecord): BoatPredictionRecordMap {
+	return upsertBoatPredictionRecordWithResult(record).records;
 }
 
 export function deleteBoatPredictionRecord(raceKey: string): BoatPredictionRecordMap {
@@ -384,7 +386,5 @@ export function deleteBoatPredictionRecord(raceKey: string): BoatPredictionRecor
 	const nextRecords: BoatPredictionRecordMap = { ...records };
 
 	delete nextRecords[raceKey];
-	saveBoatPredictionRecords(nextRecords);
-
-	return nextRecords;
+	return saveBoatPredictionRecords(nextRecords).records;
 }

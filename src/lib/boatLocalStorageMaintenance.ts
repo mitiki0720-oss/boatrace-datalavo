@@ -1,20 +1,14 @@
 import {
 	loadBoatPredictionRecords,
-	pruneBoatPredictionRecordsByDate,
-	saveBoatPredictionRecords,
 	type SaveBoatPredictionRecordsResult,
 } from "./boatPredictionStorage";
 import {
 	loadBoatPracticeResultRecords,
 	isBoatPracticePayoutPending,
-	pruneBoatPracticeResultRecordsByDate,
-	saveBoatPracticeResultRecords,
 	type SaveBoatPracticeResultRecordsResult,
 } from "./boatPracticeResultStorage";
 import {
 	loadBoatJohnsonPredictionRecords,
-	pruneBoatJohnsonPredictionRecordsByDate,
-	saveBoatJohnsonPredictionRecords,
 	type SaveBoatJohnsonPredictionRecordsResult,
 } from "./boatJohnsonPredictionStorage";
 import { getBoatReviewVenueSlug } from "./boatReviewSummaryBuilder";
@@ -170,60 +164,8 @@ export function cleanupBoatVenueLocalStorage(
 ): BoatVenueStorageCleanupResult {
 	const inspection = inspectBoatVenueLocalStorage(target);
 	const usageBytesBefore = getBoatLocalStorageUsageBytes();
-	let ok = true;
-	let removedCount = 0;
-
-	if (scope === "summary-draft" || scope === "all") {
-		const drafts = readReviewDrafts();
-		const draftKeys = getTargetDraftKeys(drafts, target);
-		for (const key of draftKeys) {
-			delete drafts[key];
-		}
-		if (canUseStorage() && draftKeys.length > 0) {
-			try {
-				if (Object.keys(drafts).length > 0) {
-					window.localStorage.setItem(BOAT_REVIEW_DRAFT_STORAGE_KEY, JSON.stringify(drafts));
-				} else {
-					window.localStorage.removeItem(BOAT_REVIEW_DRAFT_STORAGE_KEY);
-				}
-				removedCount += draftKeys.length;
-			} catch {
-				ok = false;
-			}
-		}
-	}
-
-	if (scope === "race-records" || scope === "all") {
-		const predictionRecords = loadBoatPredictionRecords();
-		const practiceRecords = loadBoatPracticeResultRecords();
-		const johnsonRecords = loadBoatJohnsonPredictionRecords();
-		const nextPredictions = Object.fromEntries(Object.entries(predictionRecords).filter(([, record]) =>
-			!matchesBoatVenueStorageTarget(record, target)));
-		const nextPractice = Object.fromEntries(Object.entries(practiceRecords).filter(([, record]) =>
-			!matchesBoatVenueStorageTarget(record, target)));
-		const nextJohnson = Object.fromEntries(Object.entries(johnsonRecords).filter(([, record]) =>
-			!matchesBoatVenueStorageTarget(record, target)));
-		const predictionCount = Object.keys(predictionRecords).length - Object.keys(nextPredictions).length;
-		const practiceCount = Object.keys(practiceRecords).length - Object.keys(nextPractice).length;
-		const johnsonCount = Object.keys(johnsonRecords).length - Object.keys(nextJohnson).length;
-		const predictionResult = predictionCount > 0 ? saveBoatPredictionRecords(nextPredictions) : { ok: true };
-		const practiceResult = practiceCount > 0 ? saveBoatPracticeResultRecords(nextPractice) : { ok: true };
-		const johnsonResult = johnsonCount > 0 ? saveBoatJohnsonPredictionRecords(nextJohnson) : { ok: true };
-
-		ok = ok && predictionResult.ok && practiceResult.ok && johnsonResult.ok;
-		if (predictionResult.ok) removedCount += predictionCount;
-		if (practiceResult.ok) removedCount += practiceCount;
-		if (johnsonResult.ok) removedCount += johnsonCount;
-	}
-
-	return {
-		...inspection,
-		scope,
-		ok,
-		removedCount,
-		usageBytesBefore,
-		usageBytesAfter: getBoatLocalStorageUsageBytes(),
-	};
+	// Hold destructive bulk cleanup until a verified-backup cleanup flow is available.
+	return { ...inspection, scope, ok: false, removedCount: 0, usageBytesBefore, usageBytesAfter: usageBytesBefore };
 }
 
 export type PruneBoatLocalRecordsByDateParams = {
@@ -240,19 +182,14 @@ export type PruneBoatLocalRecordsByDateResult = {
 
 export function pruneBoatLocalRecordsByDate(params: PruneBoatLocalRecordsByDateParams): PruneBoatLocalRecordsByDateResult {
 	const activeDate = String(params.activeDate || "").trim();
-	const keepDates = activeDate ? [activeDate] : [];
-
+	const prediction = loadBoatPredictionRecords();
+	const practice = loadBoatPracticeResultRecords();
+	const johnson = loadBoatJohnsonPredictionRecords();
+	const keepDates = Array.from(new Set([activeDate, ...[...Object.values(prediction), ...Object.values(practice), ...Object.values(johnson)].map(r => r.date)].filter(Boolean)));
 	return {
-		activeDate,
-		keepDates,
-		prediction: saveBoatPredictionRecords(
-			pruneBoatPredictionRecordsByDate(loadBoatPredictionRecords(), keepDates),
-		),
-		practice: saveBoatPracticeResultRecords(
-			pruneBoatPracticeResultRecordsByDate(loadBoatPracticeResultRecords(), keepDates),
-		),
-		johnson: saveBoatJohnsonPredictionRecords(
-			pruneBoatJohnsonPredictionRecordsByDate(loadBoatJohnsonPredictionRecords(), keepDates),
-		),
+		activeDate, keepDates,
+		prediction: { ok: false, records: prediction },
+		practice: { ok: false, records: practice },
+		johnson: { ok: false, records: johnson },
 	};
 }

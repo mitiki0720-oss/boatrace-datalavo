@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - 'src/lib/boatPredictionStorage.ts'
+      - 'src/lib/boatOperationalStoragePrune.ts'
+      - 'src/lib/boatPracticeResultStorage.ts'
+      - 'src/lib/boatJohnsonPredictionStorage.ts'
+      - 'src/lib/boatLocalStorageMaintenance.ts'
+      - 'src/pages/PredictionPage.tsx'
+      - 'src/pages/BoatStorageVerificationPage.tsx'
       - 'scripts/checkBoatPredictionStorageCompact.test.mjs'
       - '.github/workflows/check-boat-storage-s5.yml'
 permissions:
@@ -24,6 +30,7 @@ jobs:
           node --test scripts/checkBoatPredictionStorageCompact.test.mjs
           node scripts/checkBoatPredictionBetParser.mjs
           node scripts/checkBoatOperationalStoragePrune.mjs
+          node scripts/checkBoatMidnightCutover.mjs
           node --test scripts/checkBoatPredictionCopyRangeV3.test.mjs scripts/checkBoatReviewLiveResults.test.mjs
       - run: npm run build
       - name: Verify existing backup and staging-only browser behavior

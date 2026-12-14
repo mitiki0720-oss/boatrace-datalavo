@@ -65,7 +65,6 @@ import { getBoatOperationDate, shiftBoatOperationDate } from "../lib/boatOperati
 import {
 	compactBoatPracticeResultRecords,
 	calculateBoatPracticeProfitLoss,
-	deleteBoatPracticeResultRecord,
 	findBoatPracticeResultRecord,
 	isBoatPracticeHit,
 	isBoatPracticePayoutPending,
@@ -75,11 +74,10 @@ import {
 } from "../lib/boatPracticeResultStorage";
 import {
 	buildBoatPredictionRaceKey,
-	deleteBoatPredictionRecord,
 	findBoatPredictionRecord,
 	hydrateBoatPredictionRecord,
 	loadBoatPredictionRecords,
-	upsertBoatPredictionRecord,
+	upsertBoatPredictionRecordWithResult,
 } from "../lib/boatPredictionStorage";
 import {
 	buildBoatJohnsonGeneratedPayload,
@@ -1751,7 +1749,7 @@ const practiceSummary = useMemo(() => {
 		setPracticeMessage(
 			pruneResult.prediction.ok && pruneResult.practice.ok && pruneResult.johnson.ok
 				? `競艇の保存データを ${activePredictionDate} に整理しました`
-				: "保存容量の都合で一部整理に失敗しました。ブラウザの保存状況を確認してください。",
+				: "HOLD：未照合の原本は整理していません。バックアップを確認してください。",
 		);
 	};
 
@@ -1968,7 +1966,7 @@ const practiceSummary = useMemo(() => {
 			try {
 				const saveResult = upsertBoatPracticeResultRecord(nextRecord);
 				if (!saveResult.ok) {
-					setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。古い結果を整理してください。");
+					setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。原本をバックアップし、保存容量を確認してください。");
 					setAutoSettleState((current) => ({
 						...current,
 						enabled: false,
@@ -1985,7 +1983,7 @@ const practiceSummary = useMemo(() => {
 				autoSettledFingerprintRef.current.add(processedFingerprintKey);
 			} catch (error) {
 				console.error("[auto-settle] failed to save practice result", error);
-				setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。古い結果を整理してください。");
+				setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。原本をバックアップし、保存容量を確認してください。");
 				break;
 			}
 
@@ -2295,8 +2293,12 @@ const handleSelectRace = (raceId: string) => {
 			savedAt,
 		};
 
-		upsertBoatPredictionRecord(record);
-		setSavedPredictionRecord(record);
+		const saveResult = upsertBoatPredictionRecordWithResult(record);
+		if (!saveResult.ok) {
+			setSavedMessage("HOLD：予想を保存できませんでした。既存データは保持しています。原本バックアップと容量を確認してください。");
+			return;
+		}
+		setSavedPredictionRecord(saveResult.records[record.raceKey] ?? record);
 		setPredictionRecordsVersion((current) => current + 1);
 		if (synced.betSummary.totalStakeYen > 0) {
 			if (!isInvestmentAmountManual) {
@@ -2373,8 +2375,13 @@ const handleSelectRace = (raceId: string) => {
 					savedAt,
 				};
 
-				predictionRecords = upsertBoatPredictionRecord(predictionRecord);
-				setSavedPredictionRecord(predictionRecord);
+				const saveResult = upsertBoatPredictionRecordWithResult(predictionRecord);
+				if (!saveResult.ok) {
+					setSavedMessage("HOLD：予想の保存に失敗しました。既存原本を保持しています。");
+					return;
+				}
+				predictionRecords = saveResult.records;
+				setSavedPredictionRecord(predictionRecords[predictionRecord.raceKey] ?? predictionRecord);
 			}
 
 			if (synced.betSummary.totalStakeYen > 0 && !isInvestmentAmountManual) {
@@ -2403,18 +2410,14 @@ const handleSelectRace = (raceId: string) => {
 			practiceResultRecords: loadBoatPracticeResultRecords(),
 			updatedAt: new Date().toISOString(),
 		});
-		const todayOnlyJohnsonRecords = pruneBoatJohnsonPredictionRecordsByDate(
-			mergedJohnsonRecords,
-			[activePredictionDate],
-		);
-		const johnsonSaveResult = saveBoatJohnsonPredictionRecords(todayOnlyJohnsonRecords);
+		const johnsonSaveResult = saveBoatJohnsonPredictionRecords(mergedJohnsonRecords);
 
 		if (!johnsonSaveResult.ok) {
 			setSavedMessage("保存容量がいっぱいのため、ジョンソン化を保存できませんでした");
 			return;
 		}
 
-		const payload = buildBoatJohnsonGeneratedPayload(johnsonSaveResult.records);
+		const payload = buildBoatJohnsonGeneratedPayload(pruneBoatJohnsonPredictionRecordsByDate(johnsonSaveResult.records, [activePredictionDate]));
 		const recordCount = payload.records.length;
 
 		if (recordCount <= 0) {
@@ -2465,12 +2468,12 @@ const handleSelectRace = (raceId: string) => {
 	};
 
 	const handleClearPrediction = () => {
+		if (savedPredictionRecord?.raceKey) {
+			setSavedMessage("HOLD：保存済み原本の削除は保護中です。バックアップを確認してください。");
+			return;
+		}
 		setPredictionText("");
 		syncPredictionTicketsFromText("", { applyInvestment: false, preferredBetSummary: emptyBoatBetSummary() });
-
-		if (savedPredictionRecord?.raceKey) {
-			deleteBoatPredictionRecord(savedPredictionRecord.raceKey);
-		}
 
 		setSavedPredictionRecord(undefined);
 		setPredictionRecordsVersion((current) => current + 1);
@@ -2496,7 +2499,7 @@ const handleSelectRace = (raceId: string) => {
 		try {
 			const saveResult = upsertBoatPracticeResultRecord(record);
 			if (!saveResult.ok) {
-				setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。古い結果を整理してください。");
+				setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。原本をバックアップし、保存容量を確認してください。");
 				return;
 			}
 
@@ -2508,7 +2511,7 @@ const handleSelectRace = (raceId: string) => {
 			setPracticeMessage(message);
 		} catch (error) {
 			console.error("[practice-results] save failed", error);
-			setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。古い結果を整理してください。");
+			setPracticeMessage("保存容量がいっぱいのため、実践結果を保存できませんでした。原本をバックアップし、保存容量を確認してください。");
 		}
 	};
 
@@ -2715,8 +2718,9 @@ const handleSelectRace = (raceId: string) => {
 	};
 
 	const handleClearPracticeResult = () => {
-		if (practiceRaceKey) {
-			deleteBoatPracticeResultRecord(practiceRaceKey);
+		if (practiceRaceKey && findBoatPracticeResultRecord(practiceRaceKey)) {
+			setPracticeMessage("HOLD：保存済み実践結果の削除は保護中です。バックアップを確認してください。");
+			return;
 		}
 
 		setSavedPracticeResultRecord(undefined);

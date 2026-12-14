@@ -27,12 +27,12 @@ const localMaintenanceSource = readSource(path.join("src", "lib", "boatLocalStor
 const predictionPageSource = readSource(path.join("src", "pages", "PredictionPage.tsx"));
 const notifySource = readSource(path.join("scripts", "notifyBoatSlackHits.mjs"));
 
-assert.match(johnsonStorageSource, /const BOAT_JOHNSON_FALLBACK_KEEP_DAYS = 1;/);
-assert.match(operationalPruneSource, /const keepDates = \[activeDate\]\.filter\(Boolean\);/);
-assert.match(operationalPruneSource, /return params\.date === params\.activeDate;/);
-assert.match(localMaintenanceSource, /const keepDates = activeDate \? \[activeDate\] : \[\];/);
-assert.match(predictionPageSource, /const todayOnlyJohnsonRecords = pruneBoatJohnsonPredictionRecordsByDate\(/);
-assert.match(predictionPageSource, /saveBoatJohnsonPredictionRecords\(todayOnlyJohnsonRecords\)/);
+assert.doesNotMatch(johnsonStorageSource, /BOAT_JOHNSON_FALLBACK_KEEP_DAYS/);
+assert.match(operationalPruneSource, /const nextRecords = \{ \.\.\.records \}/);
+assert.match(operationalPruneSource, /HOLD/);
+assert.match(localMaintenanceSource, /ok: false, removedCount: 0/);
+assert.match(predictionPageSource, /pruneBoatJohnsonPredictionRecordsByDate\(johnsonSaveResult.records, \[activePredictionDate\]\)/);
+assert.match(predictionPageSource, /saveBoatJohnsonPredictionRecords\(mergedJohnsonRecords\)/);
 assert.match(notifySource, /function filterNotificationKeysByActiveDate\(/);
 assert.match(notifySource, /record\.date === activeDate/);
 

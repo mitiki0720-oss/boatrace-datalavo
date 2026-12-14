@@ -105,8 +105,8 @@ const pruned = pruneBoatRecordMapByOperationalDate({
 	archiveVerifiedDates: ["2026-06-03"],
 	label: "cutover",
 });
-assert.deepEqual(Object.keys(pruned.records).sort(), ["current"], "localStorage prune should keep only the current operational date");
-assert.equal(pruned.removedCount, 2, "localStorage prune should remove all non-current records");
+assert.equal(Object.keys(pruned.records).length, 3, "all originals retained");
+assert.equal(pruned.removedCount, 0, "no original removed");
 
 const browserWarnings = [];
 const browserPruned = pruneBoatRecordMapByOperationalDate({
@@ -121,9 +121,9 @@ const browserPruned = pruneBoatRecordMapByOperationalDate({
 	label: "browser",
 	warnings: browserWarnings,
 });
-assert.deepEqual(Object.keys(browserPruned.records).sort(), ["current"], "browser prune should remove previous, old, future, and invalid records");
-assert.equal(browserPruned.removedCount, 3, "browser prune should remove every non-current record");
-assert.equal(browserWarnings.length, 0, "today-only browser prune should not retain archive exceptions");
+assert.equal(Object.keys(browserPruned.records).length, 4, "all browser originals retained");
+assert.equal(browserPruned.removedCount, 0, "no browser original removed");
+assert.ok(browserWarnings.some(w => w.includes("HOLD")));
 const rolloverHookSource = fs.readFileSync(path.join(repoRoot, "src", "hooks", "useBoatOperationalStorageRollover.ts"), "utf8");
 const appSource = fs.readFileSync(path.join(repoRoot, "src", "App.tsx"), "utf8");
 assert.match(appSource, /useBoatOperationalStorageRollover\(\)/, "the app must run the local-storage rollover hook");

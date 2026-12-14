@@ -1,19 +1,16 @@
 import {
 	loadBoatJohnsonPredictionRecords,
-	saveBoatJohnsonPredictionRecords,
 	type BoatJohnsonPredictionRecordMap,
 	type SaveBoatJohnsonPredictionRecordsResult,
 } from "./boatJohnsonPredictionStorage";
 import { getBoatOperationDate, shiftBoatOperationDate } from "./boatOperationDate";
 import {
 	loadBoatPracticeResultRecords,
-	saveBoatPracticeResultRecords,
 	type BoatPracticeResultRecordMap,
 	type SaveBoatPracticeResultRecordsResult,
 } from "./boatPracticeResultStorage";
 import {
 	loadBoatPredictionRecords,
-	saveBoatPredictionRecords,
 	type BoatPredictionRecordMap,
 	type SaveBoatPredictionRecordsResult,
 } from "./boatPredictionStorage";
@@ -50,13 +47,6 @@ const canUseStorage = () => typeof window !== "undefined" && typeof window.local
 
 const readRecordDate = (record: { date?: string }): string => String(record.date ?? "").trim();
 
-const shouldKeepRecordDate = (params: {
-	date: string;
-	activeDate: string;
-}): boolean => {
-	return params.date === params.activeDate;
-};
-
 export function pruneBoatRecordMapByOperationalDate<T extends { date?: string }>(
 	records: Record<string, T>,
 	params: {
@@ -68,16 +58,11 @@ export function pruneBoatRecordMapByOperationalDate<T extends { date?: string }>
 	},
 ): { records: Record<string, T>; removedCount: number; warnings: string[] } {
 	const warnings = params.warnings ?? [];
-	const nextRecords = Object.entries(records).reduce<Record<string, T>>((acc, [key, record]) => {
-		if (shouldKeepRecordDate({
-			date: readRecordDate(record),
-			activeDate: params.activeDate,
-		})) {
-			acc[key] = record;
-		}
-
-		return acc;
-	}, {});
+	// Date or archive-index status is not evidence of an exact original backup.
+	const nextRecords = { ...records };
+	if (Object.values(records).some(record => readRecordDate(record) !== params.activeDate)) {
+		warnings.push(`HOLD: ${params.label} requires exact backup and explicit cleanup`);
+	}
 
 	return {
 		records: nextRecords,
@@ -91,8 +76,22 @@ export function pruneBoatOperationalLocalStorage(
 ): PruneBoatOperationalLocalStorageResult {
 	const activeDate = String(params.activeDate || getBoatOperationDate()).trim();
 	const previousDate = String(params.previousDate || (activeDate ? shiftBoatOperationDate(activeDate, -1) : "")).trim();
-	const keepDates = [activeDate].filter(Boolean);
+	const keepDates = new Set([activeDate].filter(Boolean));
 	const warnings: string[] = [];
+	if (canUseStorage()) {
+		for (const suffix of ["prediction-records", "practice-results", "johnson-predictions"]) {
+			try {
+				const raw = window.localStorage.getItem("kurari-boat-data-labo-" + suffix);
+				if (raw !== null) {
+					const value: unknown = JSON.parse(raw);
+					if (!value || typeof value !== "object" || Array.isArray(value) ||
+						Object.values(value).some(record => !record || typeof record !== "object" || record.date !== activeDate)) {
+						warnings.push("HOLD: raw " + suffix + " requires backup verification");
+					}
+				}
+			} catch { warnings.push("HOLD: unreadable " + suffix); }
+		}
+	}
 	const archiveVerifiedDates = params.archiveVerifiedDates ?? [];
 	const predictionPrune = pruneBoatRecordMapByOperationalDate(loadBoatPredictionRecords(), {
 		activeDate,
@@ -119,12 +118,16 @@ export function pruneBoatOperationalLocalStorage(
 	const practiceRecords = practicePrune.records as BoatPracticeResultRecordMap;
 	const johnsonRecords = johnsonPrune.records as BoatJohnsonPredictionRecordMap;
 
+	for (const record of [...Object.values(predictionRecords), ...Object.values(practiceRecords), ...Object.values(johnsonRecords)]) {
+		if (record.date) keepDates.add(record.date);
+	}
+	// Inspection only. Do not rewrite even a single original record on rollover.
 	const result = {
 		activeDate,
-		keepDates,
-		prediction: saveBoatPredictionRecords(predictionRecords),
-		practice: saveBoatPracticeResultRecords(practiceRecords),
-		johnson: saveBoatJohnsonPredictionRecords(johnsonRecords),
+		keepDates: Array.from(keepDates),
+		prediction: { ok: true, records: predictionRecords },
+		practice: { ok: true, records: practiceRecords },
+		johnson: { ok: true, records: johnsonRecords },
 		removed: {
 			prediction: predictionPrune.removedCount,
 			practice: practicePrune.removedCount,
@@ -180,7 +183,7 @@ export function pruneBoatOperationalStorageOnce(params: {
 
 	pruneInFlight = Promise.resolve().then(() => {
 		const result = pruneBoatOperationalLocalStorage({ activeDate, previousDate, archiveVerifiedDates: params.archiveVerifiedDates });
-		const ok = result.prediction.ok && result.practice.ok && result.johnson.ok;
+		const ok = result.prediction.ok && result.practice.ok && result.johnson.ok && result.warnings.length === 0;
 
 		if (ok) {
 			markBoatOperationalPruneCompleted(activeDate);
@@ -188,7 +191,7 @@ export function pruneBoatOperationalStorageOnce(params: {
 				`[boat-operational-prune] completed activeDate=${activeDate} previousDate=${previousDate} reason=${params.reason ?? "unknown"} removed=${JSON.stringify(result.removed)}`,
 			);
 		} else {
-			console.warn(`[boat-operational-prune] skipped marker update after failed prune activeDate=${activeDate}`);
+			console.warn(`[boat-operational-prune] HOLD: skipped marker update; original storage retained activeDate=${activeDate}`);
 		}
 
 		return { skipped: false as const, activeDate, previousDate, result };
