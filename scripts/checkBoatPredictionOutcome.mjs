@@ -39,7 +39,7 @@ const { resolveBoatPredictionOutcome } = await importTsModules([
 const { repairBoatPredictionParseIfNeeded } = await importTsModules([
 	path.join("src", "lib", "assetPath.ts"),
 	path.join("src", "lib", "boatBetParser.ts"),
-	path.join("src", "lib", "boatMonthlyReview.ts"),
+
 	path.join("src", "lib", "boatPredictionMonthlyReviewContext.ts"),
 	path.join("src", "lib", "boatPredictionParser.ts"),
 	path.join("src", "lib", "boatPredictionStorage.ts"),

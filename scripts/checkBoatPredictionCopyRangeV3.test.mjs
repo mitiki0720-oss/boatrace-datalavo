@@ -27,11 +27,6 @@ const material = load("src/lib/boatPredictionMaterial.ts", {
 	"./boatExhibitionParticipation": participation,
 	"./boatVenueFeatures": features,
 });
-const ex = load("src/lib/boatPredictionGptCopyExContext.ts", {
-	"./assetPath": assets,
-	"./boatPredictionGptCopy": copy,
-	"./boatPredictionMaterial": material,
-});
 const support = load("src/lib/boatPreRacePredictionSupport.ts", { "./boatPredictionMaterial": material });
 // Use the production normalizer in both the range builder and extracted page code.
 const operationDate = load("src/lib/boatOperationDate.ts");
@@ -95,7 +90,7 @@ function fixtureVenue(name, code, date) {
 export function renderRange({ venue, date, key, selectedRaceNo = 1, exContext = null, feed, venueExtra, monthlyMaterial }, source = pageSource) {
 	const spec = ranges.find((r) => r.key === key);
 	const scope = {
-		...ex, ...copy, ...range, ...material, ...support,
+		...copy, ...range, ...material, ...support,
 		normalizeBoatRaceNo: dataFeed.normalizeBoatRaceNo,
 		selectedVenue: venue, selectedVenueRaces: venue?.races ?? [],
 		selectedRace: venue?.races.find((r) => Number(r.raceNo) === selectedRaceNo),

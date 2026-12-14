@@ -8,10 +8,6 @@ import { loadBoatPredictionRecords } from "../lib/boatPredictionStorage";
 import { loadBoatJohnsonPredictionRecords } from "../lib/boatJohnsonPredictionStorage";
 import { loadBoatPracticeResultRecords } from "../lib/boatPracticeResultStorage";
 import {
-	buildBoatPredictionMonthlyFeedback,
-	summarizeBoatPredictionMonthlyFeedback,
-} from "../lib/boatPredictionMonthlyFeedback";
-import {
 	cleanupBoatVenueLocalStorage,
 	getBoatLocalStorageUsageBytes,
 	inspectBoatVenueLocalStorage,
@@ -604,28 +600,6 @@ export function ReviewPage() {
 		() => findReviewVenueExtra(venueExtrasFeed, selectedLiveGroup),
 		[selectedLiveGroup, venueExtrasFeed],
 	);
-	const monthlyFeedback = useMemo(() => groups.flatMap((group) => group.races.flatMap((entry) =>
-		entry.prediction ? [buildBoatPredictionMonthlyFeedback({
-			prediction: entry.prediction,
-			practiceResult: entry.practiceResult,
-		})] : [],
-	)), [groups]);
-	const monthlyFeedbackSummary = useMemo(
-		() => summarizeBoatPredictionMonthlyFeedback(monthlyFeedback),
-		[monthlyFeedback],
-	);
-	const selectedMonthlyFeedback = useMemo(() => selectedGroup?.races.flatMap((entry) =>
-		entry.prediction ? [{
-			raceNo: entry.raceNo,
-			feedback: buildBoatPredictionMonthlyFeedback({
-				prediction: entry.prediction,
-				practiceResult: entry.practiceResult,
-			}),
-		}] : [],
-	) ?? [], [selectedGroup]);
-	const monthlyReferenceMonths = useMemo(() => Array.from(new Set(monthlyFeedback
-		.map((item) => item.monthlyReviewContext?.referenceMonth)
-		.filter((month): month is string => Boolean(month)))), [monthlyFeedback]);
 	const predictionText = useMemo(() => {
 		if (!selectedGroup) {
 			return "会場を選択してください";
@@ -927,10 +901,6 @@ export function ReviewPage() {
 							</div>
 						</section>
 
-						<details className="boat-review-panel boat-review-monthly-hint">
-							<summary>MONTHLY FEEDBACK / {monthlyReferenceMonths.length ? monthlyReferenceMonths.join(" / ") : "記録なし"} / 対象 {monthlyFeedbackSummary.trackedCount}R</summary>
-							<div>{selectedMonthlyFeedback.length ? selectedMonthlyFeedback.map(({ raceNo, feedback }) => <span key={feedback.raceKey}>{raceNo}R: {feedback.snapshotStatus === "legacy" ? "記録なし" : feedback.snapshotStatus === "unavailable" ? "参照未取得" : `${feedback.monthlyReviewContext?.focusLabel ?? "Focus未取得"} / ${feedback.settlementOutcome === "pending" ? "結果待ち" : feedback.observedOutcome}`}</span>) : <span>選択会場に保存済み予想はありません。</span>}</div>
-						</details>
 					</> : null}
 
 					<details className="boat-review-panel boat-review-maintenance">

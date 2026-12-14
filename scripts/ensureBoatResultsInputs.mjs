@@ -63,7 +63,7 @@ function assertMaterialRetained(previous, next, label) {
 }
 export function buildResultsInitializationArgs({ targetDate, targetSession, outputDir }) {
 	return ["scripts/updateBoatData.mjs", "--mode", "initial", "--target-date", targetDate,
-		"--target-session", targetSession, "--skip-boatrace-ex", "--output-dir", outputDir];
+		"--target-session", targetSession, "--output-dir", outputDir];
 }
 function runInitial(options) {
 	const args = buildResultsInitializationArgs(options);

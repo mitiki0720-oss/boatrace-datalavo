@@ -95,7 +95,7 @@ const legacySplitVenues = (today.venues ?? []).filter((venue) => {
 }).map((venue) => venue.venueName);
 
 const displaySources = [
-	"src/lib/boatPredictionGptCopyExContext.ts",
+
 	"src/lib/boatPredictionMaterial.ts",
 	"src/components/boatrace/BoatGptBulkMaterialPanel.tsx",
 	"src/components/boatrace/BoatPredictionVenueRaceChooser.tsx",

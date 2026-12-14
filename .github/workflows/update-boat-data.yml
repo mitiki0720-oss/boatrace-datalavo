@@ -29,25 +29,11 @@ on:
         required: false
         default: ""
         type: string
-      run_boatrace_ex:
-        description: "Manually opt in to the legacy BOATRACE EX pipeline (default false)"
-        required: false
-        default: "false"
-      boatrace_ex_date:
-        description: "BOATRACE EX target date: auto, latest, or YYYY-MM-DD"
-        required: false
-        default: auto
-        type: string
-      boatrace_ex_refresh_history:
-        description: "Refresh BOATRACE EX history even when it already exists, true or false"
-        required: false
-        default: "false"
   schedule:
     # JST 00:05, 06:05, 08:00 initial; 07:13-23:13 every 30 min (UTC cron).
     # 12:43 and 21:43 use existing broad results recovery; other slots use bounded delta.
     # 23:30 final retains all-race result and exhibition backfill.
     # Event status (:00/:30) and midnight (:20/:50) keep their separate schedules.
-    # Legacy EX remains manual opt-in only.
     - cron: "5 15 * * *"
     - cron: "5 21 * * *"
     - cron: "0 23 * * *"
@@ -118,7 +104,6 @@ jobs:
 
           ARGS=(--mode "$MODE" --target-session "${{ inputs.targetSession || 'auto' }}")
           ARGS+=(--target-date "$RESOLVED_TARGET_DATE")
-          ARGS+=(--skip-boatrace-ex)
 
           source scripts/boatTodayPublicationGuard.sh
           boat_publication_guard --phase start --target-date "$RESOLVED_TARGET_DATE" --plan "$RUNNER_TEMP/boat-publication.json"
@@ -258,151 +243,16 @@ jobs:
           fi
           BASH
 
-      - name: Run BOATRACE EX prerequisites
-        id: ex_prepare
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_boatrace_ex == 'true' }}
-        continue-on-error: true
-        timeout-minutes: 6
-        shell: bash
-        env:
-          PUBLICATION_STATUS: ${{ steps.publish_official.outputs.status }}
-        run: |
-          set -euo pipefail
-          if [[ "$PUBLICATION_STATUS" != "PUBLISHED" && "$PUBLICATION_STATUS" != "UNCHANGED" ]]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::EX skipped: official publication was held"
-            exit 0
-          fi
-          node scripts/generateBoatExHistoricalSourceIndex.mjs
-          node scripts/checkBoatExHistoricalSourceIndex.mjs
-          node scripts/generateBoatExRegisteredRacerIdentityRegistry.mjs --write
-          node scripts/generateBoatExRacerFeatures.mjs
-          node scripts/checkBoatExRacerIdentityCompleteness.mjs
-          node scripts/checkBoatExRegistryLinkageGap.mjs --write
-          node scripts/checkBoatExRegistryLinkageGap.mjs
-          node scripts/generateBoatExCurrentDayPredictionCoverage.mjs
-          node scripts/checkBoatExCurrentDayPredictionCoverage.mjs
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-
-      - name: Run BOATRACE EX daily pipeline
-        id: ex_daily
-        if: ${{ steps.ex_prepare.outcome == 'success' && steps.ex_prepare.outputs.ready == 'true' }}
-        continue-on-error: true
-        timeout-minutes: 8
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          EX_DATE="${{ inputs.boatrace_ex_date }}"
-          EX_DATE="${EX_DATE:-auto}"
-          if [[ -z "${EX_DATE//[[:space:]]/}" ]]; then
-            EX_DATE="auto"
-          fi
-          REFRESH_HISTORY="${{ inputs.boatrace_ex_refresh_history }}"
-
-          ARGS=(--date "$EX_DATE")
-          if [ "$REFRESH_HISTORY" = "true" ]; then
-            ARGS+=(--refresh-history)
-          fi
-
-          echo "## BOATRACE EX daily pipeline" >> "$GITHUB_STEP_SUMMARY"
-          echo "- requested date: $EX_DATE" >> "$GITHUB_STEP_SUMMARY"
-          echo "- refresh history: $REFRESH_HISTORY" >> "$GITHUB_STEP_SUMMARY"
-
-          node scripts/generateBoatExDaily.mjs "${ARGS[@]}"
-          node scripts/checkBoatExDaily.mjs --date "$EX_DATE"
-          node scripts/checkBoatExDateIndex.mjs
-          EX_LATEST_DATE="$(node -p "require('./public/data/boatrace-ex/index.generated.json').latestDate")"
-          node scripts/checkBoatExHistoryFreshness.mjs --expected-latest-date "$EX_LATEST_DATE"
-
-          echo "- status: completed" >> "$GITHUB_STEP_SUMMARY"
-          echo "- EX latest date: $EX_LATEST_DATE" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Commit verified BOATRACE EX data
-        if: ${{ steps.ex_prepare.outcome == 'success' && steps.ex_daily.outcome == 'success' }}
-        shell: bash
-        run: |
-          timeout 5m bash -euo pipefail <<'BASH'
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- public/data/boatrace-ex
-
-          shopt -s nullglob
-          generated_boat_ex_docs=(
-            docs/boat-ex/registration-bridge-*.md
-            docs/boat-ex/registration-provenance-*.md
-            docs/boat-ex/registered-registration-quality-*.md
-            docs/boat-ex/registered-racer-identity-registry-*.md
-            docs/boat-ex/racer-evidence-registry-linkage-*.md
-            docs/boat-ex/name-identity-bridge-*.md
-            docs/boat-ex/registration-coverage-audit-*.md
-            docs/boat-ex/reviews-dog-history-backfill-*.md
-          )
-          shopt -u nullglob
-          if (( ${#generated_boat_ex_docs[@]} > 0 )); then
-            git add -- "${generated_boat_ex_docs[@]}"
-          fi
-
-          if git diff --cached --name-only | grep -Eq '^(public/data/reviews/|public/data/boatrace/|public/dog/)'; then
-            echo "::error::Protected files were staged by the generated data commit step"
-            git diff --cached --name-only
-            exit 1
-          fi
-
-          echo "=== git status before commit ==="
-          git status --short --untracked-files=no
-
-          if git diff --cached --quiet; then
-            echo "No generated data changes."
-          else
-            EX_BASE_SHA="$(git rev-parse HEAD)"
-            git commit -m "Update boat race EX generated data"
-
-            echo "=== git status after commit ==="
-            git status --short --untracked-files=no
-
-            if ! git diff --quiet || ! git diff --cached --quiet; then
-              echo "::error::Uncommitted changes remain after generated data commit"
-              git status --short --untracked-files=no
-              exit 1
-            fi
-
-            for i in 1 2 3; do
-              git fetch origin main
-              if [[ "$(git rev-parse FETCH_HEAD)" != "$EX_BASE_SHA" ]]; then
-                echo "::error::EX base changed; regenerate instead of rebasing stale derived data"
-                exit 1
-              fi
-              echo "--- git push start ---"
-              if git push origin HEAD:main; then
-                echo "--- git push done ---"
-                break
-              fi
-
-              if [ "$i" -eq 3 ]; then
-                echo "::error::git push failed after 3 attempts"
-                exit 1
-              fi
-
-              sleep 5
-            done
-          fi
-          BASH
-
       - name: Report auxiliary update failures
         if: ${{ always() && steps.publish_official.outcome == 'success' && contains(fromJSON('["PUBLISHED","UNCHANGED"]'), steps.publish_official.outputs.status) }}
         shell: bash
         env:
           SLACK_OUTCOME: ${{ steps.slack_notify.outcome }}
-          EX_PREP_OUTCOME: ${{ steps.ex_prepare.outcome }}
-          EX_DAILY_OUTCOME: ${{ steps.ex_daily.outcome }}
         run: |
           echo "## Boat data update status" >> "$GITHUB_STEP_SUMMARY"
           echo "- official data: published before auxiliary processing" >> "$GITHUB_STEP_SUMMARY"
           echo "- Slack: $SLACK_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
-          echo "- EX prerequisites: $EX_PREP_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
-          echo "- EX daily: $EX_DAILY_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$SLACK_OUTCOME" == "failure" || "$EX_PREP_OUTCOME" == "failure" || "$EX_DAILY_OUTCOME" == "failure" ]]; then
+          if [[ "$SLACK_OUTCOME" == "failure" ]]; then
             echo "- auxiliary status: failed (official data publication succeeded)" >> "$GITHUB_STEP_SUMMARY"
             echo "::warning::Auxiliary update failed after official data publication; inspect outcomes above"
           fi

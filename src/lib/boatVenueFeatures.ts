@@ -1,5 +1,3 @@
-import { withBasePath } from "./assetPath";
-
 export type BoatVenueFeatureStatus = "ready" | "draft" | "missing";
 export type BoatVenueFeatureSourceType = "manual-note" | "user-insight" | "system";
 
@@ -76,8 +74,6 @@ export const BOAT_VENUE_FEATURE_VENUES = [
 
 const BOAT_VENUE_FEATURE_VENUES_BY_LENGTH = [...BOAT_VENUE_FEATURE_VENUES].sort((left, right) => right.venueName.length - left.venueName.length);
 
-const FEATURE_INDEX_PATH = "data/boatrace/venue-features/index.json";
-
 const normalizeText = (value: string): string => value.replace(/\s+/g, "").toLowerCase();
 
 export function getBoatVenueFeatureSlug(slugOrVenueName: string): string {
@@ -88,24 +84,6 @@ export function getBoatVenueFeatureSlug(slugOrVenueName: string): string {
 	}
 
 	return BOAT_VENUE_FEATURE_VENUES_BY_LENGTH.find((venue) => normalized.includes(normalizeText(venue.venueName)))?.slug ?? normalized;
-}
-
-export async function loadBoatVenueFeatureIndex(): Promise<BoatVenueFeatureIndex> {
-	try {
-		const response = await fetch(`${withBasePath(FEATURE_INDEX_PATH)}?ts=${Date.now()}`, { cache: "no-store" });
-		if (!response.ok) {
-			return { items: [], warnings: [`index fetch failed: ${response.status}`] };
-		}
-
-		const parsed = await response.json() as BoatVenueFeatureIndex;
-		return {
-			generatedAt: parsed.generatedAt,
-			items: Array.isArray(parsed.items) ? parsed.items : [],
-			warnings: Array.isArray(parsed.warnings) ? parsed.warnings : [],
-		};
-	} catch (error) {
-		return { items: [], warnings: [error instanceof Error ? error.message : "index fetch failed"] };
-	}
 }
 
 export function findBoatVenueFeatureItem(index: BoatVenueFeatureIndex | null | undefined, slugOrVenueName: string | null | undefined): BoatVenueFeatureItem | null {
@@ -169,32 +147,6 @@ export function parseBoatVenueFeatureSections(markdown: string): BoatVenueFeatur
 	}
 
 	return sections;
-}
-
-export async function loadBoatVenueFeatureNote(slugOrVenueName: string, index?: BoatVenueFeatureIndex | null): Promise<BoatVenueFeatureNote | null> {
-	const resolvedIndex = index ?? await loadBoatVenueFeatureIndex();
-	const item = findBoatVenueFeatureItem(resolvedIndex, slugOrVenueName);
-	if (!item || !item.file || item.status === "missing") {
-		return null;
-	}
-
-	try {
-		const response = await fetch(`${withBasePath(`data/boatrace/venue-features/${item.file}`)}?ts=${Date.now()}`, { cache: "no-store" });
-		if (!response.ok) {
-			return null;
-		}
-
-		const markdown = await response.text();
-		const plainText = stripMarkdown(markdown);
-		return {
-			item,
-			markdown,
-			excerpt: item.excerpt || plainText.slice(0, 180),
-			sections: parseBoatVenueFeatureSections(markdown),
-		};
-	} catch {
-		return null;
-	}
 }
 
 function pickSection(note: BoatVenueFeatureNote, patterns: string[]): string {
@@ -266,30 +218,6 @@ export function buildBoatVenueFeatureFullMaterial(note: BoatVenueFeatureNote | n
 		"",
 		note.markdown.trim(),
 	].join("\n").trim();
-}
-
-export function loadBoatVenueUserInsights(): BoatVenueUserInsight[] {
-	if (typeof window === "undefined") {
-		return [];
-	}
-
-	try {
-		const raw = window.localStorage.getItem(BOAT_VENUE_FEATURE_INSIGHTS_STORAGE_KEY);
-		if (!raw) {
-			return [];
-		}
-
-		const parsed = JSON.parse(raw);
-		if (!Array.isArray(parsed)) {
-			return [];
-		}
-
-		return parsed.filter((item): item is BoatVenueUserInsight => {
-			return Boolean(item) && typeof item === "object" && typeof item.venueName === "string";
-		});
-	} catch {
-		return [];
-	}
 }
 
 export function buildBoatVenueUserInsightMaterial(

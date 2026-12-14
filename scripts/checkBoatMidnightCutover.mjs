@@ -54,7 +54,7 @@ const venueExtrasFeed = await importTsModules([
 const pruneModule = await importTsModules([
 	path.join("src", "lib", "boatBetParser.ts"),
 	path.join("src", "lib", "boatPredictionParser.ts"),
-	path.join("src", "lib", "boatMonthlyReview.ts"),
+
 	path.join("src", "lib", "boatPredictionMonthlyReviewContext.ts"),
 	path.join("src", "lib", "boatReviewArchive.ts"),
 	path.join("src", "lib", "boatOperationDate.ts"),
