@@ -1440,7 +1440,28 @@ const formatTrifectaAllOddsRows = (rows: MaterialRecord[]): string[] => {
 const readOddsBetType = (row: MaterialRecord): string =>
 	readFirstMaterialString(row.betType, row.type).replace(/\s+/g, "");
 
-const buildOddsBlock = (race: BoatRaceItem, raceExtra?: BoatVenueExtraRace | null, compact = false) => {
+const trifectaKeyValid = (key: string) => /^[1-6]-[1-6]-[1-6]$/u.test(key) && new Set(key.split("-")).size === 3;
+const strictOddsValue = (row: MaterialRecord) => {
+	const raw = readMaterialString(row.odds).replace(/,/g,"");
+	return /^\d+(?:\.\d+)?$/u.test(raw) && Number.isFinite(Number(raw)) && Number(raw) >= 1;
+};
+const preOddsEvidenceValid = (evidence: MaterialRecord | null, race: BoatRaceItem, venue: BoatTodayVenueItem, ticket: "odds3t" | "odds2tf") => {
+	if (!evidence || evidence.timeKind !== "pre-cutoff" || evidence.closing || evidence.updatedAtKind !== "official-display") return false;
+	const date = readMaterialString(venue.date);
+	const venueCode = readMaterialString(venue.venueCode).padStart(2,"0");
+	const deadline = Date.parse(date+"T"+readMaterialString(race.deadlineTime)+":00+09:00");
+	const update = Date.parse(readMaterialString(evidence.updatedAt));
+	const fetched = Date.parse(readMaterialString(evidence.fetchedAt));
+	if (![deadline, update, fetched].every(Number.isFinite) || update > fetched || fetched >= deadline ||
+		Date.parse(readMaterialString(evidence.deadlineAt)) !== deadline) return false;
+	try {
+		const u = new URL(readMaterialString(evidence.sourceUrl));
+		return u.origin === "https://www.boatrace.jp" && u.pathname === "/owpc/pc/race/"+ticket &&
+			u.searchParams.get("hd") === date.replaceAll("-","") && u.searchParams.get("jcd") === venueCode &&
+			Number(u.searchParams.get("rno")) === Number(race.raceNo);
+	} catch { return false; }
+};
+const buildOddsBlock = (race: BoatRaceItem, venue: BoatTodayVenueItem, raceExtra?: BoatVenueExtraRace | null, compact = false) => {
 	const raceRecord = race as MaterialRecord;
 	const raceExtraRecord = isMaterialRecord(raceExtra) ? raceExtra : null;
 	const oddsPreview = raceRecord.oddsPreview ?? raceExtraRecord?.oddsPreview;
@@ -1457,52 +1478,72 @@ const buildOddsBlock = (race: BoatRaceItem, raceExtra?: BoatVenueExtraRace | nul
 		return arrayOddsRows.filter((row) => readOddsBetType(row) === betType);
 	};
 
-	const trifectaAll = getValidOddsRows(readOddsRows("trifectaAll", "3連単"));
+	const latestRaw = readOddsRows("trifectaAll", "3連単");
+	const latestEvidence = readFirstRecord(oddsRecord?.trifectaEvidence);
+	const saved = readFirstRecord(oddsRecord?.preCutoffTrifecta);
+	const savedRaw = toMaterialRecordArray(saved?.rows);
+	const savedEvidence = readFirstRecord(saved?.evidence);
+	const quality = (rows: MaterialRecord[]) => {
+		const keys = rows.map(row => readMaterialString(row.combination));
+		const validKeys = keys.filter(trifectaKeyValid);
+		const duplicate = validKeys.length - new Set(validKeys).size;
+		const invalidCombination = keys.length - validKeys.length;
+		const numeric = rows.filter(row => trifectaKeyValid(readMaterialString(row.combination)) && strictOddsValue(row)).length;
+		const unavailable = rows.filter(row => /^(?:欠場|返還|発売なし|発売前|未発売|[-－―]+)$/u.test(readMaterialString(row.odds))).length;
+		const invalidValue = rows.filter(row => !strictOddsValue(row) && !/^(?:欠場|返還|発売なし|発売前|未発売|[-－―]+)$/u.test(readMaterialString(row.odds))).length;
+		return { duplicate, invalidCombination, numeric, unavailable, invalidValue, complete: rows.length === 120 && numeric === 120 && !duplicate && !invalidCombination && !invalidValue };
+	};
+	const latestQuality = quality(latestRaw);
+	const latestUsable = latestQuality.complete && preOddsEvidenceValid(latestEvidence,race,venue,"odds3t");
+	const savedUsable = quality(savedRaw).complete && preOddsEvidenceValid(savedEvidence,race,venue,"odds3t");
+	const useSaved = !latestUsable && savedUsable;
+	const selectedRaw = useSaved ? savedRaw : latestRaw;
+	const evidence = useSaved ? savedEvidence : latestEvidence;
+	const usable = latestUsable || savedUsable;
+	const q = quality(selectedRaw);
+	const trifectaAll = getValidOddsRows(selectedRaw.filter(row => trifectaKeyValid(readMaterialString(row.combination)) && strictOddsValue(row)));
 	const exactaAll = getValidOddsRows(readOddsRows("exactaAll", "2連単"));
 	const quinellaAll = getValidOddsRows(readOddsRows("quinellaAll", "2連複"));
 
-	const trifectaTopSource = readOddsRows("trifectaTop", "3連単");
+	const trifectaTopSource = useSaved ? [] : readOddsRows("trifectaTop", "3連単");
 	const exactaTopSource = readOddsRows("exactaTop", "2連単");
 	const quinellaTopSource = readOddsRows("quinellaTop", "2連複");
 
-	const updatedAt = readMaterialString(oddsRecord?.updatedAt);
-
-	if (compact) {
-		const validTrifecta = (rows: MaterialRecord[]) => rows.filter(row => {
-			const combination = readMaterialString(row.combination);
-			return /^[1-6]-[1-6]-[1-6]$/u.test(combination) && new Set(combination.split("-")).size === 3;
-		});
-		const full = getValidOddsRows(validTrifecta(trifectaAll));
-		const fullKeys = new Set(full.map(row=>readMaterialString(row.combination)));
-		const topOnly = getValidOddsRows(validTrifecta(trifectaTopSource)).filter(row=>!fullKeys.has(readMaterialString(row.combination)));
-		const total = full.length + topOnly.length;
-		return [
-			`公式オッズ更新時刻: ${toDisplay(updatedAt)}`,
-			`公式オッズsource: ${toDisplay(readMaterialString(oddsRecord?.source) || readMaterialString(oddsRecord?.sourceUrl))}`,
-			`取得状況: 3連単 ${total}/120件（全オッズ由来 ${full.length}件）`,
-			"取得時点・欠場・異常値・重複を確認し、確定払戻や結果側オッズは使用しない。",
-			...formatTrifectaAllOddsRows(full),
-			...(topOnly.length ? formatOddsRows("■ 3連単 補足取得分（全オッズに未掲載）",topOnly,120) : []),
-		].join("\n");
+	const updatedAt = readMaterialString(evidence?.updatedAt) || readMaterialString(oddsRecord?.updatedAt);
+	const full = trifectaAll;
+	const fullKeys = new Set(full.map(row => readMaterialString(row.combination)));
+	const topOnly = getValidOddsRows(trifectaTopSource.filter(row => trifectaKeyValid(readMaterialString(row.combination)) && strictOddsValue(row)))
+		.filter(row => !fullKeys.has(readMaterialString(row.combination)));
+	const total = full.length + topOnly.length;
+	const timeKind = readMaterialString(evidence?.timeKind);
+	const cutoffLabel = timeKind === "cutoff" || timeKind === "cutoff-or-later" ? "締切時・締切後" :
+		timeKind === "pre-cutoff" && preOddsEvidenceValid(evidence,race,venue,"odds3t") ? "締切前" : "未確認";
+	const lines = [
+		"券種: 3連単",
+		"公式オッズ更新時刻: "+toDisplay(updatedAt),
+		"更新時刻の根拠: "+toDisplay(readMaterialString(evidence?.updatedAtKind)),
+		"公式オッズsource: "+toDisplay(readMaterialString(evidence?.source)),
+		"source URL: "+toDisplay(readMaterialString(evidence?.sourceUrl)),
+		"取得日時JST: "+toDisplay(readMaterialString(evidence?.fetchedAt)),
+		"公式表示: "+toDisplay(readMaterialString(evidence?.displayLabel)),
+		"時点区分: "+cutoffLabel+(useSaved ? "（保全済み締切前スナップショット）" : ""),
+		"取得状況: 3連単 "+total+"/120件（全オッズ由来 "+full.length+"件）",
+		"重複組番: "+q.duplicate+"件 / 不正組番: "+q.invalidCombination+"件 / 不正値: "+q.invalidValue+"件 / 欠場等・非数値: "+q.unavailable+"件",
+		"予想利用可否: "+(usable ? "利用可（出典・締切前時点・組番形式検証済み。公式原値との別途照合が必要）" : "保留（出典・時点または完全性不足。数値は予想入力禁止）"),
+		"取得時点・欠場・異常値・重複を確認し、確定払戻や結果側オッズは使用しない。",
+	];
+	if (usable) lines.push(...formatTrifectaAllOddsRows(full));
+	else lines.push("■ 3連単 全オッズ", "- 予想利用保留のため数値を出力しません。");
+	if (topOnly.length) lines.push("■ 3連単 補足取得分（全オッズに未掲載）", "- 予想利用保留");
+	if (!compact) {
+		const twoEvidence = readFirstRecord(oddsRecord?.twoTicketEvidence);
+		if (preOddsEvidenceValid(twoEvidence,race,venue,"odds2tf")) {
+			lines.push(...formatFullOddsRows("■ 2連単 全オッズ",exactaAll),...formatFullOddsRows("■ 2連複 全オッズ",quinellaAll));
+		}
 	}
-
-	return [
-		`公式オッズ更新時刻: ${toDisplay(updatedAt)}`,
-		`取得状況: 3連単 ${trifectaAll.length}件 / 2連単 ${exactaAll.length}件 / 2連複 ${quinellaAll.length}件`,
-		"",
-		...formatOddsRows("■ 3連単 人気上位", [...trifectaTopSource, ...trifectaAll], 5),
-		"",
-		...formatOddsRows("■ 2連単 人気上位", [...exactaTopSource, ...exactaAll], 3),
-		"",
-		...formatOddsRows("■ 2連複 人気上位", [...quinellaTopSource, ...quinellaAll], 3),
-		"",
-		...formatTrifectaAllOddsRows(trifectaAll),
-		"",
-		...formatFullOddsRows("■ 2連単 全オッズ", exactaAll),
-		"",
-		...formatFullOddsRows("■ 2連複 全オッズ", quinellaAll),
-	].join("\n");
+	return lines.join("\n");
 };
+
 
 export function buildBoatPredictionVenueContextMaterial(params: {
 	venue: BoatTodayVenueItem;
@@ -1602,7 +1643,7 @@ export function buildBoatPredictionMaterial(params: {
 		].join("\n"),
 		[
 			"[H. 04 Odds Board / 🎯 公式オッズ確認]",
-			buildOddsBlock(race, raceExtra, compact),
+			buildOddsBlock(race, venue, raceExtra, compact),
 		].join("\n"),
 		...(compact ? [[
 			"[I. 予想時点チェック]",

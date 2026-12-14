@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { planBoatDelta, deadlineEpoch, canReplaceDeltaBefore, canReplaceDeltaOdds, isDeltaBeforeCutoff, mergeDeltaRacers } from "./boatDeadlineDelta.mjs";
-import { refreshDeadlineDeltaVenue, shouldSkipRaceUpdate, parseUpdateOptionsFromArgv } from "./updateBoatTodayRaceDetails.mjs";
+import { refreshDeadlineDeltaVenue, shouldSkipRaceUpdate, parseUpdateOptionsFromArgv, inspectTrifectaOdds, classifyOddsEvidence, mergeOddsIntoRace, parseOddsPage } from "./updateBoatTodayRaceDetails.mjs";
 import { main as update, parseUpdateBoatDataOptions } from "./updateBoatData.mjs";
 const date = "2026-12-13", at = new Date(date+"T12:00:00+09:00");
 const racers = Array.from({length:6},(_,i)=>({frameNo:i+1,registrationNo:String(4001+i),name:"test"+i,registrationPeriod:"100期"}));
@@ -104,4 +104,55 @@ test("read-only actual committed daily JSON audit at its recorded capture time",
    for(const n of p.results) assert.ok(deadlineEpoch(feed.date,v.races.find(r=>r.raceNo===n).deadlineTime)<=now.getTime());
  }
  console.log("[delta-real-snapshot]",feed.date,feed.generatedAt,JSON.stringify(totals));
+});
+
+test("Q1 odds provenance, missing source, cutoff and atomic fallback",()=>{
+ const rows=[];
+ for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++)if(new Set([a,b,c]).size===3)rows.push({combination:[a,b,c].join("-"),odds:String(rows.length+1)});
+ const evidence={source:"official:owpc-html+odds3t",sourceUrl:"https://www.boatrace.jp/owpc/pc/race/odds3t?rno=1&jcd=21&hd=20261214",updatedAt:"2026-12-14T10:00:00+09:00",fetchedAt:"2026-12-14T10:01:00+09:00",deadlineAt:"2026-12-14T10:10:00+09:00",updatedAtKind:"official-display",closing:false,timeKind:"pre-cutoff"};
+ assert.equal(inspectTrifectaOdds(rows).status,"complete");
+ assert.equal(inspectTrifectaOdds([...rows,rows[0]]).duplicate,1);
+ assert.equal(inspectTrifectaOdds([{combination:"1-1-2",odds:"3.0"}]).invalidCombination,1);
+ assert.equal(inspectTrifectaOdds([{combination:"1-2-3",odds:"0"}]).invalidValue,1);
+ assert.equal(inspectTrifectaOdds([{combination:"1-2-3",odds:"欠場"}]).unavailable,1);
+ assert.equal(classifyOddsEvidence(evidence),"pre-cutoff");
+ assert.equal(classifyOddsEvidence({...evidence,fetchedAt:evidence.deadlineAt}),"unknown");
+ assert.equal(classifyOddsEvidence({...evidence,closing:true}),"cutoff");
+ const prior={trifectaAll:rows,trifectaEvidence:evidence,updatedAt:evidence.updatedAt};
+ const mixed=mergeOddsIntoRace(prior,{exactaAll:[{combination:"1-2",odds:"7.0"}],quinellaAll:[{combination:"1-2",odds:"3.0"}],updatedAt:evidence.deadlineAt},evidence.deadlineAt);
+ assert.equal(mixed.updatedAt,evidence.updatedAt);
+ assert.deepEqual(mixed.trifectaEvidence,evidence);
+ assert.deepEqual(mixed.trifectaAll,rows);
+ const finalEvidence={...evidence,closing:true,timeKind:"cutoff",updatedAt:evidence.deadlineAt,fetchedAt:"2026-12-14T10:12:00+09:00"};
+ const finalRows=rows.map(r=>({...r,odds:"999.9"}));
+ const closed=mergeOddsIntoRace(prior,{trifectaAll:finalRows,trifectaEvidence:finalEvidence,updatedAt:finalEvidence.updatedAt},finalEvidence.fetchedAt);
+ assert.deepEqual(closed.trifectaAll,finalRows);
+ assert.deepEqual(closed.preCutoffTrifecta.rows,rows);
+ assert.deepEqual(closed.preCutoffTrifecta.evidence,evidence);
+ assert.equal(mergeOddsIntoRace({},null,evidence.fetchedAt).updatedAt,null);
+});
+test("Q1 synthetic official-style rowspan table maps all 120 combinations independently",()=>{
+ const expected=new Map();
+ const groups=Array.from({length:6},(_,i)=>i+1);
+ let html='<div class="tab4_refreshText">10:00</div><div class="title7"><span class="title7_mainLabel">3連単オッズ</span></div><div class="table1"><table><thead><tr>'+groups.map(a=>'<th>'+a+'</th>').join("")+'</tr></thead><tbody>';
+ for(let b=0;b<5;b++)for(let c=0;c<4;c++){
+  html+="<tr>";
+  for(const a of groups){
+   const second=groups.filter(x=>x!==a)[b];
+   const third=groups.filter(x=>x!==a&&x!==second)[c];
+   const key=[a,second,third].join("-");
+   const value=String(a*100+second*10+third)+".0";
+   expected.set(key,value);
+   html+=(c===0?'<td rowspan="4">'+second+'</td>':"")+'<td>'+third+'</td><td>'+value+'</td>';
+  }
+  html+="</tr>";
+ }
+ html+="</tbody></table></div>";
+ const parsed=parseOddsPage(html,{date:"2026-12-14",deadlineTime:"10:10",betType:"3連単"});
+ assert.equal(parsed.items.length,120);
+ assert.deepEqual(new Map(parsed.items.map(x=>[x.combination,x.odds])),expected);
+ assert.equal(parsed.updatedAtKind,"official-display");
+ const cutoff=parseOddsPage(html.replace('<div class="tab4_refreshText">10:00</div>','<div class="tab4_time">締切時オッズ</div>'),{date:"2026-12-14",deadlineTime:"10:10",betType:"3連単"});
+ assert.equal(cutoff.updatedAtKind,"deadline-derived");
+ assert.equal(cutoff.closing,true);
 });
