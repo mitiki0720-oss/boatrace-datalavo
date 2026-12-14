@@ -3573,8 +3573,9 @@ export function buildTodayRaceDetailsFeed({ raceIndex, venueDetails, generatedAt
 
 export async function writeTodayRaceDetailsJson(feed) {
 	await mkdir(path.dirname(outputPath), { recursive: true });
-	await writeFile(outputPath, `${JSON.stringify(feed, null, 2)}\n`, "utf8");
-	await writeFile(todayOutputPath, `${JSON.stringify(feed, null, 2)}\n`, "utf8");
+	const compactJson = `${JSON.stringify(feed)}\n`;
+	await writeFile(outputPath, compactJson, "utf8");
+	await writeFile(todayOutputPath, compactJson, "utf8");
 	return [outputPath, todayOutputPath];
 }
 

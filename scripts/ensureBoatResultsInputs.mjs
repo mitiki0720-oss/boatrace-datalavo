@@ -9,7 +9,7 @@ import { PUBLIC_FEEDS, checkTargetDate, validDate, validatePublicFeeds } from ".
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const defaultOutput = path.join(projectRoot, "public", "data", "boatrace");
 const hasValue = (v) => v !== null && v !== undefined && v !== "" && (!Array.isArray(v) || v.length > 0);
-const writeJson = (file, value) => fs.writeFile(file, JSON.stringify(value, null, 2) + "\n", "utf8");
+const writeJson = (file, value) => fs.writeFile(file, JSON.stringify(value) + "\n", "utf8");
 
 async function readSnapshot(outputDir) {
 	const rows = await Promise.all(PUBLIC_FEEDS.map(async (name) => {

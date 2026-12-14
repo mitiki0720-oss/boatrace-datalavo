@@ -19266,7 +19266,7 @@ export async function main(rawOptions = parseUpdateBoatVenueExtrasOptions()) {
 	preservePredictionHistory(output, previousVenueExtrasFeed, feed);
 
 	await mkdir(path.dirname(venueExtrasPath), { recursive: true });
-	await writeFile(venueExtrasPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
+	await writeFile(venueExtrasPath, `${JSON.stringify(output)}\n`, "utf8");
 
 	console.log(`updated: ${venueExtrasPath}`);
 	console.log(`source: ${output.source}`);

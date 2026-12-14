@@ -451,7 +451,8 @@ async function atomicReplaceJson(sourcePath, destinationPath) {
 	const payload = JSON.parse((await readFile(sourcePath, "utf8")).replace(/^\uFEFF/, ""));
 	await mkdir(path.dirname(destinationPath), { recursive: true });
 	const replacePath = `${destinationPath}.next`;
-	await writeFile(replacePath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+	const daily = ["today.generated.json", "today-race-details.generated.json", "venue-extras.generated.json"].includes(path.basename(destinationPath));
+	await writeFile(replacePath, `${daily ? JSON.stringify(payload) : JSON.stringify(payload, null, 2)}\n`, "utf8");
 	JSON.parse(await readFile(replacePath, "utf8"));
 	await rename(replacePath, destinationPath);
 }
