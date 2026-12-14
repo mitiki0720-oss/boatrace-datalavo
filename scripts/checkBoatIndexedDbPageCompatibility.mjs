@@ -160,11 +160,11 @@ function browserL3Driver(){
   await wait(()=>doc().body.innerText.includes("Data updated:"),"previous fixture loaded");
   const cutoff=Date.parse(win().__boatFixtureDate+"T02:00:00+09:00")+86400000;
   win().__setBoatTestClock(cutoff-1000);
-  win().dispatchEvent(new win().Event("focus"));
+  win().dispatchEvent(new (win().Event)("focus"));
   await sleep(250);
   yes(doc().body.innerText.includes("Data updated:"),"previous feed disappeared before cutoff");
   win().__setBoatTestClock(cutoff);
-  win().dispatchEvent(new win().Event("focus"));
+  win().dispatchEvent(new (win().Event)("focus"));
   await wait(()=>doc().body.innerText.includes("本日のレースデータを取得中です")&&!doc().body.innerText.includes("Data updated:"),"02 JST waiting view");
   await sleep(800);
   yes(!doc().body.innerText.includes("Data updated:"),"stale daily feed returned after cutoff");

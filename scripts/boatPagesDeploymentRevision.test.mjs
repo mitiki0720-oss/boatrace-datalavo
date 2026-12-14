@@ -64,8 +64,25 @@ test('workflow preserves current-JST and stale-source guards and gates expensive
   assert.ok(workflow.indexOf('boatPagesDeploymentRevision.mjs check') < workflow.indexOf('run: npm ci'));
   const jobs = workflow.split('\n  deploy:\n');
   const gated = jobs[0].match(/steps\.revision\.outputs\.needed == 'true'/g) ?? [];
-  // EX-4 adds a mandatory, revision-gated retained-asset check.
-  assert.equal(gated.length, 12);
+  // Retained asset verification and all four static-image preparation/application
+  // steps must remain behind the same date/revision gate.
+  assert.equal(gated.length, 16);
+  const imageSteps = [
+    { anchor: '      - uses: actions/setup-python@v5', action: /python-version: '3\.12'/ },
+    { anchor: '      - name: Restore verified static image derivatives', action: /uses: actions\/cache@v4/ },
+    { anchor: '      - name: Prepare static images', action: /optimizeBoatSpotlights\.py prepare/ },
+    { anchor: '      - name: Apply verified static image derivatives', action: /optimizeBoatSpotlights\.py apply/ },
+  ];
+  for (const { anchor, action } of imageSteps) {
+    const step = jobs[0].split(anchor + '\n')[1]?.split('\n      - ')[0];
+    assert.ok(step, 'missing image step: ' + anchor);
+    assert.match(step, /steps\.publication\.outputs\.status == 'READY'/);
+    assert.match(step, /steps\.revision\.outputs\.needed == 'true'/);
+    assert.match(step, action);
+  }
+  assert.ok(jobs[0].indexOf('optimizeBoatSpotlights.py prepare') < jobs[0].indexOf('run: npm run build'));
+  assert.ok(jobs[0].indexOf('run: node scripts/checkBoatRetiredPublicAssets.mjs') < jobs[0].indexOf('optimizeBoatSpotlights.py apply'));
+  assert.ok(jobs[0].indexOf('optimizeBoatSpotlights.py apply') < jobs[0].indexOf('boatPagesDeploymentRevision.mjs write'));
   const assetStep = jobs[0].split('      - name: Verify retained public assets and retired asset absence\n')[1]?.split('\n      - name:')[0];
   assert.ok(assetStep, 'retained asset verification step must exist');
   assert.match(assetStep, /steps\.publication\.outputs\.status == 'READY'/);
