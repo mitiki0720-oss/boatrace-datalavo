@@ -28,3 +28,5 @@ jobs:
       - run: npm run build
       - name: Verify existing backup and staging-only browser behavior
         run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s4
+      - name: S5 normal LocalStorage UI save, restore and JSON export
+        run: node scripts/checkBoatIndexedDbPageCompatibility.mjs --s5

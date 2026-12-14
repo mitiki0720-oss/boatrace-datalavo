@@ -174,7 +174,62 @@ function browserL3Driver(){
  void run();
 }
 
-const driver="("+(process.argv.includes("--l3")?browserL3Driver:process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
+function browserS5Driver(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),results=[];
+ const yes=(v,m)=>{if(!v)throw Error(m)};
+ const frame=document.createElement("iframe");frame.style="width:1280px;height:900px";document.body.append(frame);
+ const doc=()=>frame.contentDocument,win=()=>frame.contentWindow;
+ const wait=async(f,label)=>{const end=Date.now()+30000;while(Date.now()<end){let v;try{v=f()}catch{}if(v)return v;await sleep(100)}throw Error("timeout "+label)};
+ const K="kurari-boat-data-labo-";
+ const txt=["【展開予想】","S5原文保持🐟","【買い目📝】","厚め2点","01 1-2-3","02 1-3-2","本線3点","03 1-2-4","04 1-3-4","05 1-4-2","中穴3点","06 2-1-3","07 2-1-4","08 3-1-2","大穴2点","09 4-1-2","10 5-1-2","【設計メモ】","品質証跡・原文保持"].join("\n");
+ const button=(label)=>Array.from(doc().querySelectorAll("button")).find(b=>b.textContent.trim()===label&&!b.disabled);
+ const read=()=>JSON.parse(localStorage.getItem(K+"prediction-records")||"{}");
+ const select=async(record)=>{
+  const venue=await wait(()=>Array.from(doc().querySelectorAll("button")).find(b=>b.innerText.split("\n").some(t=>t.trim()===record.venueName)),"saved venue");
+  venue.click();
+  const race=await wait(()=>Array.from(doc().querySelectorAll("button")).find(b=>b.innerText.split("\n").some(t=>t.trim()===record.raceNo+"R")),"saved race");
+  race.click();
+ };
+ async function run(){try{
+  localStorage.setItem(K+"prediction-records","{}");
+  localStorage.setItem(K+"practice-results","{}");
+  localStorage.setItem(K+"johnson-predictions","{}");
+  localStorage.setItem(K+"review-summary-drafts",JSON.stringify({"s5-draft":"既存下書き🐟"}));
+  localStorage.setItem("unrelated-s5","untouched");
+  frame.src="/boatrace-datalavo/#prediction-page";
+  const ta=await wait(()=>doc().querySelector(".boat-prediction-paste-textarea"),"prediction editor");
+  await wait(()=>doc().querySelector('button[data-range-key="1r6r"]'),"daily race ready");
+  ta.focus();ta.select();yes(doc().execCommand("insertText",false,txt),"native insertion");
+  await wait(()=>ta.value===txt&&doc().body.innerText.includes(txt.split("\n").length+"行"),"editor state");
+  (await wait(()=>button("保存"),"save button")).click();
+  const record=await wait(()=>Object.values(read()).find(r=>r.predictionText===txt),"compact saved record");
+  yes(!("rawPredictionText" in record),"duplicate raw should be omitted");
+  yes(record.parsedBets?.length===10&&!Object.hasOwn(record.betSummary,"bets"),"only duplicate summary array omitted");
+  yes(record.betSummary.totalBets===10&&record.betSummary.totalStakeYen===1000&&record.tickets.length===10,"bet metadata retained");
+  const compact=localStorage.getItem(K+"prediction-records");
+  const expanded={...record,rawPredictionText:record.predictionText,betSummary:{...record.betSummary,bets:record.parsedBets}};
+  yes(compact.length<JSON.stringify({[record.raceKey]:expanded}).length,"compact smaller");
+  results.push("normal UI compact save: text, 10 parsed bets, tickets and totals retained");
+  const old=doc();win().location.reload();
+  await wait(()=>doc()!==old&&doc().querySelector(".boat-prediction-paste-textarea"),"reload editor");
+  await select(record);
+  await wait(()=>doc().querySelector(".boat-prediction-paste-textarea")?.value===txt,"exact restored editor text");
+  yes(localStorage.getItem(K+"prediction-records")===compact,"read-only reload changed stored record");
+  results.push("normal UI reload: exact original, unchanged compact storage");
+  (await wait(()=>button("当日予想JSONを書き出す"),"export button")).click();
+  const payload=await wait(()=>win().__s3downloads.map(s=>{try{return JSON.parse(s.replace(/^\uFEFF/,""))}catch{return null}}).find(p=>Array.isArray(p?.records)&&p.records.some(r=>r.raceKey===record.raceKey)),"exported JSON");
+  const exported=payload.records.find(r=>r.raceKey===record.raceKey);
+  yes(exported.predictionText===txt&&exported.johnsonText===txt,"export exact text");
+  yes(exported.parsedBetsCount===10&&exported.ticketsCount===10&&exported.totalStakeYen===1000,"export bet metadata");
+  yes(localStorage.getItem(K+"prediction-records")===compact,"export changed original compact record");
+  yes(localStorage.getItem("unrelated-s5")==="untouched"&&localStorage.getItem(K+"review-summary-drafts")===JSON.stringify({"s5-draft":"既存下書き🐟"}),"unrelated storage or draft changed");
+  results.push("normal UI JSON export: exact text and 10 bets; unrelated keys unchanged");
+  await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
+ }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error),stack:error.stack})})}}
+ void run();
+}
+
+const driver="("+(process.argv.includes("--s5")?browserS5Driver:process.argv.includes("--l3")?browserL3Driver:process.argv.includes("--s4")?browserS4Driver:browserDriver).toString()+")();";
 const profile=mkdtempSync(join(tmpdir(),"boat-storage-s3-"));
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css",".json":"application/json",".png":"image/png",".svg":"image/svg+xml",".webp":"image/webp",".jpg":"image/jpeg"};
 let server,child,timer;
