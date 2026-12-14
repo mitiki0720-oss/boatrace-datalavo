@@ -85,3 +85,19 @@ const expired=createCommonHistoryCollector({date,races:[race],now:()=>Date.parse
 assert.deepEqual(await expired.collect(race),{fukuokaNationalRecent3:[],fukuokaCourseStats:[]});
 assert.equal(expired.stats().requests,0);
 console.log("[Q1-D COMMON PASS] identity, completed-series cutoff, national course metrics, request cap, prior-day scope, same-day cache reuse");
+
+for(const [venueCode,venueName,key,domain,url] of [
+ ["06","浜名湖","hamanakoFramePast10","boatrace-hamanako.jp","https://www.boatrace-hamanako.jp/modules/yosou/group-syussou.php?day=20261214&race=3&kind=4&if=1"],
+ ["18","徳山","tokuyamaFramePast10","boatrace-tokuyama.jp","https://www.boatrace-tokuyama.jp/modules/yosou/waku10.php?day=20261214&race=3&if=1"]
+]){
+ const v={...venue,venueCode,venueName},rows=frame.map(r=>({...r,source:domain,historyEvidence:{...r.historyEvidence,sourceUrl:url}}));
+ const e={raceNo,[key]:rows},o=build({venue:v,race,raceExtra:e,includeVenueContext:false});
+ assert.ok(o.includes("ST F.02 / 着 転"),key);
+ const after=rows.map(r=>({...r,historyEvidence:{...r.historyEvidence,fetchedAt:date+"T16:13:00+09:00"}}));
+ const latest={date,venues:[{venueCode,races:[{raceNo,[key]:after}]}]};
+ preservePredictionHistory(latest,{date,venues:[{venueCode,races:[e]}]},{date,venues:[v]});
+ assert.deepEqual(latest.venues[0].races[0].predictionHistorySnapshots[key],rows);
+ const wrong=rows.map(r=>({...r,historyEvidence:{...r.historyEvidence,sourceUrl:url.replace("race=3","race=4")}}));
+ assert.ok(!build({venue:v,race,raceExtra:{raceNo,[key]:wrong},includeVenueContext:false}).includes("ST F.02 / 着 転"));
+}
+console.log("[Q1-D PROVENANCE PASS] Hamanako and Tokuyama race-bound evidence and cutoff retention");

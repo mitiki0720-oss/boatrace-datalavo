@@ -2,10 +2,15 @@
 import fs from "node:fs";
 import {load} from "cheerio";
 import {parseCommonRacerHistory} from "./boatCommonRacerHistory.mjs";
+import {parseHamanakoFramePast10,parseHamanakoNationalRecent3,parseHamanakoLocalRecent3,parseTokuyamaFramePast10} from "./updateBoatVenueExtras.mjs";
 import {parseWakamatsuFramePast10,parseWakamatsuNationalRecent3,parseWakamatsuLocalRecent3,parseWakamatsuCourseStats,parseFukuokaFramePast10} from "./updateBoatVenueExtras.mjs";
 const feed=JSON.parse(fs.readFileSync("public/data/boatrace/today-race-details.generated.json","utf8"));
 const date=feed.date.replaceAll("-","");
 const configs=[
+ ["06",1,"national","https://www.boatrace-hamanako.jp/modules/yosou/group-syussou.php?day="+date+"&race=1&kind=2&if=1",parseHamanakoNationalRecent3],
+ ["06",1,"local","https://www.boatrace-hamanako.jp/modules/yosou/group-syussou.php?day="+date+"&race=1&kind=3&if=1",parseHamanakoLocalRecent3],
+ ["06",1,"frame","https://www.boatrace-hamanako.jp/modules/yosou/group-syussou.php?day="+date+"&race=1&kind=4&if=1",parseHamanakoFramePast10],
+ ["18",1,"frame","https://www.boatrace-tokuyama.jp/modules/yosou/waku10.php?day="+date+"&race=1&if=1",parseTokuyamaFramePast10],
  ["20",1,"course","https://www.wmb.jp/modules/yosou/group-syussou.php?day="+date+"&race=1&if=1&kind=2",parseWakamatsuCourseStats],
  ["20",1,"national","https://www.wmb.jp/modules/yosou/group-syussou.php?day="+date+"&race=1&if=1&kind=3",parseWakamatsuNationalRecent3],
  ["20",1,"local","https://www.wmb.jp/modules/yosou/group-syussou.php?day="+date+"&race=1&if=1&kind=4",parseWakamatsuLocalRecent3],
@@ -50,6 +55,7 @@ if(target){
   const url="https://www.boatrace.jp/owpc/pc/data/racersearch/"+type+"?toban="+id;
   try{
    const response=await fetch(url,{headers:{"user-agent":"Mozilla/5.0","accept-language":"ja"},signal:AbortSignal.timeout(12000)});
+   if([403,429,503].includes(response.status)){console.log("[Q1-D COMMON HOLD] access restricted; further requests stopped",type,id,response.status);process.exitCode=1;break;}
    if(!response.ok)throw Error("HTTP "+response.status);
    const u=new URL(response.url);
    if(u.origin!=="https://www.boatrace.jp"||u.pathname!=="/owpc/pc/data/racersearch/"+type||u.searchParams.get("toban")!==id)throw Error("redirect identity");
