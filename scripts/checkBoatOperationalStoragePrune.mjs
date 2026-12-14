@@ -172,7 +172,9 @@ const johnsonRecord = (key, date) => ({
 });
 
 assert.equal(getBoatOperationDate(new Date("2026-06-04T14:59:00.000Z")), "2026-06-04", "23:59 JST should use current calendar date");
-assert.equal(getBoatOperationDate(new Date("2026-06-04T15:00:00.000Z")), "2026-06-05", "00:00 JST should roll to new calendar date");
+assert.equal(getBoatOperationDate(new Date("2026-06-04T15:00:00.000Z")), "2026-06-04", "00:00 JST keeps prior operational day");
+assert.equal(getBoatOperationDate(new Date("2026-06-04T16:59:59.000Z")), "2026-06-04", "01:59 JST keeps prior operational day");
+assert.equal(getBoatOperationDate(new Date("2026-06-04T17:00:00.000Z")), "2026-06-05", "02:00 JST switches active day");
 
 const pureWarnings = [];
 const purePruned = pruneBoatRecordMapByOperationalDate({

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { SiteHeader } from "./components/layout/SiteHeader";
 import { useBoatOperationalStorageRollover } from "./hooks/useBoatOperationalStorageRollover";
 import { boatTheme } from "./lib/theme";
+import { getBoatOperationDate, getNextBoatOperationCutover } from "./lib/boatOperationDate";
 import { DashboardPage } from "./pages/DashboardPage";
 import { MobilePage } from "./pages/MobilePage";
 import { PredictionPage } from "./pages/PredictionPage";
@@ -51,6 +52,20 @@ const mobileBodyStyle = {
 
 export default function App() {
   useBoatOperationalStorageRollover();
+  const [operationDate, setOperationDate] = useState(() => getBoatOperationDate());
+  useEffect(() => {
+    let timer: number;
+    const sync = () => {
+      window.clearTimeout(timer);
+      setOperationDate(getBoatOperationDate());
+      timer = window.setTimeout(sync, Math.max(50, getNextBoatOperationCutover() - Date.now() + 50));
+    };
+    sync();
+    window.addEventListener("focus", sync);
+    window.addEventListener("pageshow", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => { window.clearTimeout(timer); window.removeEventListener("focus", sync); window.removeEventListener("pageshow", sync); document.removeEventListener("visibilitychange", sync); };
+  }, []);
 
   const [currentHash, setCurrentHash] = useState<PageHash>(() => {
     if (typeof window === "undefined") {
@@ -87,7 +102,7 @@ export default function App() {
     <div style={appStyle}>
       {!isMobilePage && <SiteHeader currentHash={currentHash} />}
       <main style={isMobilePage ? mobileBodyStyle : bodyStyle}>
-        <CurrentPage />
+        <CurrentPage key={operationDate} />
       </main>
     </div>
   );

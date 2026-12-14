@@ -234,7 +234,7 @@ const parseFeed = (payload: unknown): MobileFeed | null => {
   if (venues.length === 0) return null;
 
   return {
-    date: readString(root.date) || new Date().toISOString().slice(0, 10),
+    date: readString(root.date),
     generatedAt: readString(root.generatedAt),
     venues,
   };
@@ -243,15 +243,17 @@ const parseFeed = (payload: unknown): MobileFeed | null => {
 const loadTodayFeed = async (): Promise<MobileFeed | null> => {
   const detailPayload = await fetchJson(TODAY_DETAILS_URL);
   const detailFeed = parseFeed(detailPayload);
-  if (detailFeed) return detailFeed;
+  if (detailFeed?.date === getBoatOperationDate()) return detailFeed;
 
   const fallbackPayload = await fetchJson(TODAY_FALLBACK_URL);
-  return parseFeed(fallbackPayload);
+  const fallback = parseFeed(fallbackPayload);
+  return fallback?.date === getBoatOperationDate() ? fallback : null;
 };
 
 const loadVenueExtras = async (): Promise<AnyRecord[]> => {
   const payload = await fetchJson(VENUE_EXTRAS_URL);
-  return asArray<AnyRecord>(asRecord(payload).venues);
+  const root = asRecord(payload);
+  return readString(root.date) === getBoatOperationDate() ? asArray<AnyRecord>(root.venues) : [];
 };
 
 const loadPredictionRecords = (): MobilePredictionRecord[] => {

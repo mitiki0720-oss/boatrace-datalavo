@@ -1,4 +1,4 @@
-export const BOAT_ACTIVE_DAY_ROLLOVER_HOUR = 0;
+export const BOAT_ACTIVE_DAY_ROLLOVER_HOUR = 2;
 export const BOAT_ARCHIVE_MAINTENANCE_HOUR = 6;
 export const BOAT_OPERATIONAL_DAY_ROLLOVER_HOUR = BOAT_ACTIVE_DAY_ROLLOVER_HOUR;
 export const JST_TIME_ZONE = "Asia/Tokyo";
@@ -23,16 +23,12 @@ export function getJstHour(date = new Date()) {
 
 export function shiftBoatOperationalDateKey(dateKey, days) {
 	const date = new Date(`${dateKey}T00:00:00+09:00`);
-	date.setDate(date.getDate() + days);
+	date.setTime(date.getTime() + days * 86400000);
 	return formatJstDateKey(date);
 }
 
 export function getBoatOperationalDateKey(baseDate = new Date()) {
-	const operationalDate = new Date(baseDate);
-	if (getJstHour(baseDate) < BOAT_OPERATIONAL_DAY_ROLLOVER_HOUR) {
-		operationalDate.setDate(operationalDate.getDate() - 1);
-	}
-	return formatJstDateKey(operationalDate);
+	return formatJstDateKey(new Date(baseDate.getTime() - BOAT_OPERATIONAL_DAY_ROLLOVER_HOUR * 3600000));
 }
 
 export function getPreviousBoatOperationalDateKey(baseDate = new Date()) {

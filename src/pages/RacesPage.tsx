@@ -45,6 +45,7 @@ import {
 } from "../lib/boatExhibitionParticipation";
 import { buildCommonRaceFallbackRacers, isRaceEntryMissingOrThin } from "../lib/boatRaceRacerNormalizer";
 import { boatTheme } from "../lib/theme";
+import { getBoatOperationDate } from "../lib/boatOperationDate";
 
 
 const venueFlowStyle = {
@@ -2220,12 +2221,7 @@ async function loadBoatVenueExtrasFeed(): Promise<BoatVenueExtrasFeed | null> {
 }
 
 function getJstTodayDate(): string {
-	return new Intl.DateTimeFormat("sv-SE", {
-		timeZone: "Asia/Tokyo",
-		year: "numeric",
-		month: "2-digit",
-		day: "2-digit",
-	}).format(new Date());
+	return getBoatOperationDate();
 }
 
 function formatJstDateTimeLabel(value: string | undefined): string {

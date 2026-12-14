@@ -70,9 +70,12 @@ const { isBoatVenueExtrasFeedForActiveDate } = venueExtrasFeed;
 const { pruneBoatRecordMapByOperationalDate } = pruneModule;
 
 assert.equal(getBoatOperationDate(new Date("2026-06-04T14:59:00.000Z")), "2026-06-04", "23:59 JST should keep same-day active races");
-assert.equal(getBoatOperationDate(new Date("2026-06-04T15:00:00.000Z")), "2026-06-05", "00:00 JST should switch active races to the new date");
+assert.equal(getBoatOperationDate(new Date("2026-06-04T15:00:00.000Z")), "2026-06-04", "00:00 JST keeps prior operational day");
+assert.equal(getBoatOperationDate(new Date("2026-06-04T16:59:59.000Z")), "2026-06-04", "01:59 JST keeps prior operational day");
+assert.equal(getBoatOperationDate(new Date("2026-06-04T17:00:00.000Z")), "2026-06-05", "02:00 JST switches active day");
 assert.equal(getBoatOperationDate(new Date("2026-11-22T14:59:00.000Z")), "2026-11-22", "the November 22 Review remains current until JST midnight");
-assert.equal(getBoatOperationDate(new Date("2026-11-22T15:00:00.000Z")), "2026-11-23", "the November 23 Review begins at JST midnight");
+assert.equal(getBoatOperationDate(new Date("2026-11-22T15:00:00.000Z")), "2026-11-22", "Review retains prior date until 02:00 JST");
+assert.equal(getBoatOperationDate(new Date("2026-11-22T17:00:00.000Z")), "2026-11-23", "Review switches at 02:00 JST");
 
 const previousDayFeed = { date: "2026-06-04", generatedAt: "2026-06-04T23:58:00+09:00", venues: [{ id: "old", venueName: "old", date: "2026-06-04", races: [] }] };
 const currentDayFeed = { date: "2026-06-05", generatedAt: "2026-06-05T00:06:00+09:00", venues: [{ id: "new", venueName: "new", date: "2026-06-05", races: [] }] };
@@ -146,7 +149,9 @@ assert.match(reviewSource, /getBoatReviewArchiveItemsByDate\(archiveIndex, opera
 assert.ok(reviewSource.includes('file.startsWith(`${operationalToday}/`)'), "today's archive index must not point the copy/TXT path at an older date");
 assert.match(reviewSource, /filter\(\(group\) => group\.date === operationalToday\)/, "displayed groups must be restricted to today");
 assert.match(reviewSource, /pruneBoatOperationalStorageOnce\(/, "Review must prune old browser records on the JST date change");
-assert.ok(reviewSource.includes("T00:00:00+09:00"), "a long-open tab must schedule a check at JST midnight");
+assert.ok(reviewSource.includes("getNextBoatOperationCutover()"), "a long-open tab must schedule a check at 02:00 JST");
+assert.equal(operationDate.getNextBoatOperationCutover(new Date("2026-12-31T16:59:59Z")), Date.parse("2026-12-31T17:00:00Z"));
+assert.match(appSource, /<CurrentPage key=\{operationDate\}/);
 for (const eventName of ["pageshow", "focus", "visibilitychange"]) {
 	assert.ok(reviewSource.includes(`addEventListener("${eventName}"`), `Review must recheck the date on ${eventName}`);
 }
