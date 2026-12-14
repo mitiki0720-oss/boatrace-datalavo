@@ -168,16 +168,39 @@ for (const spec of ranges) {
 }
 test("real race material is retained byte-for-byte after the prefix", async () => {
 	const date = "2032-02-29", venue = fixtureVenue("戸田", "02", date);
+	// Keep the original value and validate every official-evidence-backed combination.
+	for (const race of venue.races) {
+		const trifectaAll = [];
+		for (let a=1;a<=6;a++) for(let b=1;b<=6;b++) for(let c=1;c<=6;c++)
+			if (new Set([a,b,c]).size === 3) trifectaAll.push({combination:[a,b,c].join("-"),odds:trifectaAll.length===0?"12.3":String(100+trifectaAll.length)});
+		const updatedAt=date+"T10:00:00+09:00";
+		race.oddsPreview={trifectaAll,trifectaTop:trifectaAll.slice(0,5),updatedAt,
+			trifectaEvidence:{source:"official:owpc-html+odds3t",sourceUrl:"https://www.boatrace.jp/owpc/pc/race/odds3t?rno="+race.raceNo+"&jcd=02&hd="+date.replaceAll("-",""),updatedAt,
+				updatedAtKind:"official-display",fetchedAt:date+"T10:01:00+09:00",deadlineAt:date+"T12:00:00+09:00",closing:false,timeKind:"pre-cutoff"}};
+	}
 	const out = await captureRange({ venue, date, key: "1r6r" });
 	for (const race of venue.races.slice(0, 6)) {
 		const original = copy.applyBoatPredictionGptCopyTimeLabel(material.buildBoatPredictionMaterial({
 			venue, race, includeVenueContext: false,
 		}), copy.getBoatPredictionRaceTimeLabel(copy.getBoatPredictionVenueTimeKind(venue, venue.races), race));
 		assert.ok(out.text.includes(original));
+		assert.ok(original.includes("予想利用可否: 利用可"));
+		for (const row of race.oddsPreview.trifectaAll) assert.ok(original.includes("- "+row.combination+" "+row.odds+"倍"),row.combination);
 	}
 	for (const token of ["41.25", "32.15", "6.71", ".12", "-0.5", "12.3", "source"]) {
 		assert.ok(out.text.includes(token), "Missing existing material " + token);
 	}
+});
+test("Q1 Copy Range with unverified legacy odds holds the numbers without removing the raw feed", async () => {
+	const date = "2032-02-29", venue = fixtureVenue("戸田", "02", date);
+	const before = JSON.stringify(venue);
+	for (const spec of ranges) {
+		const out = await captureRange({venue,date,key:spec.key});
+		assert.ok(out.text.includes("予想利用可否: 保留"));
+		assert.ok(!out.text.includes("- 1-2-3 12.3倍"));
+		assert.deepEqual(out.numbers,spec.numbers);
+	}
+	assert.equal(JSON.stringify(venue),before);
 });
 test("no venue does not invent a target or a prediction request", () => {
 	for (const spec of ranges) {
