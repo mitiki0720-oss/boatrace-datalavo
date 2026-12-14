@@ -31,7 +31,7 @@ test("half-hour schedule preserves initial and final slots and two broad recover
  const regular=slots.filter(s=>["delta","results"].includes(s.mode)).sort((a,b)=>a.time-b.time);
  assert.deepEqual(regular.map(s=>s.time),Array.from({length:33},(_,i)=>7*60+13+30*i));
  assert.deepEqual(regular.filter(s=>s.mode==="results").map(s=>s.time),[12*60+43,21*60+43]);
- assert.deepEqual(slots.filter(s=>s.mode==="initial").map(s=>s.time),[5,365,480]);
+ assert.deepEqual(slots.filter(s=>s.mode==="initial").map(s=>s.time),[125,365,480]);
  assert.deepEqual(slots.filter(s=>s.mode==="final").map(s=>s.time),[23*60+30]);
  const update=step("Update BOATRACE generated data");
  assert.match(update,/boatUpdateScheduleDate\.mjs --schedule "\$EVENT_SCHEDULE" --slot/);
@@ -48,7 +48,8 @@ test("scheduled UTC slots map to intended JST day across both midnight boundarie
  assert.equal(slot("13 0-14,22-23 * * *","2026-12-13T15:08:00Z").targetDate,"2026-12-13");
  assert.equal(slot("43 3,12 * * *","2026-12-13T15:08:00Z").mode,"results");
  assert.equal(slot("43 3,12 * * *","2026-12-13T15:08:00Z").targetDate,"2026-12-13");
- assert.equal(slot("5 15 * * *","2026-12-13T15:06:00Z").targetDate,"2026-12-14");
+ assert.equal(slot("5 15 * * *","2026-12-13T15:06:00Z"),null);
+ assert.equal(slot("5 17 * * *","2026-12-13T17:06:00Z").targetDate,"2026-12-14");
  assert.equal(slot("5 21 * * *","2026-12-13T21:10:00Z").targetDate,"2026-12-14");
  assert.equal(slot("0 23 * * *","2026-12-13T23:05:00Z").targetDate,"2026-12-14");
  assert.equal(resolveScheduledBoatTargetDate("30 14 * * *",new Date("2026-12-13T15:15:00Z")),"2026-12-13");

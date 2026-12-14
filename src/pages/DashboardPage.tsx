@@ -532,11 +532,12 @@ export function DashboardPage() {
 
 			setUpcomingState(scheduleResult);
 			if (!todayResult?.venues?.length && (todayResult?.source === "waiting-for-active-date-feed" || !todayResult)) {
-				retryTimer = window.setTimeout(() => {
+				const retry = () => {
 					if (!isActive) return;
-					if (document.hidden) { retryTimer = window.setTimeout(loadDashboardFeeds, 180000); return; }
+					if (document.hidden) { retryTimer = window.setTimeout(retry, 180000); return; }
 					void loadDashboardFeeds();
-				}, 180000);
+				};
+				retryTimer = window.setTimeout(retry, 180000);
 			}
 		};
 
