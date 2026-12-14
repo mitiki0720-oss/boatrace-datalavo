@@ -52,12 +52,48 @@ jobs:
               for(const [route,selector,expectedText] of routes){
                 events=[];requests=[];
                 try{
-                  const response=await page.goto(base+'#'+route,{waitUntil:'domcontentloaded',timeout:30000});
+                  const response=await page.goto(base+'?final3route='+route+'-'+viewport.width+'#'+route,{waitUntil:'domcontentloaded',timeout:30000});
                   const target=page.locator(selector).first();await target.waitFor({state:'visible',timeout:20000});
                   if(expectedText)await page.waitForFunction(({selector,expectedText})=>[...document.querySelectorAll(selector)].some(x=>x.textContent.includes(expectedText)),{selector,expectedText},{timeout:20000});
                   await page.waitForLoadState('networkidle',{timeout:20000}).catch(()=>{});
+                  let ready={};
+                  if(route==='dashboard-page'){
+                    await page.waitForFunction(()=>document.body.innerText.includes('Data updated:'),null,{timeout:30000});
+                    ready={feedLoaded:true};
+                  }
+                  if(route==='races-page'){
+                    const image=page.locator('img[src*="/venue-spotlights/"]').first();
+                    await image.waitFor({state:'visible',timeout:30000});await image.scrollIntoViewIfNeeded();
+                    await page.waitForFunction(()=>{const i=document.querySelector('img[src*="/venue-spotlights/"]');return i?.complete&&i.naturalWidth>0},null,{timeout:30000});
+                    ready={spotlight:await image.getAttribute('src'),decoded:true};
+                  }
+                  if(route==='prediction-page'){
+                    await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(base).origin});
+                    const copies=[];
+                    for(const range of ['1r6r','7r12r']){
+                      const btn=page.locator('button[data-range-key="'+range+'"]').first();
+                      await btn.waitFor({state:'visible',timeout:30000});await page.evaluate(()=>navigator.clipboard.writeText(''));
+                      await btn.click();
+                      await page.waitForFunction(async()=>{try{return (await navigator.clipboard.readText()).includes('COPY RANGE')}catch{return false}},null,{timeout:30000});
+                      const material=await page.evaluate(()=>navigator.clipboard.readText());
+                      assert.ok(material.includes('14EKyTzfBDLcWWY4DeCyxl7u7HPD-EqPvk8JW8vJ_h2U'));
+                      assert.ok(!material.includes('1Mal6FMjllTVkYDtkIpJWh78KMSLbr3W5YsFye7hUzIM'));
+                      copies.push(material);
+                    }
+                    assert.notEqual(copies[0],copies[1]);ready={frontChars:copies[0].length,backChars:copies[1].length,distinct:true};
+                  }
+                  if(route==='review-page'){
+                    await page.waitForFunction(()=>document.querySelectorAll('.boat-review-venue-card').length===14,null,{timeout:30000});
+                    ready={venueCards:await page.locator('.boat-review-venue-card').count()};
+                  }
+                  if(route==='mobile-page'){
+                    await page.waitForFunction(()=>document.querySelectorAll('#mobile-today-races button').length===14,null,{timeout:30000});
+                    ready={venueCards:await page.locator('#mobile-today-races button').count()};
+                  }
+                  await page.waitForLoadState('networkidle',{timeout:20000}).catch(()=>{});
+                  await page.waitForTimeout(500);
                   const view=await page.evaluate(()=>({title:document.title,images:[...document.images].filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.getAttribute('src')),bodyChars:document.body.innerText.length}));
-                  const record={viewport:viewport.width,route,documentStatus:response?.status()??null,view,events,feedRequests:requests.filter(x=>x.url.includes('/data/boatrace/')&&x.url.endsWith('.json'))};results.push(record);
+                  const record={viewport:viewport.width,route,documentStatus:response?.status()??null,ready,view,events,feedRequests:requests.filter(x=>x.url.includes('/data/boatrace/')&&x.url.endsWith('.json'))};results.push(record);
                   if(view.images.length||events.some(x=>['error','pageerror','http','requestfailed'].includes(x.kind)&&x.error!=='net::ERR_ABORTED'))failures.push({viewport:viewport.width,route,reason:'browser diagnostic',events,brokenImages:view.images});
                 }catch(e){failures.push({viewport:viewport.width,route,error:e.message,events});}
               }
