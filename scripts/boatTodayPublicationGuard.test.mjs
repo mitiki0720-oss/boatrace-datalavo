@@ -130,7 +130,7 @@ test("start rejects old dates before reading or writing any source", () => {
 test("normal workflow gates every downstream side effect and every retry", () => {
 	const text = fs.readFileSync(path.join(root, ".github/workflows/update-boat-data.yml"), "utf8");
 	for (const name of ["Notify boat results", "Check generated files", "Verify official result output", "Commit official generated data"]) assert.match(text, new RegExp("- name: " + name + "\\s+if:.*publication_verify.outputs.status"));
-	const commit = text.split("- name: Commit official generated data")[1].split("- name: Run BOATRACE EX prerequisites")[0];
+	const commit = text.split("- name: Commit official generated data")[1].split("- name: Report auxiliary update failures")[0];
 	assert.ok(commit.indexOf("--phase commit") < commit.indexOf("git add --")); assert.ok(commit.lastIndexOf("--phase commit") < commit.indexOf("git commit"));
 	assert.match(commit, /for i in 1 2 3; do\s+git fetch origin main\s+boat_publication_guard --phase push/);
 	assert.doesNotMatch(commit, /pull --rebase/);
@@ -148,26 +148,27 @@ test("midnight, event and Pages paths are protected without changing their gener
 	assert.match(pages, /- Update boat venue event status/);
 	assert.match(pages, /Deploy to GitHub Pages\s+if:.*publication.outputs.status/);
 });
-test("EX failure isolation stays after the accepted official publication", () => {
-	const text = fs.readFileSync(path.join(root, ".github/workflows/update-boat-data.yml"), "utf8");
-	assert.ok(text.indexOf("- name: Commit official generated data") < text.indexOf("- name: Run BOATRACE EX prerequisites"));
-	assert.match(text, /steps.ex_prepare.outcome == 'success'/);
-	assert.match(text, /steps.publish_official.outcome == 'success'/);
+test("official publication precedes auxiliary status reporting; retired analysis never executes", () => {
+  const text = fs.readFileSync(path.join(root, ".github/workflows/update-boat-data.yml"), "utf8");
+  assert.ok(text.indexOf("- name: Commit official generated data") < text.indexOf("- name: Report auxiliary update failures"));
+  assert.match(text, /steps\.publish_official\.outcome == 'success'/);
+  assert.match(text, /contains\(fromJSON\('\["PUBLISHED","UNCHANGED"\]'\), steps\.publish_official\.outputs\.status\)/);
+  assert.doesNotMatch(text, /Run BOATRACE EX|Commit verified BOATRACE EX|run_boatrace_ex:|steps\.ex_prepare|steps\.ex_daily/);
 });
-test("a held official publication cannot execute any EX generator", t => {
-	const text = fs.readFileSync(path.join(root, ".github/workflows/update-boat-data.yml"), "utf8");
-	const part = text.split("- name: Run BOATRACE EX prerequisites")[1].split("- name: Run BOATRACE EX daily pipeline")[0];
-	const body = part.split("        run: |\n").at(-1).replace(/\r/g, "");
-	const start = body.indexOf("          set -euo pipefail");
-	assert.ok(start >= 0);
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-ex-hold-")); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-	const script = 'node() { echo UNSAFE_EX; }\n' + body.slice(start).split("\n").map(x => x.replace(/^          /, "")).join("\n");
-	const bash = process.platform === "win32" ? "C:/Program Files/Git/bin/bash.exe" : "bash";
-	const output = path.join(dir, "outputs");
-	const out = spawnSync(bash, ["-c", script], { encoding: "utf8", env: { ...process.env, PUBLICATION_STATUS: "SKIPPED_DATE_CHANGED", GITHUB_OUTPUT: output } });
-	assert.equal(out.status, 0, out.stderr); assert.doesNotMatch(out.stdout, /UNSAFE_EX/);
-	assert.match(fs.readFileSync(output, "utf8"), /ready=false/);
-	assert.match(text, /steps.ex_prepare.outcome == 'success' && steps.ex_prepare.outputs.ready == 'true'/);
+test("no retired generator is reachable from the normal update runner, even on old CLI options", async () => {
+  const {main, parseUpdateBoatDataOptions} = await import("./updateBoatData.mjs");
+  for (const mode of ["initial","active","delta","results","final"]) {
+    for (const flags of [[],["--skip-boatrace-ex"]]) {
+      const calls=[];
+      const options=parseUpdateBoatDataOptions(["--mode",mode,"--target-date","2026-11-22",...flags],{});
+      await main(options,async args=>calls.push(args[0]));
+      assert.ok(calls.includes("scripts/updateBoatTodayRaceDetails.mjs"));
+      assert.ok(calls.every(p=>!/BoatEx(?!hibition)/.test(p)),calls.join(","));
+      const blocked=[];
+      await assert.rejects(()=>main(options,async args=>{blocked.push(args[0]);throw Error("official update blocked");}),/official update blocked/);
+      assert.deepEqual(blocked,["scripts/updateBoatTodayRaceDetails.mjs"]);
+    }
+  }
 });
 test("filesystem mock remote retains bytes on holds and advances only accepted files", t => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "boat-publication-"));
@@ -227,12 +228,12 @@ test("explicit fresh official invalidation remains possible; status alone is ins
 	assert.match(evaluatePublication(x).reason, /confirmed regression/);
 });
 
-test("manual EX never rebases stale derived data and Slack writes share the outer queue", () => {
+test("official updates never rebase stale data; Slack writes share the outer queue", () => {
 	const normal = fs.readFileSync(path.join(root, ".github/workflows/update-boat-data.yml"), "utf8");
-	const ex = normal.split("- name: Commit verified BOATRACE EX data")[1];
-	assert.match(ex, /EX_BASE_SHA="\$\(git rev-parse HEAD\)"/);
-	assert.match(ex, /git fetch origin main\s+if \[\[ "\$\(git rev-parse FETCH_HEAD\)" != "\$EX_BASE_SHA"/);
-	assert.doesNotMatch(ex, /pull --rebase/);
+	const commit = normal.split("- name: Commit official generated data")[1].split("- name: Report auxiliary update failures")[0];
+  assert.match(commit, /boat_publication_guard --phase push/);
+  assert.doesNotMatch(commit, /pull --rebase/);
+  assert.doesNotMatch(normal, /EX_BASE_SHA|Commit verified BOATRACE EX|generateBoatEx/);
 	const slack = fs.readFileSync(path.join(root, ".github/workflows/notify-boat-slack-hits.yml"), "utf8");
 	assert.match(slack, /concurrency:\s+group: boat-race-generated-data-main\s+cancel-in-progress: false\s+queue: max/);
 	assert.match(slack, /group: boatrace-slack-hit-state/);
