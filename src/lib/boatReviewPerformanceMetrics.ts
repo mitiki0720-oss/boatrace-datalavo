@@ -2,15 +2,17 @@ import { resolveBoatPredictionOutcome, type BoatPredictionOutcomeStatus } from "
 import { extractBoatPredictionArchiveSections, parseBoatBets, type ParsedBoatBet } from "./boatBetParser";
 import type { BoatReviewRaceEntry, BoatReviewVenueGroup } from "./boatReviewSummaryBuilder";
 
-export type BoatReviewRaceStatus = BoatPredictionOutcomeStatus | "unpredicted";
+export type BoatReviewRaceStatus = BoatPredictionOutcomeStatus | "unpredicted" | "reference";
 
 export type BoatReviewRacePerformance = {
 	raceNo: number;
 	status: BoatReviewRaceStatus;
 	hasPrediction: boolean;
+	hasReferencePrediction: boolean;
 	hasOfficialResult: boolean;
 	settledPrediction: boolean;
 	investment: number | null;
+	plannedInvestment: number | null;
 	payout: number | null;
 	profit: number | null;
 	finishOrder: string | null;
@@ -25,6 +27,9 @@ export type BoatReviewPerformance = {
 	missingResultRaceNos: number[];
 	targetRaceCount: number;
 	predictionRaceCount: number;
+	referenceRaceCount: number;
+	plannedRaceCount: number;
+	plannedInvestment: number;
 	officialResultCount: number;
 	settledPredictionRaceCount: number;
 	evaluatedRaceCount: number;
@@ -115,7 +120,11 @@ const getLiveFinishOrder = (entry: BoatReviewRaceEntry): string | null => {
 const getLiveRacePerformance = (entry: BoatReviewRaceEntry): BoatReviewRacePerformance => {
 	const prediction = entry.prediction;
 	const race = entry.race;
-	const hasPrediction = Boolean(prediction?.predictionText?.trim());
+	// 締切後参考（predictionScope: "reference"）は正式成績・予定投資に混ぜない。
+	// scope未記録の既存ローカル保存予想は従来どおり正式として扱う。
+	const isReference = prediction?.predictionScope === "reference";
+	const hasPrediction = Boolean(prediction?.predictionText?.trim()) && !isReference;
+	const hasReferencePrediction = Boolean(prediction?.predictionText?.trim()) && isReference;
 	const finishOrder = getLiveFinishOrder(entry);
 	const resultProbe = resolveBoatPredictionOutcome({
 		race,
@@ -134,11 +143,13 @@ const getLiveRacePerformance = (entry: BoatReviewRaceEntry): BoatReviewRacePerfo
 	if (!prediction || !hasPrediction) {
 		return {
 			raceNo: entry.raceNo,
-			status: hasOfficialResult ? "unpredicted" : "pending",
+			status: hasReferencePrediction ? "reference" : hasOfficialResult ? "unpredicted" : "pending",
 			hasPrediction: false,
+			hasReferencePrediction,
 			hasOfficialResult,
 			settledPrediction: false,
 			investment: null,
+			plannedInvestment: null,
 			payout: null,
 			profit: null,
 			finishOrder,
@@ -163,9 +174,12 @@ const getLiveRacePerformance = (entry: BoatReviewRaceEntry): BoatReviewRacePerfo
 		raceNo: entry.raceNo,
 		status: outcome.status,
 		hasPrediction,
+		hasReferencePrediction: false,
 		hasOfficialResult,
 		settledPrediction,
 		investment: financial ? investment : null,
+		// 結果確定前でも宣言済みの予定投資額は数字として出す（確定実績とは分離）。
+		plannedInvestment: investment,
 		payout: financial ? outcome.settlement.payoutYen : null,
 		profit: financial ? outcome.settlement.profitYen : null,
 		finishOrder: outcome.settlement.finishOrderText || finishOrder,
@@ -194,9 +208,11 @@ const getArchiveRacePerformance = (
 		raceNo,
 		status,
 		hasPrediction,
+		hasReferencePrediction: false,
 		hasOfficialResult,
 		settledPrediction: hasPrediction && ["hit", "miss", "refund", "cancelled"].includes(status),
 		investment,
+		plannedInvestment: investment,
 		payout,
 		profit,
 		finishOrder: readLine(resultSection ?? "", "着順"),
@@ -227,6 +243,9 @@ export function buildBoatReviewVenuePerformance(group: BoatReviewVenueGroup): Bo
 		return getArchiveRacePerformance(raceNo, predictionSectionMap.get(raceNo), resultSectionMap.get(raceNo));
 	});
 	const predictionRaceNos = races.filter((race) => race.hasPrediction).map((race) => race.raceNo);
+	const referenceRaceCount = races.filter((race) => race.hasReferencePrediction).length;
+	const plannedRaces = races.filter((race) => race.hasPrediction && race.plannedInvestment !== null);
+	const plannedInvestment = plannedRaces.reduce((sum, race) => sum + (race.plannedInvestment ?? 0), 0);
 	const resultRaceNos = races.filter((race) => race.hasOfficialResult).map((race) => race.raceNo);
 	const evaluated = races.filter((race) => race.hasPrediction && (race.status === "hit" || race.status === "miss"));
 	const financial = evaluated.filter((race) => race.investment !== null && race.payout !== null && race.profit !== null);
@@ -241,6 +260,9 @@ export function buildBoatReviewVenuePerformance(group: BoatReviewVenueGroup): Bo
 		missingResultRaceNos: targetRaceNos.filter((raceNo) => !resultRaceNos.includes(raceNo)),
 		targetRaceCount: targetRaceNos.length,
 		predictionRaceCount: predictionRaceNos.length,
+		referenceRaceCount,
+		plannedRaceCount: plannedRaces.length,
+		plannedInvestment,
 		officialResultCount: resultRaceNos.length,
 		settledPredictionRaceCount: races.filter((race) => race.settledPrediction).length,
 		evaluatedRaceCount: evaluated.length,
@@ -271,6 +293,9 @@ export function buildBoatReviewPagePerformance(groups: BoatReviewVenueGroup[]) {
 		venueCount: uniqueGroups.length,
 		targetRaceCount: venueMetrics.reduce((sum, metrics) => sum + metrics.targetRaceCount, 0),
 		predictionRaceCount: venueMetrics.reduce((sum, metrics) => sum + metrics.predictionRaceCount, 0),
+		referenceRaceCount: venueMetrics.reduce((sum, metrics) => sum + metrics.referenceRaceCount, 0),
+		plannedRaceCount: venueMetrics.reduce((sum, metrics) => sum + metrics.plannedRaceCount, 0),
+		plannedInvestment: venueMetrics.reduce((sum, metrics) => sum + metrics.plannedInvestment, 0),
 		officialResultCount: venueMetrics.reduce((sum, metrics) => sum + metrics.officialResultCount, 0),
 		settledPredictionRaceCount: venueMetrics.reduce((sum, metrics) => sum + metrics.settledPredictionRaceCount, 0),
 		evaluatedRaceCount,

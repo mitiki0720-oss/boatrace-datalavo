@@ -349,6 +349,7 @@ export type BoatPredictionRecord = {
 	invalidBetRows?: string[];
 	duplicateBetRows?: string[];
 	totalStakeYen?: number;
+	predictionScope?: "formal" | "reference";
 	monthlyReviewContext?: BoatPredictionMonthlyReviewSnapshot;
 	updatedAt?: string;
 	savedAt: string;
@@ -369,6 +370,7 @@ export type BoatJohnsonPredictionRecord = {
 	ticketsCount?: number;
 	parsedBetsCount?: number;
 	totalStakeYen?: number;
+	predictionScope?: "formal" | "reference";
 	resultStatus?: string;
 	hitBetType?: string;
 	hitBetNumbers?: string;

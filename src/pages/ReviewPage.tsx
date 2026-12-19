@@ -50,7 +50,7 @@ const PUBLIC_JOHNSON_PREDICTIONS_PATH = "data/boatrace/johnson-predictions.gener
 
 async function loadPublicJohnsonPredictionRecords(): Promise<BoatJohnsonPredictionRecord[]> {
 	try {
-		const response = await fetch(withBasePath(PUBLIC_JOHNSON_PREDICTIONS_PATH), { cache: "no-store" });
+		const response = await fetch(`${withBasePath(PUBLIC_JOHNSON_PREDICTIONS_PATH)}?ts=${Date.now()}`, { cache: "no-store" });
 		if (!response.ok) return [];
 		const payload = await response.json() as Partial<BoatJohnsonPredictionPayload>;
 		return Array.isArray(payload.records) ? payload.records : [];
@@ -251,6 +251,7 @@ function getRaceStatusPresentation(race: BoatReviewRacePerformance) {
 		cancelled: { label: "⛔ 中止", color: "#6b7280", background: "#f1f3f6" },
 		"parse-warning": { label: "⚠ 予想解析注意", color: "#a45b16", background: "#fff3e6" },
 		unpredicted: { label: "予想なし", color: "#6b7280", background: "#f3f4f6" },
+		reference: { label: "📝 参考", color: "#7c5cbf", background: "#f1eafd" },
 	} as const;
 	return presentations[race.status];
 }
@@ -825,10 +826,10 @@ export function ReviewPage() {
 							<p className="boat-review-eyebrow">PERFORMANCE</p>
 							<div className="boat-review-section-heading"><h2>実予想成績</h2><span>pendingは実績に含めません</span></div>
 							<div className="boat-review-performance-grid">
-								<ReviewMetric label="予想R" value={`${metrics.predictionRaceCount}R`} sub={`対象 ${metrics.targetRaceCount}R`} />
+								<ReviewMetric label="予想R" value={`${metrics.predictionRaceCount}R`} sub={metrics.referenceRaceCount > 0 ? `対象 ${metrics.targetRaceCount}R / 参考 ${metrics.referenceRaceCount}R（正式外）` : `対象 ${metrics.targetRaceCount}R`} />
 								<ReviewMetric label="結果確定R" value={`${metrics.officialResultCount}R`} sub={`予想照合 ${metrics.settledPredictionRaceCount}R`} />
 								<ReviewMetric label="的中R" value={`${metrics.hitCount}R`} sub={`評価対象 ${metrics.evaluatedRaceCount}R`} />
-								<ReviewMetric label="投資" value={formatOptionalYen(metrics.investment, metrics.financialRaceCount > 0)} sub="確定した購入実績のみ" />
+								<ReviewMetric label="投資" value={metrics.financialRaceCount > 0 ? formatYen(metrics.investment) : formatOptionalYen(metrics.plannedInvestment, metrics.plannedRaceCount > 0)} sub={metrics.financialRaceCount > 0 ? `確定実績 / 予定総額 ${formatYen(metrics.plannedInvestment)}` : `予定総額（結果待ち ${metrics.pendingRaceCount}R）`} />
 								<ReviewMetric label="払戻" value={formatOptionalYen(metrics.payout, metrics.financialRaceCount > 0)} sub="確定払戻のみ" />
 								<ReviewMetric label="収支" value={formatOptionalSignedYen(metrics.profit, metrics.financialRaceCount > 0)} sub="払戻 - 投資" />
 								<ReviewMetric label="的中率" value={formatOptionalPercent(metrics.hitRate)} sub="返還・中止を除外" />
@@ -848,11 +849,11 @@ export function ReviewPage() {
 								const sessionLabel = getVenueSessionLabel(group);
 								return <button key={group.key} ref={isSelected ? selectedVenueCardRef : undefined} type="button" className="boat-review-venue-card" data-selected={isSelected} aria-pressed={isSelected} onClick={() => handleVenueSelect(group.key)}>
 									<div className="boat-review-venue-head"><div><span>{formatVenueCardDate(group.date)}</span><strong>{group.venueName}</strong><small>{group.title || `${group.venueName} 出走表一覧`}</small></div><div>{isSelected ? <span className="boat-review-selected-badge">選択中</span> : null}<span>{getVenueStageLabel(group)}</span>{sessionLabel ? <small>{sessionLabel}</small> : null}</div></div>
-									<div className="boat-review-venue-statuses"><span>{itemMetrics.predictionRaceCount > 0 ? "予想あり" : "予想未登録"}</span><span>{itemMetrics.officialResultCount > 0 ? "結果あり" : "結果待ち"}</span>{itemMetrics.missingPredictionRaceNos.length || itemMetrics.missingResultRaceNos.length ? <span data-warning="true">R不一致</span> : <span data-ready="true">R一致</span>}{itemMetrics.parseWarningCount > 0 ? <span data-warning="true">解析注意 {itemMetrics.parseWarningCount}R</span> : null}</div>
+									<div className="boat-review-venue-statuses"><span>{itemMetrics.predictionRaceCount > 0 ? `予想 ${itemMetrics.predictionRaceCount}R` : "予想未登録"}</span>{itemMetrics.referenceRaceCount > 0 ? <span>参考 {itemMetrics.referenceRaceCount}R</span> : null}<span>{itemMetrics.officialResultCount > 0 ? "結果あり" : "結果待ち"}</span>{itemMetrics.missingPredictionRaceNos.length || itemMetrics.missingResultRaceNos.length ? <span data-warning="true">R不一致</span> : <span data-ready="true">R一致</span>}{itemMetrics.parseWarningCount > 0 ? <span data-warning="true">解析注意 {itemMetrics.parseWarningCount}R</span> : null}</div>
 									<div className="boat-review-venue-metrics">
 										<ReviewMetric label="的中" value={`${itemMetrics.hitCount}/${itemMetrics.evaluatedRaceCount}R`} sub="評価対象" />
 										<ReviewMetric label="実収支" value={formatOptionalSignedYen(itemMetrics.profit, itemMetrics.financialRaceCount > 0)} sub="確定実績" />
-										<ReviewMetric label="実回収率" value={formatOptionalPercent(itemMetrics.roi)} sub="確定実績" />
+										<ReviewMetric label="予定投資" value={formatOptionalYen(itemMetrics.plannedInvestment, itemMetrics.plannedRaceCount > 0)} sub={itemMetrics.financialRaceCount > 0 ? `確定投資 ${formatYen(itemMetrics.investment)}` : "結果待ち含む"} />
 										<ReviewMetric label="結果確定" value={`${itemMetrics.officialResultCount}/${itemMetrics.targetRaceCount}R`} sub={`${itemMetrics.pendingRaceCount}R待ち`} />
 									</div>
 								</button>;
@@ -864,7 +865,7 @@ export function ReviewPage() {
 						<section ref={selectedVenueDetailRef} className="boat-review-panel boat-review-detail">
 							<div className="boat-review-section-heading">
 								<div><p className="boat-review-eyebrow">SELECTED VENUE</p><h2>{selectedGroup.venueName} / {formatVenueCardDate(selectedGroup.date)}</h2></div>
-								<div className="boat-review-chip-row"><span>対象 {selectedMetrics.targetRaceCount}R</span><span>予想 {selectedMetrics.predictionRaceCount}R</span><span>結果 {selectedMetrics.officialResultCount}R</span></div>
+								<div className="boat-review-chip-row"><span>対象 {selectedMetrics.targetRaceCount}R</span><span>予想 {selectedMetrics.predictionRaceCount}R</span>{selectedMetrics.referenceRaceCount > 0 ? <span>参考 {selectedMetrics.referenceRaceCount}R</span> : null}<span>予定投資 {formatOptionalYen(selectedMetrics.plannedInvestment, selectedMetrics.plannedRaceCount > 0)}</span><span>結果 {selectedMetrics.officialResultCount}R</span></div>
 							</div>
 							<div className="boat-review-readiness">
 								<span>予想不足: {selectedMetrics.missingPredictionRaceNos.length ? formatMissingRaceNos(selectedMetrics.missingPredictionRaceNos) : "なし"}</span>
@@ -877,7 +878,7 @@ export function ReviewPage() {
 									const hasFinancial = race.investment !== null;
 									return <article key={race.raceNo} className="boat-review-race-card">
 										<div><strong>{race.raceNo}R</strong><span style={{ color: status.color, background: status.background }}>{status.label}</span></div>
-										<dl><div><dt>着順</dt><dd>{race.finishOrder ?? "--"}</dd></div><div><dt>決まり手</dt><dd>{race.kimarite ?? "--"}</dd></div><div><dt>投資</dt><dd>{hasFinancial ? formatYen(race.investment ?? 0) : "--"}</dd></div><div><dt>払戻</dt><dd>{hasFinancial ? formatYen(race.payout ?? 0) : "--"}</dd></div><div><dt>収支</dt><dd>{hasFinancial ? formatSignedYen(race.profit ?? 0) : "--"}</dd></div></dl>
+										<dl><div><dt>着順</dt><dd>{race.finishOrder ?? "--"}</dd></div><div><dt>決まり手</dt><dd>{race.kimarite ?? "--"}</dd></div><div><dt>投資</dt><dd>{race.plannedInvestment !== null ? formatYen(race.plannedInvestment) : "--"}</dd></div><div><dt>払戻</dt><dd>{hasFinancial ? formatYen(race.payout ?? 0) : "--"}</dd></div><div><dt>収支</dt><dd>{hasFinancial ? formatSignedYen(race.profit ?? 0) : "--"}</dd></div></dl>
 									</article>;
 								})}
 							</div>
@@ -894,7 +895,7 @@ export function ReviewPage() {
 							<div className="boat-review-copy-summary-grid">
 								<ReviewMetric label="対象会場" value={`${selectedGroup.venueName} / ${formatVenueCardDate(selectedGroup.date)}`} sub="選択中" />
 								<ReviewMetric label="対象R数" value={`${selectedMetrics.targetRaceCount}R`} sub="actual race set" />
-								<ReviewMetric label="R対応" value={selectedMetrics.missingPredictionRaceNos.length === 0 && selectedMetrics.missingResultRaceNos.length === 0 ? "予想・結果一致" : "要確認"} sub="R番号で照合" />
+								<ReviewMetric label="R対応" value={selectedMetrics.missingPredictionRaceNos.length === 0 && selectedMetrics.missingResultRaceNos.length === 0 ? "予想・結果一致" : selectedMetrics.missingPredictionRaceNos.length === 0 ? "予想一致・結果待ち" : "要確認"} sub="R番号で照合" />
 							</div>
 							<div className="boat-review-copy-statuses">{selectedMetrics.races.map((race) => { const status = getRaceStatusPresentation(race); return <span key={race.raceNo} style={{ color: status.color, background: status.background }}>{race.raceNo}R・{status.label}</span>; })}</div>
 							<div className="boat-review-copy-list">

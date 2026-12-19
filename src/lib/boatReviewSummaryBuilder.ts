@@ -329,6 +329,10 @@ export function findBoatReviewPrediction(params: {
 		const leftHasText = Boolean(left.predictionText?.trim());
 		const rightHasText = Boolean(right.predictionText?.trim());
 		if (leftHasText !== rightHasText) return rightHasText ? 1 : -1;
+		// 同一レースに正式と締切後参考が並ぶ場合は正式を優先し、参考で上書きしない。
+		const leftReference = left.predictionScope === "reference";
+		const rightReference = right.predictionScope === "reference";
+		if (leftReference !== rightReference) return leftReference ? 1 : -1;
 		const leftExactCode = Boolean(params.venueCode && left.venueCode === params.venueCode);
 		const rightExactCode = Boolean(params.venueCode && right.venueCode === params.venueCode);
 		if (leftExactCode !== rightExactCode) return rightExactCode ? 1 : -1;
