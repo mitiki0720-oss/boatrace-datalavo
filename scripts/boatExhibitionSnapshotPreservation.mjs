@@ -236,6 +236,93 @@ function preserveOfficialResult(race, previousRace, date, venueCode, generatedAt
 	return `${venueCode}#${race.raceNo}: ${reason} (${preservedFields.join(", ")})`;
 }
 
+// Exhibition facts the publication guard protects, per boat: time / ST / course.
+// A fetch can return some rows yet drop individual facts (e.g. the venue-site
+// start exhibition carrying the entry course fails while official rows with
+// time/ST succeed). Preservation therefore merges fact by fact: a valid new
+// value always wins, only missing/invalid facts are carried over.
+const EXHIBITION_FACT_FIELDS = [
+	{
+		name: "time",
+		fields: ["exhibitionTime", "displayTime", "tenjiTime", "展示タイム"],
+		valid: (value) => {
+			const text = readText(value).normalize("NFKC").replace(/\s*秒$/u, "").trim();
+			return /^\d+(?:\.\d+)?$/.test(text) && Number(text) > 0;
+		},
+	},
+	{
+		name: "ST",
+		fields: ["startTiming", "stDisplay", "st"],
+		valid: (value) => /^[FL]?(?:0)?\.\d{2}$/.test(readText(value).normalize("NFKC").trim().toUpperCase()),
+	},
+	{
+		name: "course",
+		fields: ["course", "entryCourse", "approachCourse"],
+		valid: (value) => /^[1-6]$/.test(readText(value).normalize("NFKC").trim()),
+	},
+];
+
+function exhibitionBoatNo(row) {
+	const number = Number(row?.frameNo ?? row?.frame ?? row?.lane ?? row?.boatNumber ?? row?.boatNo ?? row?.teiban ?? row?.waku);
+	return Number.isInteger(number) && number >= 1 && number <= 6 ? number : null;
+}
+
+function rowHasExhibitionFact(row) {
+	return EXHIBITION_FACT_FIELDS.some(({ fields, valid }) => fields.some((field) => valid(row?.[field])));
+}
+
+// Same source arrays the publication guard reads exhibition facts from.
+const EXHIBITION_SOURCES = [
+	{ label: "exhibitions", get: (race) => race?.exhibitions, set: (race, rows) => { race.exhibitions = rows; } },
+	{ label: "startExhibition", get: (race) => race?.startExhibition, set: (race, rows) => { race.startExhibition = rows; } },
+	{
+		label: "officialBeforeInfo.exhibitionRows",
+		get: (race) => race?.officialBeforeInfo?.exhibitionRows,
+		set: (race, rows) => { race.officialBeforeInfo = { ...(race.officialBeforeInfo ?? {}), exhibitionRows: rows }; },
+	},
+	{
+		label: "officialBeforeInfo.beforeInfo",
+		get: (race) => race?.officialBeforeInfo?.beforeInfo,
+		set: (race, rows) => { race.officialBeforeInfo = { ...(race.officialBeforeInfo ?? {}), beforeInfo: rows }; },
+	},
+	{
+		label: "officialBeforeInfo.startExhibition",
+		get: (race) => race?.officialBeforeInfo?.startExhibition,
+		set: (race, rows) => { race.officialBeforeInfo = { ...(race.officialBeforeInfo ?? {}), startExhibition: rows }; },
+	},
+	{ label: "beforeInfo", get: (race) => race?.beforeInfo, set: (race, rows) => { race.beforeInfo = rows; } },
+	{ label: "originalExhibition", get: (race) => race?.originalExhibition, set: (race, rows) => { race.originalExhibition = rows; } },
+];
+
+function preserveMissingExhibitionFacts(race, previousRace, preservedFields) {
+	for (const source of EXHIBITION_SOURCES) {
+		const previousRows = toArray(source.get(previousRace)).filter((row) => exhibitionBoatNo(row) !== null && rowHasExhibitionFact(row));
+		if (!previousRows.length) continue;
+		const currentRows = source.get(race);
+		if (!Array.isArray(currentRows) || currentRows.length === 0) {
+			source.set(race, previousRows);
+			preservedFields.push(source.label);
+			continue;
+		}
+		for (const previousRow of previousRows) {
+			const boatNo = exhibitionBoatNo(previousRow);
+			const currentRow = currentRows.find((row) => exhibitionBoatNo(row) === boatNo);
+			if (!currentRow) {
+				currentRows.push(previousRow);
+				preservedFields.push(`${source.label}[${boatNo}]`);
+				continue;
+			}
+			for (const { name, fields, valid } of EXHIBITION_FACT_FIELDS) {
+				if (fields.some((field) => valid(currentRow[field]))) continue;
+				const field = fields.find((candidate) => valid(previousRow[candidate]));
+				if (!field) continue;
+				currentRow[field] = previousRow[field];
+				preservedFields.push(`${source.label}[${boatNo}].${name}`);
+			}
+		}
+	}
+}
+
 export function preserveTodayRaceDetailsFeed(feed, previousFeed, { generatedAt = feed?.generatedAt } = {}) {
 	if (!feed || !previousFeed || feed.date !== previousFeed.date) {
 		return { feed, preservedCount: 0, preservedResultCount: 0, resultReasons: [] };
@@ -260,20 +347,23 @@ export function preserveTodayRaceDetailsFeed(feed, previousFeed, { generatedAt =
 			if (hasExplicitExhibitionNoPreserveState(race)) {
 				continue;
 			}
-			if (countDetailsExhibitionRows(race) > 0 || countDetailsExhibitionRows(previousRace) === 0) {
+			const preservedFields = [];
+			const hadNoExhibitionRows = countDetailsExhibitionRows(race) === 0 && countDetailsExhibitionRows(previousRace) > 0;
+			preserveMissingExhibitionFacts(race, previousRace, preservedFields);
+			if (hadNoExhibitionRows) {
+				copyIfMissing(race, previousRace, ["weatherActual", "deadlineTime", "startTime", "updatedAt"], preservedFields);
+			}
+			if (!preservedFields.length) {
 				continue;
 			}
-
-			const preservedFields = [];
-			race.exhibitions = previousRace.exhibitions;
-			preservedFields.push("exhibitions");
-			copyIfMissing(race, previousRace, ["weatherActual", "deadlineTime", "startTime", "updatedAt"], preservedFields);
 			race.exhibitionSnapshotPreservation = createPreservationMetadata({
 				generatedAt,
 				previousFeed,
 				previousRace,
 				preservedFields,
-				reason: "current beforeinfo fetch returned no exhibition rows after a prior snapshot had them",
+				reason: hadNoExhibitionRows
+					? "current beforeinfo fetch returned no exhibition rows after a prior snapshot had them"
+					: "current beforeinfo fetch missed previously published exhibition facts; preserved missing facts only",
 			});
 			preservedCount += 1;
 		}
@@ -299,33 +389,32 @@ export function preserveVenueExtrasFeed(feed, previousFeed, { generatedAt = feed
 			if (!previousRace || hasExplicitExhibitionNoPreserveState(race)) {
 				continue;
 			}
-			if (countVenueExtraExhibitionRows(race) > 0 || countVenueExtraExhibitionRows(previousRace) === 0) {
-				continue;
-			}
-
 			const preservedFields = [];
-			const previousOfficialBeforeInfo = previousRace.officialBeforeInfo ?? {};
-			const officialBeforeInfo = {
-				...(race.officialBeforeInfo ?? {}),
-			};
-			copyIfMissing(
-				officialBeforeInfo,
-				previousOfficialBeforeInfo,
-				["exhibitionRows", "startExhibition", "weatherCondition", "weatherActual", "deadline", "updatedAt"],
-				preservedFields,
-				"officialBeforeInfo.",
-			);
-			if (preservedFields.length > 0) {
-				officialBeforeInfo.status = officialBeforeInfo.status === "waiting" || !officialBeforeInfo.status ? "available" : officialBeforeInfo.status;
+			const hadNoExhibitionRows = countVenueExtraExhibitionRows(race) === 0 && countVenueExtraExhibitionRows(previousRace) > 0;
+			preserveMissingExhibitionFacts(race, previousRace, preservedFields);
+			if (hadNoExhibitionRows) {
+				const previousOfficialBeforeInfo = previousRace.officialBeforeInfo ?? {};
+				const officialBeforeInfo = {
+					...(race.officialBeforeInfo ?? {}),
+				};
+				copyIfMissing(
+					officialBeforeInfo,
+					previousOfficialBeforeInfo,
+					["weatherCondition", "weatherActual", "deadline", "updatedAt"],
+					preservedFields,
+					"officialBeforeInfo.",
+				);
+				if (officialBeforeInfo.status === "waiting" || !officialBeforeInfo.status) {
+					officialBeforeInfo.status = "available";
+				}
 				race.officialBeforeInfo = officialBeforeInfo;
+				copyIfMissing(
+					race,
+					previousRace,
+					["weatherCondition", "waterSurface", "waterSurfaceInfo", "deadline", "deadlineTime", "updatedAt"],
+					preservedFields,
+				);
 			}
-
-			copyIfMissing(
-				race,
-				previousRace,
-				["beforeInfo", "startExhibition", "originalExhibition", "weatherCondition", "waterSurface", "waterSurfaceInfo", "deadline", "deadlineTime", "updatedAt"],
-				preservedFields,
-			);
 
 			if (!preservedFields.length) {
 				continue;
@@ -337,7 +426,9 @@ export function preserveVenueExtrasFeed(feed, previousFeed, { generatedAt = feed
 				previousFeed,
 				previousRace,
 				preservedFields,
-				reason: "current venue extras fetch returned no exhibition rows after a prior snapshot had them",
+				reason: hadNoExhibitionRows
+					? "current venue extras fetch returned no exhibition rows after a prior snapshot had them"
+					: "current venue extras fetch missed previously published exhibition facts; preserved missing facts only",
 			});
 			preservedCount += 1;
 		}

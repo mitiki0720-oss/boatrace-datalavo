@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { PUBLIC_FEEDS, checkTargetDate, evaluatePublication, jstToday, runGuard } from "./boatTodayPublicationGuard.mjs";
 import { parseUpdateOptionsFromArgv } from "./updateBoatTodayRaceDetails.mjs";
+import { preserveTodayRaceDetailsFeed, preserveVenueExtrasFeed } from "./boatExhibitionSnapshotPreservation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const clock = new Date("2026-12-01T12:00:00Z"), date = "2026-12-01", SHA = "a".repeat(40), newer = "b".repeat(40);
@@ -247,4 +248,57 @@ test("02:00 JST operational cutover blocks premature next-day publication and la
  assert.equal(checkTargetDate("2026-12-02",before).status,"SKIPPED_BEFORE_CUTOVER");
  assert.equal(checkTargetDate("2026-12-01",after).status,"SKIPPED_OLD_DATE");
  assert.equal(checkTargetDate("2026-12-02",after).allowed,true);
+});
+
+// Regression: 2026-12-21 venue-extras 16:9 lost only the entry course when the
+// venue-site start exhibition fetch dropped out, while official rows kept
+// time/ST. Preservation used to trigger only when every exhibition row was
+// gone, so the guard blocked the whole update. Missing facts must be carried
+// over individually; valid new values must win; a new date must not inherit.
+test("venue extras partial exhibition loss preserves missing facts and passes the guard", () => {
+	const x = fixture(), n = PUBLIC_FEEDS[2];
+	const previousRace = x.baseline[n].venues[0].races[0];
+	previousRace.officialBeforeInfo = { exhibitionRows: [
+		{ frameNo: 1, exhibitionTime: "6.73", startTiming: ".05", course: "" },
+		{ frameNo: 2, exhibitionTime: "6.69", startTiming: ".12", course: "" },
+	] };
+	previousRace.startExhibition = [
+		{ frameNo: 1, course: "1", exhibitionStartTiming: ".05" },
+		{ frameNo: 2, course: "2", exhibitionStartTiming: ".12" },
+	];
+	const candidate = copy(x.baseline[n]);
+	candidate.generatedAt = "2026-12-01T11:30:00Z";
+	const candidateRace = candidate.venues[0].races[0];
+	// Venue-site fetch dropped: start exhibition gone, official rows refreshed.
+	delete candidateRace.startExhibition;
+	candidateRace.officialBeforeInfo.exhibitionRows[0].exhibitionTime = "6.70";
+	x.feeds[n] = candidate;
+	assert.match(evaluatePublication(x).reason, /exhibition regression boat 1\/course/);
+	const outcome = preserveVenueExtrasFeed(candidate, x.baseline[n], { generatedAt: candidate.generatedAt });
+	assert.equal(outcome.preservedCount, 1);
+	assert.deepEqual(candidateRace.startExhibition.map((row) => row.course), ["1", "2"]);
+	assert.equal(candidateRace.officialBeforeInfo.exhibitionRows[0].exhibitionTime, "6.70");
+	assert.equal(evaluatePublication(x).status, "READY");
+});
+test("exhibition preservation fills only missing facts, new values win, new date inherits nothing", () => {
+	const previous = { date, generatedAt: "2026-12-01T11:00:00Z", venues: [{ venueCode: "16", races: [{ raceNo: 9,
+		exhibitions: [{ frameNo: 1, exhibitionTime: "6.73", startTiming: ".05", course: "1" }],
+		startExhibition: [{ frameNo: 1, course: "1" }, { frameNo: 2, course: "2" }],
+	}] }] };
+	const candidate = copy(previous);
+	candidate.generatedAt = "2026-12-01T11:30:00Z";
+	candidate.venues[0].races[0].exhibitions = [{ frameNo: 1, exhibitionTime: "6.70", startTiming: "", course: "3" }];
+	candidate.venues[0].races[0].startExhibition = [{ frameNo: 1, course: "3" }];
+	preserveTodayRaceDetailsFeed(candidate, previous, { generatedAt: candidate.generatedAt });
+	const race = candidate.venues[0].races[0];
+	assert.equal(race.exhibitions[0].exhibitionTime, "6.70");
+	assert.equal(race.exhibitions[0].startTiming, ".05");
+	assert.equal(race.exhibitions[0].course, "3");
+	assert.deepEqual(race.startExhibition.map((row) => [row.frameNo, row.course]), [[1, "3"], [2, "2"]]);
+	const nextDay = copy(candidate);
+	nextDay.date = "2026-12-02";
+	nextDay.venues[0].races[0].startExhibition = [];
+	const outcome = preserveVenueExtrasFeed(nextDay, previous, { generatedAt: "2026-12-02T08:00:00+09:00" });
+	assert.equal(outcome.preservedCount, 0);
+	assert.deepEqual(nextDay.venues[0].races[0].startExhibition, []);
 });
