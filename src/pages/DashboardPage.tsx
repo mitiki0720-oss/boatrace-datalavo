@@ -99,18 +99,6 @@ const sectionVisualStyle: CSSProperties = {
 	textAlign: "center",
 };
 
-const mobileLinkCardStyle: CSSProperties = {
-	...panelStyle,
-	padding: "24px",
-	display: "grid",
-	gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-	gap: "18px",
-	alignItems: "center",
-	textDecoration: "none",
-	color: "inherit",
-	background: "linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(232, 247, 251, 0.94))",
-};
-
 const heroCtaRowStyle: CSSProperties = {
 	display: "flex",
 	gap: "12px",
@@ -1229,56 +1217,6 @@ export function DashboardPage() {
 					</div>
 				</article>
 
-				<a href="#mobile-page" style={mobileLinkCardStyle}>
-					<div style={{ display: "grid", gap: "12px" }}>
-						<span style={{ ...sectionEyebrowStyle, width: "fit-content" }}>Mobile View</span>
-						<h3 style={sectionTitleStyle}>スマホ向け画面へ移動</h3>
-						<p style={{ margin: 0, color: boatTheme.colors.muted, lineHeight: 1.8 }}>
-							スマホで今日のレースを確認。
-						</p>
-						<div style={{ marginTop: "4px", display: "grid", gap: "10px" }}>
-							{boatTheme.tokens.slice(0, 3).map((token) => (
-								<div
-									key={token}
-									style={{
-										display: "flex",
-										alignItems: "center",
-										gap: "12px",
-										padding: "12px 14px",
-										borderRadius: "16px",
-										background: "rgba(255, 255, 255, 0.86)",
-										border: `1px solid ${boatTheme.colors.line}`,
-										color: boatTheme.colors.navy,
-										fontWeight: 600,
-									}}
-								>
-									<span
-										aria-hidden="true"
-										style={{
-											width: "10px",
-											height: "10px",
-											borderRadius: "999px",
-											background: boatTheme.colors.aqua,
-											boxShadow: `0 0 0 6px ${boatTheme.colors.glow}`,
-										}}
-									/>
-									{token}
-								</div>
-							))}
-						</div>
-					</div>
-
-					<div style={{ ...sectionVisualStyle, minHeight: "220px", padding: "18px" }}>
-						<img
-							src={withBasePath("dashboard/dashboard-mobile-view-funako.png")}
-							alt="Mobile View ページへの導線を示す funako のモバイルビジュアル"
-							style={{ ...dashboardImageStyle, maxWidth: "min(100%, 280px)", maxHeight: "240px" }}
-							onError={(event) => {
-								event.currentTarget.style.display = "none";
-							}}
-						/>
-					</div>
-				</a>
 			</section>
 		</div>
 	);

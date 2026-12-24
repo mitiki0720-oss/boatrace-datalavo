@@ -4,7 +4,6 @@ import { useBoatOperationalStorageRollover } from "./hooks/useBoatOperationalSto
 import { boatTheme } from "./lib/theme";
 import { getBoatOperationDate, getNextBoatOperationCutover } from "./lib/boatOperationDate";
 import { DashboardPage } from "./pages/DashboardPage";
-const MobilePage = lazy(() => import("./pages/MobilePage").then(module => ({ default: module.MobilePage })));
 const PredictionPage = lazy(() => import("./pages/PredictionPage").then(module => ({ default: module.PredictionPage })));
 const RacesPage = lazy(() => import("./pages/RacesPage").then(module => ({ default: module.RacesPage })));
 const ReviewPage = lazy(() => import("./pages/ReviewPage").then(module => ({ default: module.ReviewPage })));
@@ -16,7 +15,6 @@ const pageMap = {
   "#races-page": RacesPage,
   "#prediction-page": PredictionPage,
   "#review-page": ReviewPage,
-  "#mobile-page": MobilePage,
 } as const;
 
 type PageHash = keyof typeof pageMap;
@@ -40,14 +38,6 @@ const bodyStyle = {
   width: "min(1180px, calc(100% - 32px))",
   margin: "0 auto",
   padding: "24px 0 56px",
-};
-
-const mobileBodyStyle = {
-  width: "100%",
-  maxWidth: "100%",
-  margin: "0",
-  padding: "0",
-  overflowX: "hidden" as const,
 };
 
 export default function App() {
@@ -96,12 +86,11 @@ export default function App() {
   }, []);
 
   const CurrentPage = pageMap[currentHash];
-  const isMobilePage = currentHash === "#mobile-page";
 
   return (
     <div style={appStyle}>
-      {!isMobilePage && <SiteHeader currentHash={currentHash} />}
-      <main style={isMobilePage ? mobileBodyStyle : bodyStyle}>
+      <SiteHeader currentHash={currentHash} />
+      <main style={bodyStyle}>
         <Suspense fallback={<div role="status" style={{ padding: 24, color: boatTheme.colors.muted }}>ページを読み込み中です…</div>}>
           <CurrentPage key={operationDate} />
         </Suspense>

@@ -63,7 +63,6 @@ const navItems = [
 	{ label: "Today", hash: "#races-page" },
 	{ label: "Prediction", hash: "#prediction-page" },
 	{ label: "Review", hash: "#review-page" },
-	{ label: "Mobile", hash: "#mobile-page" },
 ];
 
 export function SiteHeader({ currentHash }: SiteHeaderProps) {

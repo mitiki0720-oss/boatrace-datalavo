@@ -25,7 +25,6 @@ STATIC=[
  "races-page/races-page-bg-water-sky-sparkle.png",
  "review-page/backgrounds/review-page-bg-water-archive.png",
  "review-page/hero/review-hero-boat-summary-kurari-funako.png",
- "mobile-page/backgrounds/mobile-page-bg-water-sky.png",
 ]
 def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -34,7 +33,7 @@ def sources():
     if len(spots)!=24:
         raise RuntimeError("expected 24 original venue spotlights")
     names=spots+STATIC
-    if len(set(names))!=37 or not all((SOURCE/n).is_file() for n in names):
+    if len(set(names))!=36 or not all((SOURCE/n).is_file() for n in names):
         raise RuntimeError("missing/duplicate static image")
     return names
 

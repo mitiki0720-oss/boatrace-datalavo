@@ -62,7 +62,6 @@ function browserDriver(){
    const card=await wait(()=>Array.from(doc().querySelectorAll(".boat-review-copy-card")).find(x=>x.textContent.includes("RESULT COPY")&&button(x,"コピー")),"Review result export");
    win().__s3copy="";button(card,"コピー").click();const summary=await wait(()=>win().__s3copy,"Review result copy");yes(summary.includes("【全着順】"),"result rank section");
    button(card,"TXT").click();await wait(()=>win().__s3downloads.some(x=>x===summary||x==="\uFEFF"+summary),"Review TXT bytes");results.push("Review result clipboard/TXT parity");
-   await route("#mobile-page","h1","Mobile Race Deck");
    await route("#dashboard-page","h2","Fresh water insights");
    for(const [k,v] of Object.entries(original))yes(localStorage.getItem(k)===v,"legacy source changed "+k);
    yes(localStorage.getItem("unrelated-s3-sentinel")==="untouched","unrelated storage changed");results.push("legacy and unrelated storage unchanged");
@@ -144,7 +143,7 @@ function browserL3Driver(){
   await wait(()=>doc().querySelector("h2")?.textContent.includes("Fresh water insights"),"dashboard");
   await sleep(500);
   const initial=resources();
-  yes(!initial.some(r=>/\/(?:RacesPage|PredictionPage|ReviewPage|MobilePage)-[^/]+\.js$/.test(r.name)),"unvisited page loaded at dashboard");
+  yes(!initial.some(r=>/\/(?:RacesPage|PredictionPage|ReviewPage)-[^/]+\.js$/.test(r.name)),"unvisited page loaded at dashboard");
   results.push({page:"dashboard",resources:initial.length,encodedBodyBytes:initial.reduce((n,x)=>n+x.bytes,0),unvisitedChunks:0});
   await route("#races-page","main","今日のレース");
   const image=await wait(()=>doc().querySelector('img[src*="/venue-spotlights/"]'),"venue spotlight");
@@ -165,13 +164,6 @@ function browserL3Driver(){
   results.push({page:"prediction",copyRange:true,frontChars:copied.length,backChars:copiedBack.length});
   await route("#review-page","main","今日の結果整理");
   frame.style.width="390px";
-  const priorDoc=doc();
-  frame.src="/boatrace-datalavo/?l3-mobile-direct=1#mobile-page";
-  await wait(()=>doc()!==priorDoc&&doc().querySelector("h1")?.textContent.includes("Mobile Race Deck"),"direct mobile");
-  await sleep(1000);
-  const mobileResources=resources();
-  yes(!mobileResources.some(r=>/\/(?:RacesPage|PredictionPage|ReviewPage)-[^/]+\.js$/.test(r.name)),"unvisited PC page loaded on mobile");
-  results.push({page:"mobile",width:390,loaded:true,resources:mobileResources.length,encodedBodyBytes:mobileResources.reduce((n,x)=>n+x.bytes,0),scope:"direct navigation; browser cache may be warm"});
   frame.style.width="1280px";
   await route("#dashboard-page","h2","Fresh water insights");
   await wait(()=>doc().body.innerText.includes("Data updated:"),"previous fixture loaded");
@@ -310,8 +302,7 @@ function browserL4CDriver(){
    if(mode==="legacy")baseline={front,back};
    else yes(front===baseline.front&&back===baseline.back,"legacy/compact Copy Range text mismatch");
    await route("#review-page","main","今日の結果整理");
-   frame.style.width="390px";await route("#mobile-page","h1","Mobile Race Deck");
-   results.push({mode,frontChars:front.length,backChars:back.length,pages:["Dashboard","Races","Prediction","Review","Mobile"],copyParity:mode==="compact"});
+   results.push({mode,frontChars:front.length,backChars:back.length,pages:["Dashboard","Races","Prediction","Review"],copyParity:mode==="compact"});
   }
   await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:true,results})});
  }catch(error){await fetch("/s3-result",{method:"POST",body:JSON.stringify({ok:false,results,error:String(error),stack:error.stack})})}}
