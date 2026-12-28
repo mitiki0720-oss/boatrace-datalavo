@@ -1,8 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 
+// States in which the exhibition itself was invalidated or superseded, so
+// previously published exhibition facts must not be carried over. A refund
+// note (e.g. a finished race's result notes "返還艇あり") is deliberately NOT
+// in this list: a refund is a betting consequence, the events that actually
+// invalidate an exhibition (欠場/中止/不成立/取消) are matched separately, and
+// the publication guard does not waive exhibition regression for refunds.
+// 2026-12-28 Edogawa 3R: the result notes "【返還艇あり】" disabled
+// preservation for the whole race, so a later fetch that dropped the
+// venue-site entry course failed the guard (02:3 boat 1/course) all day.
 const EXPLICIT_NO_PRESERVE_PATTERN =
-	/欠場|中止|不成立|返還|取消|艇変更|再展示|absence|cancel|cancelled|canceled|withdraw|withdrawn|scratch|scratched|refund|no[-\s]?race|re[-\s]?exhibition/i;
+	/欠場|中止|不成立|取消|艇変更|再展示|absence|cancel|cancelled|canceled|withdraw|withdrawn|scratch|scratched|no[-\s]?race|re[-\s]?exhibition/i;
 const TRANSIENT_EXHIBITION_STATUS_PATTERN =
 	/^(?:scheduled|pending|not-published|waiting(?:$|[-_\s]))/i;
 

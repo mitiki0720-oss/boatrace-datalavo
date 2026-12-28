@@ -302,3 +302,50 @@ test("exhibition preservation fills only missing facts, new values win, new date
 	assert.equal(outcome.preservedCount, 0);
 	assert.deepEqual(nextDay.venues[0].races[0].startExhibition, []);
 });
+
+// Regression: 2026-12-28 Edogawa 3R (today.generated.json). The finished
+// race's result notes "【返還艇あり】" (a refund boat) matched the no-preserve
+// pattern, so exhibition preservation was skipped for the whole race even
+// though the guard does not waive regression for refunds. When a later fetch
+// dropped only the venue-site entry course, every update failed with
+// "today.generated.json: 02:3: exhibition regression boat 1/course".
+// A refund note must not disable preservation; explicit exhibition states
+// (欠場 etc.) still must.
+test("today feed: refund result note does not disable exhibition preservation", () => {
+	const x = fixture();
+	const rows = [
+		{ frameNo: 1, exhibitionTime: "6.74", startTiming: ".16", course: "1" },
+		{ frameNo: 2, exhibitionTime: "6.69", startTiming: ".12", course: "2" },
+	];
+	for (const n of PUBLIC_FEEDS.slice(0, 2)) {
+		x.baseline[n].venues[0].races[0].result.notes = "【返還艇あり】";
+		x.baseline[n].venues[0].races[0].exhibitions = copy(rows);
+		x.feeds[n].venues[0].races[0].result.notes = "【返還艇あり】";
+		x.feeds[n].venues[0].races[0].exhibitions = copy(rows);
+	}
+	// Venue-site fetch dropped boat 1's course only; boat 2 was re-observed
+	// with a fresh valid time that must win over the previous snapshot.
+	both(x, (r) => { r.exhibitions[0].course = ""; r.exhibitions[1].exhibitionTime = "6.70"; });
+	assert.match(evaluatePublication(x).reason, /today\.generated\.json: 14:1: exhibition regression boat 1\/course/);
+	for (const n of PUBLIC_FEEDS.slice(0, 2)) {
+		const outcome = preserveTodayRaceDetailsFeed(x.feeds[n], x.baseline[n], { generatedAt: x.feeds[n].generatedAt });
+		assert.equal(outcome.preservedCount, 1);
+	}
+	const race = x.feeds[PUBLIC_FEEDS[0]].venues[0].races[0];
+	assert.equal(race.exhibitions[0].course, "1");
+	assert.equal(race.exhibitions[1].exhibitionTime, "6.70");
+	assert.deepEqual(race.exhibitionSnapshotPreservation.preservedFields, ["exhibitions[1].course"]);
+	assert.equal(evaluatePublication(x).status, "READY");
+});
+test("today feed: explicit exhibition absence still disables preservation", () => {
+	const previous = { date, generatedAt: "2026-12-01T11:00:00Z", venues: [{ venueCode: "02", races: [{ raceNo: 3,
+		exhibitions: [{ frameNo: 1, exhibitionTime: "6.74", startTiming: ".16", course: "1" }],
+	}] }] };
+	const candidate = copy(previous);
+	candidate.generatedAt = "2026-12-01T11:30:00Z";
+	candidate.venues[0].races[0].note = "1号艇欠場";
+	candidate.venues[0].races[0].exhibitions = [{ frameNo: 1, exhibitionTime: "6.74", startTiming: ".16", course: "" }];
+	const outcome = preserveTodayRaceDetailsFeed(candidate, previous, { generatedAt: candidate.generatedAt });
+	assert.equal(outcome.preservedCount, 0);
+	assert.equal(candidate.venues[0].races[0].exhibitions[0].course, "");
+});
